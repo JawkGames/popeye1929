@@ -2,9 +2,12 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.033`
+- **Güncel Sürüm:** `v0.034`
 - **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ, `69s 15dk` sonra) sıfırlanacak / açılacak.
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## v0.034
+- 1. bölümde `%10` bonus olmadan ilk seviye (`720 XP`) tam **8 dalgada** (`824 XP`) tamamlandığı için ilk **8 dalga** mermisiz, 9. dalgadan itibaren normal ateşli olarak güncellendi.
 
 ## v0.033
 - 1. bölümün ilk 5 dalgasındaki düşman araçları normal formasyonlarında gelir ancak ateş etmez (`attackStyle: 'none'`); 6. dalgadan itibaren normal ateş etmeye başlarlar.
