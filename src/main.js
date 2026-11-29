@@ -17,6 +17,12 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     this.xpToNext = window.GAME_CONFIG.XP.START_NEEDED;
     this.pendingLevelUps = 0;
     this.levelUpChoices = [];
+    this.xpHintShownForStage = 0;
+    this.xpHintTimer = 0;
+
+    // Bölüm Geçişi Kararma / Açılma ve 51+ Prestij Durumu
+    this.stageTransition = null; // { phase: 'out'|'hold'|'prestige'|'in', timer, alpha, nextStage, isPrestige }
+    this.prestigeSelecting = false;
 
     this.shakeTime = 0;
     this.shakeIntensity = 0;
@@ -289,6 +295,10 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     this.xpToNext = window.GAME_CONFIG.XP.START_NEEDED;
     this.pendingLevelUps = 0;
     this.levelUpChoices = [];
+    this.xpHintShownForStage = 0;
+    this.xpHintTimer = 0;
+    this.stageTransition = null;
+    this.prestigeSelecting = false;
     this.themeIdx = 0;
     this.targetThemeIdx = 0;
     this.themeBlend = 1;
@@ -311,6 +321,27 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     this.shakeIntensity = 0;
     if (this.state === 'PLAYING') this.state = 'PAUSED';
     else if (this.state === 'PAUSED') this.state = 'PLAYING';
+  }
+
+  // Bölüm Geçişi: Ekran kararır, karardığında BÖLÜM X yazar; 51/101... Prestij'de kararmış ekranda Prestij kutusu + 5 yetenek seçimi yapılır
+  startStageTransition(nextStage, isPrestige = false) {
+    this.stageTransition = {
+      phase: 'out',
+      timer: 0,
+      alpha: 0,
+      nextStage,
+      isPrestige: Boolean(isPrestige)
+    };
+    this.enemyBulletPool.clear();
+    this.player.invulnTimer = Math.max(this.player.invulnTimer, 2.5);
+  }
+
+  confirmPrestigeAndStartPicks() {
+    if (this.state !== 'PRESTIGE') return;
+    this.player.applyPrestige();
+    this.prestigeSelecting = true;
+    this.pendingLevelUps = 5;
+    this.openLevelUpModal();
   }
 
   // Sol Alt (◀) ve Sağ Alt (▶) Ok Butonlarıyla 15 Bölüm ve Boss Arasında İleri/Geri Geçiş
@@ -438,6 +469,14 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     if (this.pendingLevelUps > 0) {
       this.openLevelUpModal();
     } else {
+      if (this.prestigeSelecting) {
+        this.prestigeSelecting = false;
+        if (this.stageTransition) {
+          this.stageTransition.phase = 'in';
+          this.stageTransition.timer = 0;
+          this.stageTransition.alpha = 1;
+        }
+      }
       this.state = 'PLAYING';
     }
   }
@@ -516,7 +555,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     let finalDmg = dmg;
 
     if ((e.isBoss || e.type === 'elite_cruiser' || e.type === 'e2_5' || e.type === 'e2_10' || e.type === 'e2_15' || e.type === 'e2_20') && this.player.hasSkill('boss_hunter') > 0) {
-      finalDmg *= 1.40;
+      finalDmg *= 1.20;
     }
 
     let isCrit = false;
@@ -559,9 +598,11 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
         this.player.hp = Math.min(this.player.maxHp, this.player.hp + 2.2);
       }
 
-      // Vurulan uçaklardan yalnızca XP elması çıkar
+      // Vurulan uçaklardan yalnızca XP elması çıkar (her bölümde +%5 XP artışı)
       const eCfg = window.GAME_CONFIG.ENEMIES[e.type];
-      const xpVal = (eCfg && eCfg.xp) || window.GAME_CONFIG.XP.GEM_VALUE;
+      const baseXp = (eCfg && eCfg.xp) || window.GAME_CONFIG.XP.GEM_VALUE;
+      const stageXpMult = this.waveDirector.getStageXpMult ? this.waveDirector.getStageXpMult() : 1;
+      const xpVal = Math.round(baseXp * stageXpMult);
       this.spawnPickup(e.x, e.y, 'xp_gem', xpVal);
     }
   }
@@ -618,7 +659,15 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
   }
 
   applyPickup(p) {
-    const xpVal = p.xpVal || window.GAME_CONFIG.XP.GEM_VALUE;
+    let xpVal = p.xpVal || window.GAME_CONFIG.XP.GEM_VALUE;
+    if (!p.magnetized) {
+      // Oyuncu kristali en alta düşmeden kendisi havada toplarsa +%10 XP bonusu!
+      xpVal = Math.round(xpVal * 1.10);
+    } else if (this.xpHintShownForStage !== this.waveDirector.stage) {
+      // Her bölümde 1 kez otomatik mıknatısla toplanınca seviye altında 5 sn yanıp sönen ipucu göster
+      this.xpHintShownForStage = this.waveDirector.stage;
+      this.xpHintTimer = 5.0;
+    }
     if (window.AudioManager) {
       window.AudioManager.playXp(this.xp / Math.max(1, this.xpToNext));
     }
@@ -626,8 +675,44 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
   }
 
   update(dt) {
-    // Oyun durduğunda (LEVELUP skill seçim ekranı, PAUSED, GAMEOVER) arka akan plan ve müzik tamamen durur
+    // Bölüm Geçişi Kararma / Açılma Zamanlayıcısı
+    if (this.stageTransition && this.state === 'PLAYING') {
+      const tr = this.stageTransition;
+      tr.timer += dt;
+      if (tr.phase === 'out') {
+        tr.alpha = Math.min(1, tr.timer / 0.65);
+        if (tr.timer >= 0.65) {
+          tr.alpha = 1;
+          tr.timer = 0;
+          this.waveDirector.stage = tr.nextStage;
+          this.applyStageEnvironment(tr.nextStage);
+          if (tr.isPrestige) {
+            tr.phase = 'prestige';
+            this.state = 'PRESTIGE';
+            return;
+          }
+          tr.phase = 'hold';
+        }
+      } else if (tr.phase === 'hold') {
+        tr.alpha = 1;
+        if (tr.timer >= 1.35) {
+          tr.phase = 'in';
+          tr.timer = 0;
+        }
+      } else if (tr.phase === 'in') {
+        tr.alpha = Math.max(0, 1 - tr.timer / 0.65);
+        if (tr.timer >= 0.65) {
+          this.stageTransition = null;
+        }
+      }
+    }
+
+    // Oyun durduğunda (LEVELUP skill seçim ekranı, PRESTIGE, PAUSED, GAMEOVER) arka akan plan ve müzik tamamen durur
     if (this.state !== 'PLAYING') return;
+
+    if (this.xpHintTimer > 0) {
+      this.xpHintTimer = Math.max(0, this.xpHintTimer - dt);
+    }
 
     if (window.AudioManager) {
       window.AudioManager.updateMusic(dt, this.waveDirector.stage, Boolean(this.waveDirector.bossActive));

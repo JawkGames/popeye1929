@@ -2,9 +2,22 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.029`
-- **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **28.11.2026 saat 07:54**'te (TSİ, `4s 8dk` sonra) sıfırlanacak / açılacak.
+- **Güncel Sürüm:** `v0.030`
+- **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ, `69s 15dk` sonra) sıfırlanacak / açılacak.
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## v0.030 — 50+ Sonsuz Bölüm, Prestij (51+), Ekran Kararma Geçişleri, 3x Düşman Canı, Element Dönüşümlü Mermiler ve Denge Güncellemesi
+- **50 Bölüm & Sonsuz Sayaç (`src/stages.js`, `src/enemies.js`):** Toplam bölüm sayısı 50'ye çıkarıldı; 15. bölümdeki karadelik tamamen kaldırıldı. 50. bölüm bitince 1'e dönülmez, `51, 52, 53...` şeklinde sonsuza devam eder.
+- **Bölüm Uzunluğu & Zorluk (`src/config.js`, `src/enemies.js`):** Bölüm uzunluğu 2 katına çıkarıldı (`PHASE_1: 50s`, `PHASE_2: 120s`, `PHASE_3: 190s`) ve her yeni bölüm bir öncekinden `+%10` daha uzun olacak şekilde ölçeklendi. Tüm bölümlerde düşman canları 3 katına çıkarıldı.
+- **Oranlı Boyut Artışı (`src/enemies.js`):** Düşmanlar ve Boss'lar 1'den 50'ye ve 51+'ya doğru kademeli olarak büyür; Boss'lar en geç aşamalarda ekran genişliğine (`540 px`) kadar büyüyebilir (51. bölümdeki 1. Boss, 50. bölüm Boss'undan da iri gelir).
+- **Ekran Kararma Geçişi & Prestij Sistemi (`src/main.js`, `src/ui.js`, `src/player.js`):** Bölüm geçişlerinde ekran kararıp `BÖLÜM X` yazar ve açılır. 51, 101... bölümlere geçerken kararmış ekranda çapalı **PRESTİJ!** kutusu çıkar; oyuncuya kalıcı `2x` can + `2x` saldırı gücü verilip eski yetenekler sıfırlanır ve kararmış ekranda peş peşe **5 yeni yetenek** seçtirilir.
+- **XP Sistemi & +%10 Elle Toplama Bonusu (`src/config.js`, `src/main.js`, `src/ui.js`):** Seviye XP ihtiyacı 2 kat artırıldı (`720 + (SV-1)*380`), düşman/Boss XP ödülleri her bölüm `+%5` artar. Kristaller elle toplanırsa `+%10` bonus XP verir; en alta inip otomatik mıknatısla toplanırsa her bölümde 1 kez seviye göstergesi altında yanıp sönen 5 saniyelik uyarı (`%10 XP BONUSU İÇİN KRİSTALLERİ KENDİN TOPLA!`) çıkar.
+- **Silahlar, Lazer, Motor Alevi & Element Dönüşümü (`src/player.js`, `src/skills.js`, `assets/weapons_vfx_new_atlas.png`):**
+  - Lazer ışınları kanat altından (`x ± 24, y + 4`) çıkar; havada başlamaz ve kanat gerisine taşmaz.
+  - Mor sonik hilal (`proj_wave`) `+112°` döndürülerek yukarı bakan simetrik kemer (`∩`) yapıldı; mor dalga (`0.90s`) ve döner testere (`0.82s`) daha sık atılır.
+  - Motor alevindeki (`thruster_blue`) üst demir aksam kesilip küçültüldü ve merkeze (`x ± 6, y + 38`) oturtuldu.
+  - Birden fazla element mermisi alındığında (buz + ateş + asit) mermiler peş peşe dönüşümlü (`buz → ateş → buz → ateş`) ateşlenir.
+  - Saldırı/hasar yetenek oranları yarıya indirildi; hız/geri itme/XP gibi net mekanik veren yeteneklerden ekstra saldırı bonusu kaldırıldı.
 
 ## v0.029
 - Düşmanların ve Boss'ların darbe aldığında beyaza boyanması (`hitFlash`) kaldırıldı.

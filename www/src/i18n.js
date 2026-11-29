@@ -33,7 +33,12 @@ window.I18N = {
       HEADSHOT_TXT: 'İNFAZ!',
       DODGE_TXT: 'SIYRILDI!',
       WEAPON_EVOLVE: 'SİLAH EVRİMİ!',
-      AD_NOT_READY: 'REKLAM HAZIR DEĞİL!'
+      AD_NOT_READY: 'REKLAM HAZIR DEĞİL!',
+      XP_MANUAL_HINT: '%10 XP BONUSU İÇİN KRİSTALLERİ KENDİN TOPLA!',
+      PRESTIGE_TITLE: 'PRESTİJ!',
+      PRESTIGE_SUB: '2x CAN · 2x SALDIRI GÜCÜ',
+      PRESTIGE_DESC: 'Tüm yetenekler sıfırlanır ve peş peşe 5 yeni güç seçersin!',
+      PRESTIGE_BTN: '5 YETENEK SEÇ'
     },
     EN: {
       XP_LABEL: 'LV',
@@ -58,7 +63,12 @@ window.I18N = {
       HEADSHOT_TXT: 'EXECUTE!',
       DODGE_TXT: 'DODGE!',
       WEAPON_EVOLVE: 'WEAPON UPGRADE!',
-      AD_NOT_READY: 'AD NOT READY!'
+      AD_NOT_READY: 'AD NOT READY!',
+      XP_MANUAL_HINT: 'COLLECT XP GEMS YOURSELF FOR +10% BONUS!',
+      PRESTIGE_TITLE: 'PRESTIGE!',
+      PRESTIGE_SUB: '2x MAX HP · 2x ATTACK POWER',
+      PRESTIGE_DESC: 'All skills reset and you immediately pick 5 fresh powers!',
+      PRESTIGE_BTN: 'PICK 5 SKILLS'
     },
     ES: {
       XP_LABEL: 'NV', STAGE: 'FASE', SUBTITLE: 'COMBATE AÉREO Y ESPACIAL ARCADE',

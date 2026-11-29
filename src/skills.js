@@ -34,8 +34,8 @@ window.SkillSystem = {
     },
     {
       id: 'double_caliber_step', can: 'can_double_cal', color: '#ff4d6d', max: 1,
-      tr: { name: 'ÇİFTE NAMLU EVRİMİ', tag: 'SİLAH EVRİMİ', desc: 'Ana silah merdivenini tek seferde +2 kademe birden yükseltir!' },
-      en: { name: 'TWIN BARREL EVOLUTION', tag: 'EVOLUTION', desc: 'Advances main weapon ladder by +2 tiers instantly!' }
+      tr: { name: 'ÇİFTE NAMLU EVRİMİ', tag: 'SİLAH EVRİMİ', desc: 'Ana silah merdivenini tek seferde +2 kademe yükseltir ve +%10 hasar verir!' },
+      en: { name: 'TWIN BARREL EVOLUTION', tag: 'EVOLUTION', desc: 'Advances main weapon ladder by +2 tiers and +10% damage!' }
     },
 
     // --- 8..15: MERMİ FİZİĞİ (DELİCİ, SEKEN, GÜDÜMLÜ, ŞARAPNEL) ---
@@ -56,8 +56,8 @@ window.SkillSystem = {
     },
     {
       id: 'homing_bullets', can: 'can_homing', color: '#ff70a6', max: 1,
-      tr: { name: 'GÜDÜMLÜ MERMİLER', tag: 'AKILLI ATIŞ', desc: 'Mermiler havada en yakın düşmana doğru kavis çizerek yönelir.' },
-      en: { name: 'HOMING ROUNDS', tag: 'SMART AIM', desc: 'Bullets curve in mid-air to track the nearest enemy ship.' }
+      tr: { name: 'AKILLI KAVİSLİ MERMİ', tag: 'AKILLI ATIŞ', desc: 'Ana mermiler havada en yakın düşmana doğru kavis çizerek yönelir.' },
+      en: { name: 'SMART CURVING ROUNDS', tag: 'SMART AIM', desc: 'Main bullets curve in mid-air to track the nearest enemy ship.' }
     },
     {
       id: 'split_shrapnel', can: 'can_shrapnel', color: '#ffa834', max: 1,
@@ -66,18 +66,18 @@ window.SkillSystem = {
     },
     {
       id: 'giant_bullets', can: 'can_giant', color: '#ff6b5b', max: 1,
-      tr: { name: 'DEV KALİBRE MERMİ', tag: 'AĞIR MÜHİMMAT', desc: 'Mermi boyutunu %35 ve vuruş hasarını +%25 büyütür.' },
-      en: { name: 'GIANT CALIBER', tag: 'HEAVY AMMO', desc: 'Increases projectile size by 35% and impact damage by +25%.' }
+      tr: { name: 'DEV KALİBRE MERMİ', tag: 'AĞIR MÜHİMMAT', desc: 'Mermi boyutunu %35 ve vuruş hasarını +%12 büyütür.' },
+      en: { name: 'GIANT CALIBER', tag: 'HEAVY AMMO', desc: 'Increases projectile size by 35% and impact damage by +12%.' }
     },
     {
       id: 'bullet_speed_up', can: 'can_supersonic', color: '#57e2ff', max: 1,
-      tr: { name: 'SÜPERSONİK NAMLU', tag: 'HIZ & MENZİL', desc: 'Mermi uçuş hızını %40 ve delme hasarını +%20 artırır.' },
-      en: { name: 'SUPERSONIC VELOCITY', tag: 'VELOCITY', desc: 'Increases projectile flight speed by 40% and damage by +20%.' }
+      tr: { name: 'SÜPERSONİK NAMLU', tag: 'HIZ & MENZİL', desc: 'Mermi uçuş hızını +%40 artırır!' },
+      en: { name: 'SUPERSONIC VELOCITY', tag: 'VELOCITY', desc: 'Increases projectile flight speed by +40%!' }
     },
     {
       id: 'knockback_impact', can: 'can_knockback', color: '#ffa834', max: 1,
-      tr: { name: 'SARSICI İTME GÜCÜ', tag: 'KONTROL', desc: 'Mermiler yaklaşan düşmanları geriye doğru iter ve +%20 hasar verir.' },
-      en: { name: 'HEAVY KNOCKBACK', tag: 'IMPACT', desc: 'Shots push advancing enemy ships backward and deal +20% damage.' }
+      tr: { name: 'SARSICI İTME GÜCÜ', tag: 'KONTROL', desc: 'Mermiler yaklaşan düşmanları geriye doğru iter!' },
+      en: { name: 'HEAVY KNOCKBACK', tag: 'IMPACT', desc: 'Shots push advancing enemy ships backward!' }
     },
 
     // --- 16..24: ÖZEL SİLAHLAR ---
@@ -93,8 +93,8 @@ window.SkillSystem = {
     },
     {
       id: 'laser_overcharge', can: 'can_mega_laser', color: '#ffe047', max: 1,
-      tr: { name: 'MEGA LAZER REAKTÖRÜ', tag: 'LAZER GÜCÜ', desc: 'Lazer ışınlarını açar veya mevcut lazerin kalınlık ve hasarını +%60 artırır!' },
-      en: { name: 'MEGA LASER CORE', tag: 'LASER POWER', desc: 'Unlocks laser beam or boosts active laser width and damage by +60%!' }
+      tr: { name: 'MEGA LAZER REAKTÖRÜ', tag: 'LAZER GÜCÜ', desc: 'Lazer ışınlarını açar veya mevcut lazerin kalınlık ve hasarını +%30 artırır!' },
+      en: { name: 'MEGA LASER CORE', tag: 'LASER POWER', desc: 'Unlocks laser beam or boosts active laser width and damage by +30%!' }
     },
     {
       id: 'homing_missiles', can: 'can_missile', color: '#ff5252', max: 1,
@@ -140,8 +140,8 @@ window.SkillSystem = {
     },
     {
       id: 'acid_rounds', can: 'can_acid', color: '#7dff4d', max: 1,
-      tr: { name: 'KOROZİF ASİT MERMİSİ', tag: 'ASİT ELEMENTİ', desc: 'Zehirli ıspanak asidi düşman zırhını eritir ve +%30 ekstra hasar verir!' },
-      en: { name: 'VENOM ACID ROUNDS', tag: 'ACID ELEMENT', desc: 'Corrosive spinach acid melts enemy armor for +30% bonus damage!' }
+      tr: { name: 'KOROZİF ASİT MERMİSİ', tag: 'ASİT ELEMENTİ', desc: 'Zehirli ıspanak asidi düşman zırhını eritir ve +%15 ekstra hasar verir!' },
+      en: { name: 'VENOM ACID ROUNDS', tag: 'ACID ELEMENT', desc: 'Corrosive spinach acid melts enemy armor for +15% bonus damage!' }
     },
     {
       id: 'chain_lightning', can: 'can_lightning', color: '#ffe84d', max: 1,
@@ -165,8 +165,8 @@ window.SkillSystem = {
     },
     {
       id: 'boss_hunter', can: 'can_boss_hunter', color: '#ff5252', max: 1,
-      tr: { name: 'DRETNOT AVCISI', tag: 'BOSS HASARI', desc: 'Dev Boss\'lara ve Elit kruvazörlere karşı +%40 ekstra yıkıcı hasar verir!' },
-      en: { name: 'DREADNOUGHT SLAYER', tag: 'BOSS DAMAGE', desc: 'Deals +40% bonus damage against Bosses and Elite Cruisers!' }
+      tr: { name: 'DRETNOT AVCISI', tag: 'BOSS HASARI', desc: 'Dev Boss\'lara ve Elit kruvazörlere karşı +%20 ekstra hasar verir!' },
+      en: { name: 'DREADNOUGHT SLAYER', tag: 'BOSS DAMAGE', desc: 'Deals +20% bonus damage against Bosses and Elite Cruisers!' }
     },
 
     // --- 33..41: HIZ, HASAR, KRİTİK VE YÖRÜNGE BİRİMLERİ ---
@@ -182,28 +182,28 @@ window.SkillSystem = {
     },
     {
       id: 'damage_up_1', can: 'can_damage1', color: '#ff4d6d', max: 1,
-      tr: { name: 'SAF ATEŞ GÜCÜ', tag: 'HASAR ARTIŞI', desc: 'Tüm mermi, lazer ve özel silahların hasarını +%30 artırır!' },
-      en: { name: 'RAW FIREPOWER', tag: 'DAMAGE UP', desc: 'Increases damage of all bullets, lasers, and special weapons by +30%!' }
+      tr: { name: 'SAF ATEŞ GÜCÜ', tag: 'HASAR ARTIŞI', desc: 'Tüm mermi, lazer ve özel silahların hasarını +%15 artırır!' },
+      en: { name: 'RAW FIREPOWER', tag: 'DAMAGE UP', desc: 'Increases damage of all bullets, lasers, and special weapons by +15%!' }
     },
     {
       id: 'crit_chance', can: 'can_crit', color: '#ffe047', max: 1,
-      tr: { name: 'KRİTİK NİŞANGÂH', tag: 'KRİTİK ŞANS', desc: '+%22 Kritik Vuruş şansı kazandırır (Kritik vuruşlar 2.2x hasar verir)!' },
-      en: { name: 'CRITICAL TARGETING', tag: 'CRIT CHANCE', desc: 'Grants +22% Critical Hit chance (Crits deal 2.2x damage)!' }
+      tr: { name: 'KRİTİK NİŞANGÂH', tag: 'KRİTİK ŞANS', desc: '+%12 Kritik Vuruş şansı kazandırır (Kritik vuruşlar 2x hasar verir)!' },
+      en: { name: 'CRITICAL TARGETING', tag: 'CRIT CHANCE', desc: 'Grants +12% Critical Hit chance (Crits deal 2x damage)!' }
     },
     {
       id: 'crit_damage', can: 'can_crit_dmg', color: '#ffb833', max: 1,
-      tr: { name: 'YIKICI KRİTİK DARBE', tag: 'KRİTİK HASAR', desc: 'Kritik hasar çarpanını +0.8x artırır ve +%12 kritik şans ekler!' },
-      en: { name: 'DEVASTATING CRITS', tag: 'CRIT DAMAGE', desc: 'Increases Critical Damage multiplier by +0.8x and Crit Chance by +12%!' }
+      tr: { name: 'YIKICI KRİTİK DARBE', tag: 'KRİTİK HASAR', desc: 'Kritik hasar çarpanını +0.4x artırır ve +%6 kritik şans ekler!' },
+      en: { name: 'DEVASTATING CRITS', tag: 'CRIT DAMAGE', desc: 'Increases Critical Damage multiplier by +0.4x and Crit Chance by +6%!' }
     },
     {
       id: 'berserker_rage', can: 'can_berserker', color: '#ff3b3b', max: 1,
-      tr: { name: 'TEMEL REİS ÖFKESİ', tag: 'ÖFKE MODU', desc: 'Eksik can oranına göre hasarını ve ateş hızını +%65\'e kadar artırır!' },
-      en: { name: 'SAILOR BERSERK FURY', tag: 'BERSERKER', desc: 'Increases damage and fire rate up to +65% based on missing HP!' }
+      tr: { name: 'TEMEL REİS ÖFKESİ', tag: 'ÖFKE MODU', desc: 'Eksik can oranına göre hasarını ve ateş hızını +%32\'ye kadar artırır!' },
+      en: { name: 'SAILOR BERSERK FURY', tag: 'BERSERKER', desc: 'Increases damage and fire rate up to +32% based on missing HP!' }
     },
     {
       id: 'wingman_add', can: 'can_wingman', color: '#70f0ff', max: 1,
-      tr: { name: 'YARDIMCI UÇAK FİLOSU', tag: 'YARDIMCI BİRİM', desc: '+2 Wingman yardımcı uçak ekler ve tüm yardımcı uçak hasarını +%30 artırır!' },
-      en: { name: 'WINGMAN SQUADRON', tag: 'COMPANION', desc: 'Adds +2 Wingman drones and boosts all wingman damage by +30%!' }
+      tr: { name: 'YARDIMCI UÇAK FİLOSU', tag: 'YARDIMCI BİRİM', desc: '+2 Wingman yardımcı uçak ekler ve yardımcı uçak hasarını +%15 artırır!' },
+      en: { name: 'WINGMAN SQUADRON', tag: 'COMPANION', desc: 'Adds +2 Wingman drones and boosts wingman damage by +15%!' }
     },
     {
       id: 'orbital_orbs', can: 'can_orbital_orbs', color: '#57ffda', max: 1,
@@ -249,8 +249,8 @@ window.SkillSystem = {
     },
     {
       id: 'xp_overdrive', can: 'can_xp_overdrive', color: '#57ffda', max: 1,
-      tr: { name: 'KOMUTAN BİLGELİĞİ (XP+)', tag: 'HIZLI SEVİYE', desc: 'Kazanılan XP miktarını +%40 artırır ve tüm silah hasarını +%20 güçlendirir!' },
-      en: { name: 'COMMANDER WISDOM (XP+)', tag: 'FAST LEVEL', desc: 'Boosts all XP gained by +40% and increases weapon damage by +20%!' }
+      tr: { name: 'KOMUTAN BİLGELİĞİ (XP+)', tag: 'HIZLI SEVİYE', desc: 'Kazanılan tüm XP miktarını +%40 artırır!' },
+      en: { name: 'COMMANDER WISDOM (XP+)', tag: 'FAST LEVEL', desc: 'Boosts all XP gained by +40%!' }
     }
   ],
 
@@ -295,12 +295,12 @@ window.SkillSystem = {
     switch (skillId) {
       case 'front_shot':
         if (player.weaponLevel < maxWep) player.weaponLevel++;
-        else player.powerBonus += 0.25;
+        else player.powerBonus += 0.12;
         break;
 
       case 'double_caliber_step':
         player.weaponLevel = Math.min(maxWep, player.weaponLevel + 2);
-        player.powerBonus += 0.20;
+        player.powerBonus += 0.10;
         break;
 
       case 'fan_spread':
@@ -318,23 +318,23 @@ window.SkillSystem = {
         break;
 
       case 'damage_up_1':
-        player.powerBonus += 0.30;
+        player.powerBonus += 0.15;
         if (player.weaponLevel < maxWep) player.weaponLevel++;
         break;
 
       case 'crit_chance':
-        player.critChance = Math.min(0.75, player.critChance + 0.22);
+        player.critChance = Math.min(0.75, player.critChance + 0.12);
         break;
 
       case 'crit_damage':
-        player.critChance = Math.min(0.75, player.critChance + 0.12);
-        player.critMult += 0.80;
+        player.critChance = Math.min(0.75, player.critChance + 0.06);
+        player.critMult += 0.40;
         break;
 
       case 'wingman_add':
         player.addWingmen();
         player.addWingmen();
-        player.wingBonus += 0.30;
+        player.wingBonus += 0.15;
         break;
 
       case 'max_hp_boost':
@@ -358,7 +358,6 @@ window.SkillSystem = {
         break;
 
       case 'xp_overdrive':
-        player.powerBonus += 0.20;
         break;
     }
 

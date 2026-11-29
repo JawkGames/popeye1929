@@ -16,6 +16,10 @@ window.PlayerController = class PlayerController {
     this.vy = 0;
     this.hp = this.cfg.MAX_HP;
     this.maxHp = this.cfg.MAX_HP;
+    this.prestigeCount = 0;
+    this.prestigeHpMult = 1;
+    this.prestigeDmgMult = 1;
+    this.elemShotIdx = 0;
     this.weaponLevel = 1; // Silah merdiveni (1..8)
     this.powerBonus = 0;  // Hasar çarpanı bonusu
     this.rateLvl = 0;     // 4X konservesi atış hızı kademesi
@@ -69,6 +73,28 @@ window.PlayerController = class PlayerController {
 
   hasSkill(id) {
     return (this.skills && this.skills[id]) || 0;
+  }
+
+  // Her 50 Bölümde Bir (51, 101...) Prestij: Kalıcı 2x Can & 2x Saldırı Gücü + Tüm Yetenekler Sıfırlanır
+  applyPrestige() {
+    this.prestigeCount = (this.prestigeCount || 0) + 1;
+    this.prestigeHpMult = (this.prestigeHpMult || 1) * 2;
+    this.prestigeDmgMult = (this.prestigeDmgMult || 1) * 2;
+
+    this.skills = {};
+    this.weaponLevel = 1;
+    this.powerBonus = 0;
+    this.rateLvl = 0;
+    this.bonusFireRate = 0;
+    this.wingBonus = 0;
+    this.wingmen = [];
+    this.critChance = 0.05;
+    this.critMult = 2.0;
+
+    this.maxHp = Math.round(this.cfg.MAX_HP * this.prestigeHpMult);
+    this.hp = this.maxHp;
+    this.invulnTimer = 2.0;
+    this.shieldTimer = 4.0;
   }
 
   initInput() {
@@ -205,30 +231,33 @@ window.PlayerController = class PlayerController {
 
   getTotalDamageMult() {
     let mult = 1 + this.powerBonus;
-    if (this.hasSkill('giant_bullets') > 0) mult += this.hasSkill('giant_bullets') * 0.25;
-    if (this.hasSkill('bullet_speed_up') > 0) mult += this.hasSkill('bullet_speed_up') * 0.20;
-    if (this.hasSkill('acid_rounds') > 0) mult += this.hasSkill('acid_rounds') * 0.30;
-    if (this.hasSkill('knockback_impact') > 0) mult += this.hasSkill('knockback_impact') * 0.20;
+    if (this.hasSkill('giant_bullets') > 0) mult += this.hasSkill('giant_bullets') * 0.12;
+    if (this.hasSkill('acid_rounds') > 0) mult += this.hasSkill('acid_rounds') * 0.15;
     if (this.hasSkill('berserker_rage') > 0) {
       const missingRatio = Math.max(0, 1 - this.hp / Math.max(1, this.maxHp));
-      mult += missingRatio * 0.65 * this.hasSkill('berserker_rage');
+      mult += missingRatio * 0.32 * this.hasSkill('berserker_rage');
     }
-    return mult;
+    return mult * (this.prestigeDmgMult || 1);
   }
 
   getTotalFireRateMult() {
     let mult = 1 + this.rateLvl * window.GAME_CONFIG.FIRE_RATE_STEP + this.bonusFireRate;
     if (this.hasSkill('berserker_rage') > 0) {
       const missingRatio = Math.max(0, 1 - this.hp / Math.max(1, this.maxHp));
-      mult += missingRatio * 0.65 * this.hasSkill('berserker_rage');
+      mult += missingRatio * 0.32 * this.hasSkill('berserker_rage');
     }
     return mult;
   }
 
+  // Birden fazla element mermisi alındıysa (buz + ateş + asit) her atışta sırayla dönüşümlü gider (buz -> ateş -> buz -> ateş)
   getMainProjectileFrame(thick) {
-    if (this.hasSkill('fire_rounds') > 0) return 'proj_fireball';
-    if (this.hasSkill('ice_rounds') > 0) return 'proj_ice';
-    if (this.hasSkill('acid_rounds') > 0) return 'proj_acid';
+    const elems = [];
+    if (this.hasSkill('ice_rounds') > 0) elems.push('proj_ice');
+    if (this.hasSkill('fire_rounds') > 0) elems.push('proj_fireball');
+    if (this.hasSkill('acid_rounds') > 0) elems.push('proj_acid');
+    if (elems.length > 0) {
+      return elems[this.elemShotIdx % elems.length];
+    }
     return thick ? 'bullet_super' : 'bullet_player';
   }
 
@@ -376,6 +405,7 @@ window.PlayerController = class PlayerController {
     const sizeScale = 1 + this.hasSkill('giant_bullets') * 0.35;
     const spdScale = 1 + this.hasSkill('bullet_speed_up') * 0.40;
     const bOpts = this.buildBulletOpts();
+    this.elemShotIdx = (this.elemShotIdx || 0) + 1;
     if (window.AudioManager) {
       window.AudioManager.playShoot(this.weaponLevel >= 3 || this.hasSkill('fire_rounds') > 0);
     }
@@ -495,12 +525,12 @@ window.PlayerController = class PlayerController {
       }
     }
 
-    // 3) Döner Testere Disk (sawblade_disc)
+    // 3) Döner Testere Disk (sawblade_disc — daha sık atış)
     const sawLvl = this.hasSkill('sawblade_disc');
     if (sawLvl > 0) {
       this.sawTimer -= dt * rateMult;
       if (this.sawTimer <= 0) {
-        this.sawTimer = Math.max(0.75, 1.65 - sawLvl * 0.16);
+        this.sawTimer = 0.82;
         this.game.spawnPlayerBullet(
           this.x, this.y - 34, 0, -560,
           28 * dmgMult * (1 + sawLvl * 0.2),
@@ -510,16 +540,16 @@ window.PlayerController = class PlayerController {
       }
     }
 
-    // 4) Sonik Hilal Dalgası (sonic_wave)
+    // 4) Sonik Hilal Dalgası (sonic_wave — daha sık atış)
     const waveLvl = this.hasSkill('sonic_wave');
     if (waveLvl > 0) {
       this.waveTimer -= dt * rateMult;
       if (this.waveTimer <= 0) {
-        this.waveTimer = Math.max(0.85, 1.85 - waveLvl * 0.16);
+        this.waveTimer = 0.90;
         this.game.spawnPlayerBullet(
           this.x, this.y - 38, 0, -680,
           30 * dmgMult * (1 + waveLvl * 0.2),
-          'proj_wave', 64, 42, 0,
+          'proj_wave', 68, 46, 0,
           this.buildBulletOpts({ pierce: 99, growRate: 52 })
         );
       }
@@ -704,25 +734,25 @@ window.PlayerController = class PlayerController {
   draw(ctx) {
     if (this.dead) return;
 
-    // 1) Sürekli Lazer Işınlarını Çiz (laser_beam & twin_laser — ek yersiz tek parça kesintisiz ışın)
+    // 1) Sürekli Lazer Işınlarını Çiz (Kanat altından başlar; ne kanat gerisine taşar ne de önünden havada başlar)
     const centerLaser = this.hasSkill('laser_beam');
     const twinLaser = this.hasSkill('twin_laser');
     const overLaser = this.hasSkill('laser_overcharge');
     if (centerLaser > 0 || twinLaser > 0) {
       const pulse = 0.88 + Math.sin(this.thrusterPulse * 1.8) * 0.14;
-      const bScale = (1 + overLaser * 0.35) * pulse;
-      const drawBeam = (bx, bw) => {
-        const beamBottom = this.y - 34;
+      const bScale = (1 + overLaser * 0.22) * pulse;
+      const drawBeam = (bx, bw, beamBottom) => {
         const beamTop = -12;
         const beamH = Math.max(20, beamBottom - beamTop);
         const beamCy = beamTop + beamH * 0.5;
         window.Atlas.draw(ctx, 'proj_laser', bx, beamCy, bw, beamH, { alpha: 0.94 });
       };
-      if (centerLaser > 0) drawBeam(this.x, (32 + centerLaser * 6) * bScale);
+      // Merkez lazer gövde/burun altından, yan lazerler tam kanat altından çıkar (uçak üstte çizilir)
+      if (centerLaser > 0) drawBeam(this.x, (30 + centerLaser * 5) * bScale, this.y - 16);
       if (twinLaser > 0) {
-        const tw = (22 + twinLaser * 4) * bScale;
-        drawBeam(this.x - 32, tw);
-        drawBeam(this.x + 32, tw);
+        const tw = (20 + twinLaser * 4) * bScale;
+        drawBeam(this.x - 24, tw, this.y + 4);
+        drawBeam(this.x + 24, tw, this.y + 4);
       }
     }
 
@@ -736,15 +766,15 @@ window.PlayerController = class PlayerController {
     // 2) Yardımcı Uçaklar (Wingman)
     for (let i = 0; i < this.wingmen.length; i++) {
       const wm = this.wingmen[i];
-      window.Atlas.draw(ctx, 'thruster_blue', wm.x, wm.y + 22, 16, 26 * flScale);
+      window.Atlas.draw(ctx, 'thruster_blue', wm.x, wm.y + 20, 12, 20 * flScale);
       window.Atlas.draw(ctx, 'wingman', wm.x, wm.y, 44, 44, {
         rotation: Math.max(-0.22, Math.min(0.22, wm.vx * 0.0008))
       });
     }
 
-    // 3) Motor Alevleri ve Oyuncu Uçağı
-    window.Atlas.draw(ctx, 'thruster_blue', this.x - 10, this.y + 42, 22, 38 * flScale);
-    window.Atlas.draw(ctx, 'thruster_blue', this.x + 10, this.y + 42, 22, 38 * flScale);
+    // 3) Motor Alevleri (Demir aksamsız, daha kompakt ve merkeze yakın, tam roket çıkışlarına oturur) ve Oyuncu Uçağı
+    window.Atlas.draw(ctx, 'thruster_blue', this.x - 6, this.y + 38, 15, 26 * flScale);
+    window.Atlas.draw(ctx, 'thruster_blue', this.x + 6, this.y + 38, 15, 26 * flScale);
 
     let frameKey = 'player_center';
     if (this.vx < -this.cfg.BANK_THRESHOLD) frameKey = 'player_left';
@@ -758,9 +788,12 @@ window.PlayerController = class PlayerController {
     const orbitals = this.getOrbitalPositions();
     for (let i = 0; i < orbitals.length; i++) {
       const ob = orbitals[i];
-      window.Atlas.draw(ctx, ob.frame, ob.x, ob.y, ob.size, ob.size, {
+      const drawn = window.Atlas.draw(ctx, ob.frame, ob.x, ob.y, ob.size, ob.size, {
         rotation: ob.rot
       });
+      if (!drawn) {
+        window.Atlas.draw(ctx, 'proj_anchor', ob.x, ob.y, ob.size, ob.size, { rotation: ob.rot });
+      }
     }
 
     // 5) Enerji Kalkanı

@@ -1,6 +1,6 @@
 // Popeye 1929: Vertical Arcade SHMUP — Yapılandırma ve Sürüm Bilgisi
 window.GAME_CONFIG = {
-  VERSION: 'v0.029',
+  VERSION: 'v0.030',
   TITLE: 'POPEYE 1929: IRON ARMADA',
 
   // 9:16 Dikey Mobil Referans Çözünürlük (Tüm ekranlara responsive ölçeklenir)
@@ -18,10 +18,10 @@ window.GAME_CONFIG = {
   // Varsayılan Dil
   DEFAULT_LANG: 'TR',
 
-  // XP ve Seviye Atlama Ayarları (2 kat zorlaştırılmış seviye atlama, alt ekran mıknatıslı XP elmasları)
+  // XP ve Seviye Atlama Ayarları (2 kat artırılmış XP ihtiyacı, elle toplama +%10 XP bonusu)
   XP: {
-    START_NEEDED: 360,
-    STEP_INC: 190,
+    START_NEEDED: 720,
+    STEP_INC: 380,
     GEM_VALUE: 22
   },
 
@@ -85,11 +85,11 @@ window.GAME_CONFIG = {
     COIN_SCORE: 100
   },
 
-  // Bölüm Zaman Çizelgesi
+  // Bölüm Zaman Çizelgesi (2x uzunluk; ayrıca her bölüm bir öncekinden +%10 daha uzun)
   TIMELINE: {
-    PHASE_1_END: 25,
-    PHASE_2_END: 60,
-    PHASE_3_END: 95,
+    PHASE_1_END: 50,
+    PHASE_2_END: 120,
+    PHASE_3_END: 190,
     BOSS_WARNING_DURATION: 3.4
   },
 

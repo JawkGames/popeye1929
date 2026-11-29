@@ -47,7 +47,16 @@ window.UIManager = class UIManager {
   }
 
   handlePointerDown(px, py) {
-    // 1) Seviye Atlama (3'lü Ispanak Kutusu Seçimi) AÇIKKEN yalnızca kartlara dokunulabilir (üst butonlarla karışmaz)
+    // 1) Prestij Kutusu AÇIKKEN yalnızca Prestij butonuna dokunulabilir
+    if (this.game.state === 'PRESTIGE') {
+      if (this.hitRect(px, py, this.btnPrimary)) {
+        this.game.confirmPrestigeAndStartPicks();
+        return true;
+      }
+      return true;
+    }
+
+    // 1b) Seviye Atlama (3'lü Ispanak Kutusu Seçimi) AÇIKKEN yalnızca kartlara dokunulabilir (üst butonlarla karışmaz)
     if (this.game.state === 'LEVELUP') {
       for (let i = 0; i < this.skillCards.length; i++) {
         if (this.hitRect(px, py, this.skillCards[i])) {
@@ -354,6 +363,22 @@ window.UIManager = class UIManager {
     const weaponBadge = `${p.weaponLevel}X` + (p.wingmen.length > 0 ? ` +${p.wingmen.length}W` : '');
     this.drawTextOutlined(ctx, weaponBadge, 114, 122, 13, '#57e2ff', 'left', 3.5);
 
+    // XP Kristali Otomatik Mıknatıs İpucu (Her bölümde 1 kez, seviye göstergesi altında yanıp sönen 5 sn bildirim)
+    if (this.game.xpHintTimer > 0 && this.game.state === 'PLAYING') {
+      const t = this.game.xpHintTimer; // 5.0 -> 0.0
+      const elapsed = 5.0 - t;
+      let hintAlpha = 1;
+      if (elapsed < 1.8) {
+        hintAlpha = 0.35 + 0.65 * Math.abs(Math.sin(elapsed * 8.5));
+      } else if (t < 0.7) {
+        hintAlpha = t / 0.7;
+      }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, hintAlpha));
+      this.drawTextOutlined(ctx, window.I18N.t('XP_MANUAL_HINT'), 18, 146, 12.5, '#ffe047', 'left', 3.5);
+      ctx.restore();
+    }
+
     // =========================================================================
     // 2) SAĞ ÜST KLASİK BUTONLAR (ui_button)
     // =========================================================================
@@ -437,10 +462,51 @@ window.UIManager = class UIManager {
     }
 
     // =========================================================================
-    // 4) EKRAN MODALLARI (MENU, LEVELUP 3'LÜ ISPANAK SEÇİMİ, PAUSED, GAMEOVER)
+    // 3b) BÖLÜM GEÇİŞİ KARARMA / AÇILMA PERDESİ ("BÖLÜM 2", "BÖLÜM 3"...)
+    // =========================================================================
+    if (this.game.stageTransition && this.game.stageTransition.alpha > 0.01) {
+      const tr = this.game.stageTransition;
+      ctx.save();
+      ctx.fillStyle = `rgba(3, 8, 18, ${tr.alpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, window.GAME_CONFIG.WIDTH, window.GAME_CONFIG.HEIGHT);
+      if ((tr.phase === 'hold' || tr.phase === 'in') && this.game.state === 'PLAYING') {
+        const stInfo = window.StageThemes ? window.StageThemes.getStage(tr.nextStage) : null;
+        const isTr = window.I18N.lang === 'TR';
+        const stName = stInfo ? (isTr ? stInfo.nameTR : stInfo.nameEN) : '';
+        ctx.globalAlpha = tr.alpha;
+        this.drawTextFitted(
+          ctx,
+          `${window.I18N.t('STAGE')} ${tr.nextStage}`,
+          window.GAME_CONFIG.WIDTH * 0.5,
+          420 + this.midOff,
+          44,
+          480,
+          '#ffe047',
+          8
+        );
+        if (stName) {
+          this.drawTextFitted(
+            ctx,
+            stName,
+            window.GAME_CONFIG.WIDTH * 0.5,
+            474 + this.midOff,
+            20,
+            480,
+            '#68e4ff',
+            5
+          );
+        }
+      }
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 4) EKRAN MODALLARI (MENU, PRESTIGE, LEVELUP 3'LÜ ISPANAK SEÇİMİ, PAUSED, GAMEOVER)
     // =========================================================================
     if (this.game.state === 'MENU') {
       this.drawMenuOverlay(ctx);
+    } else if (this.game.state === 'PRESTIGE') {
+      this.drawPrestigeOverlay(ctx);
     } else if (this.game.state === 'LEVELUP') {
       this.drawLevelUpOverlay(ctx);
     } else if (this.game.state === 'PAUSED') {
@@ -448,6 +514,39 @@ window.UIManager = class UIManager {
     } else if (this.game.state === 'GAMEOVER') {
       this.drawGameOverOverlay(ctx);
     }
+  }
+
+  // =========================================================================
+  // 51. BÖLÜM (VE HER 50 BÖLÜMDE BİR) PRESTİJ EKRANI (Kararmış Geçiş Ekranı Üzerinde)
+  // =========================================================================
+  drawPrestigeOverlay(ctx) {
+    const W = window.GAME_CONFIG.WIDTH;
+    const H = window.GAME_CONFIG.HEIGHT;
+    ctx.save();
+    ctx.fillStyle = 'rgba(2, 6, 14, 0.96)';
+    ctx.fillRect(0, 0, W, H);
+
+    // Çapalı Prestij Kutusu
+    const bx = W * 0.5 - 210;
+    const by = 250 + this.midOff;
+    const bw = 420;
+    const bh = 370;
+    ctx.fillStyle = 'rgba(14, 34, 62, 0.96)';
+    ctx.strokeStyle = '#ffe047';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 18) : ctx.rect(bx, by, bw, bh);
+    ctx.fill();
+    ctx.stroke();
+
+    // Üstte Altın Kanatlı Çapa Rozeti
+    window.Atlas.draw(ctx, 'emblem_victory', W * 0.5, by + 68, 128, 128);
+    this.drawTextFitted(ctx, `${window.I18N.t('PRESTIGE_TITLE')} (${window.I18N.t('STAGE')} ${this.game.waveDirector.stage})`, W * 0.5, by + 152, 28, 380, '#ffe047', 6);
+    this.drawTextFitted(ctx, window.I18N.t('PRESTIGE_SUB'), W * 0.5, by + 196, 20, 380, '#6dff5c', 4.5);
+    this.drawWrappedText(ctx, window.I18N.t('PRESTIGE_DESC'), W * 0.5, by + 236, 360, 20, 13.5, '#dbeeff', false);
+
+    this.drawIconActionButton(ctx, this.btnPrimary, 'btn_gold', 'icon_play', window.I18N.t('PRESTIGE_BTN'), '#ffffff', 19);
+    ctx.restore();
   }
 
   // =========================================================================
@@ -460,7 +559,7 @@ window.UIManager = class UIManager {
     const isTr = window.I18N.lang === 'TR';
 
     ctx.save();
-    ctx.fillStyle = 'rgba(4, 12, 26, 0.84)';
+    ctx.fillStyle = this.game.prestigeSelecting ? 'rgba(2, 6, 14, 0.96)' : 'rgba(4, 12, 26, 0.84)';
     ctx.fillRect(0, 0, W, H);
 
     const headerY = 278 + this.midOff;

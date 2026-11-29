@@ -68,6 +68,16 @@ window.WaveDirector = class WaveDirector {
     return 1 + (this.stage - 1) * 0.28;
   }
 
+  // Her yeni bölüm bir öncekinden %10 daha uzun (2x temel uzunluğun üstüne)
+  getStageTimeScale() {
+    return 1 + (this.stage - 1) * 0.10;
+  }
+
+  // Her yeni bölümde düşman/Boss XP ödülü +%5 artar
+  getStageXpMult() {
+    return 1 + (this.stage - 1) * 0.05;
+  }
+
   update(dt) {
     if (this.bossWarningTimer > 0) {
       this.bossWarningTimer -= dt;
@@ -84,8 +94,9 @@ window.WaveDirector = class WaveDirector {
 
     this.stageTime += dt;
     const tl = window.GAME_CONFIG.TIMELINE;
+    const tScale = this.getStageTimeScale();
 
-    if (this.stageTime >= tl.PHASE_3_END && !this.bossSpawned) {
+    if (this.stageTime >= tl.PHASE_3_END * tScale && !this.bossSpawned) {
       this.bossSpawned = true;
       this.bossWarningTimer = tl.BOSS_WARNING_DURATION;
       this.game.addScreenShake(12, 1.2);
@@ -101,11 +112,12 @@ window.WaveDirector = class WaveDirector {
 
   spawnNextWave() {
     const tl = window.GAME_CONFIG.TIMELINE;
+    const tScale = this.getStageTimeScale();
     const W = window.GAME_CONFIG.WIDTH;
     const roster = this.getStageRoster();
     this.waveIndex++;
 
-    if (this.stageTime < tl.PHASE_1_END) {
+    if (this.stageTime < tl.PHASE_1_END * tScale) {
       // FAZ 1: Tier 1 ve Tier 2 düşmanlar
       this.waveTimer = 3.0;
       const mode = this.waveIndex % 3;
@@ -146,7 +158,7 @@ window.WaveDirector = class WaveDirector {
           });
         }
       }
-    } else if (this.stageTime < tl.PHASE_2_END) {
+    } else if (this.stageTime < tl.PHASE_2_END * tScale) {
       // FAZ 2: Tier 2, Tier 3 ve Tier 4 düşmanlar
       this.waveTimer = 3.3;
       const mode = this.waveIndex % 4;
@@ -307,15 +319,18 @@ window.WaveDirector = class WaveDirector {
     const base = window.GAME_CONFIG.ENEMIES[type];
     if (!base) return null;
     const mult = this.getDifficultyMult();
+    // Düşman boyutları 1'den 50+'ya kadar çok hafif oranlı büyür
+    const sizeMult = Math.min(1.85, 1 + (this.stage - 1) * 0.008);
 
     const e = this.game.enemyPool.acquire();
     e.type = type;
     e.x = x;
     e.y = y;
-    e.w = base.w;
-    e.h = base.h;
-    e.radius = base.radius;
-    e.maxHp = Math.round(base.hp * mult);
+    e.w = Math.round(base.w * sizeMult);
+    e.h = Math.round(base.h * sizeMult);
+    e.radius = Math.round(base.radius * sizeMult);
+    // Tüm bölümlerde düşman canları 3 katına çıkarıldı
+    e.maxHp = Math.round(base.hp * 3 * mult);
     e.hp = e.maxHp;
     e.score = base.score;
     e.damage = Math.round(base.damage * window.GAME_CONFIG.ENEMY_DAMAGE_MULT);
@@ -445,13 +460,17 @@ window.WaveDirector = class WaveDirector {
     boss.isBoss = true;
     boss.x = window.GAME_CONFIG.WIDTH * 0.5;
     boss.y = -130;
-    boss.w = base.w;
-    boss.h = base.h;
-    boss.radius = base.radius;
+    // Boss boyutu 1'den 50'ye ve 51+'ya kademeli büyür; tavan genişlik ekran genişliği (540px)
+    const bSizeMult = 1 + (this.stage - 1) * 0.015;
+    const maxBossW = window.GAME_CONFIG.WIDTH;
+    boss.w = Math.min(maxBossW, Math.round(base.w * bSizeMult));
+    const actualRatio = boss.w / Math.max(1, base.w);
+    boss.h = Math.round(base.h * actualRatio);
+    boss.radius = Math.round(base.radius * actualRatio);
     boss.maxHp = Math.round(base.hp * mult * window.GAME_CONFIG.BOSS_POWER);
     boss.hp = boss.maxHp;
     boss.score = base.score;
-    boss.xpReward = base.xp || 360;
+    boss.xpReward = Math.round((base.xp || 360) * this.getStageXpMult());
     boss.damage = base.damage * window.GAME_CONFIG.BOSS_POWER;
     boss.bullet1 = base.bullet1 || 'bullet_enemy_dart';
     boss.bullet2 = base.bullet2 || 'bullet_enemy_orb';
@@ -614,19 +633,17 @@ window.WaveDirector = class WaveDirector {
     if (window.Ads) window.Ads.showInterstitial();
     this.game.addFloatText(window.I18N.t('STAGE_CLEAR'), bx, by - 40, '#ffe047', 26);
 
-    // Yeni Bölüme Geçiş (1..15): Yeni çevre nesneleri, yeni zemin/atmosfer ve yeni Boss!
-    this.stage = (this.stage % 15) + 1;
+    // Sonsuz Bölüm Sayacı (50 bitince 1'e dönmez: 51, 52, 53...) ve Ekran Kararma Geçişi + 51/101... Prestij!
+    const nextStage = this.stage + 1;
+    const isPrestige = (nextStage > 1 && (nextStage - 1) % 50 === 0);
     this.stageTime = 0;
     this.bossSpawned = false;
     this.waveTimer = 2.8;
-    if (this.game.applyStageEnvironment) {
-      this.game.applyStageEnvironment(this.stage);
-    }
-    const stInfo = window.StageThemes ? window.StageThemes.getStage(this.stage) : null;
-    if (stInfo) {
-      const isTr = window.I18N.lang === 'TR';
-      const stTitle = isTr ? stInfo.nameTR : stInfo.nameEN;
-      this.game.addFloatText(`STAGE ${this.stage}: ${stTitle}`, this.game.W * 0.5, 250, '#68e4ff', 20);
+    if (this.game.startStageTransition) {
+      this.game.startStageTransition(nextStage, isPrestige);
+    } else {
+      this.stage = nextStage;
+      if (this.game.applyStageEnvironment) this.game.applyStageEnvironment(this.stage);
     }
   }
 };
