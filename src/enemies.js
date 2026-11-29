@@ -329,8 +329,8 @@ window.WaveDirector = class WaveDirector {
     e.w = Math.round(base.w * sizeMult);
     e.h = Math.round(base.h * sizeMult);
     e.radius = Math.round(base.radius * sizeMult);
-    // Tüm bölümlerde normal düşman canları 2x
-    e.maxHp = Math.round(base.hp * 2 * mult);
+    // Tüm bölümlerde normal düşman canları 1.5x
+    e.maxHp = Math.round(base.hp * 1.5 * mult);
     e.hp = e.maxHp;
     e.score = base.score;
     e.damage = Math.round(base.damage * window.GAME_CONFIG.ENEMY_DAMAGE_MULT);

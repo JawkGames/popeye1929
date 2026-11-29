@@ -2,9 +2,12 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.031`
+- **Güncel Sürüm:** `v0.032`
 - **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ, `69s 15dk` sonra) sıfırlanacak / açılacak.
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## v0.032
+- Tüm bölümlerde normal düşman canları **1.5x** (`base.hp * 1.5 * mult`) olarak güncellendi (Boss canı 3x korundu).
 
 ## v0.031
 - Tüm bölümlerde normal düşman canları **2x** (`base.hp * 2 * mult`), Boss canları **3x** (`base.hp * 3 * mult * BOSS_POWER`) olarak güncellendi.
