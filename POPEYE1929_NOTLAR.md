@@ -2,9 +2,12 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.030`
+- **Güncel Sürüm:** `v0.031`
 - **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ, `69s 15dk` sonra) sıfırlanacak / açılacak.
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## v0.031
+- Tüm bölümlerde normal düşman canları **2x** (`base.hp * 2 * mult`), Boss canları **3x** (`base.hp * 3 * mult * BOSS_POWER`) olarak güncellendi.
 
 ## v0.030 — 50+ Sonsuz Bölüm, Prestij (51+), Ekran Kararma Geçişleri, 3x Düşman Canı, Element Dönüşümlü Mermiler ve Denge Güncellemesi
 - **50 Bölüm & Sonsuz Sayaç (`src/stages.js`, `src/enemies.js`):** Toplam bölüm sayısı 50'ye çıkarıldı; 15. bölümdeki karadelik tamamen kaldırıldı. 50. bölüm bitince 1'e dönülmez, `51, 52, 53...` şeklinde sonsuza devam eder.

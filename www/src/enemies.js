@@ -329,8 +329,8 @@ window.WaveDirector = class WaveDirector {
     e.w = Math.round(base.w * sizeMult);
     e.h = Math.round(base.h * sizeMult);
     e.radius = Math.round(base.radius * sizeMult);
-    // Tüm bölümlerde düşman canları 3 katına çıkarıldı
-    e.maxHp = Math.round(base.hp * 3 * mult);
+    // Tüm bölümlerde normal düşman canları 2x
+    e.maxHp = Math.round(base.hp * 2 * mult);
     e.hp = e.maxHp;
     e.score = base.score;
     e.damage = Math.round(base.damage * window.GAME_CONFIG.ENEMY_DAMAGE_MULT);
@@ -467,7 +467,8 @@ window.WaveDirector = class WaveDirector {
     const actualRatio = boss.w / Math.max(1, base.w);
     boss.h = Math.round(base.h * actualRatio);
     boss.radius = Math.round(base.radius * actualRatio);
-    boss.maxHp = Math.round(base.hp * mult * window.GAME_CONFIG.BOSS_POWER);
+    // Boss canı 3 katına çıkarıldı
+    boss.maxHp = Math.round(base.hp * 3 * mult * window.GAME_CONFIG.BOSS_POWER);
     boss.hp = boss.maxHp;
     boss.score = base.score;
     boss.xpReward = Math.round((base.xp || 360) * this.getStageXpMult());
