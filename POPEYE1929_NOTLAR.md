@@ -2,10 +2,19 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.039`
-- **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ) sıfırlanacak. (4×4 reklam/bonus atlası kullanıcının gönderdiği görselden şeffaflaştırılıp `assets/bonus_offers_atlas.png` olarak oyuna bağlandı.)
-- **Aktif Düşman Sayısı:** Toplam **41** aktif düşman (**26 normal düşman**: 6 Bölüm 1 + 20 `e2_1..e2_20`, **15 Boss**: `boss_dreadnought` + `boss_1..boss_14`).
+- **Güncel Sürüm:** `v0.040`
+- **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ) sıfırlanacak.
+- **Aktif Düşman Sayısı:** Toplam **93** aktif düşman (**42 normal düşman**: 6 Bölüm 1 + 20 `e2_1..e2_20` + 16 yeni `e3_1..e3_16`, **51 benzersiz Boss**: `boss_dreadnought` + `boss_1..boss_50`).
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## v0.040 — 96 Yeni Görsel (6 Dev 4×4 Atlas): 51 Benzersiz Boss, 42 Normal Düşman, 24 Yeni Çevre Objesi, 2 Kademe Prestij Uçağı & Yeni Mermiler
+- **6 Yeni Şeffaf Atlas (`assets/prestige_ships_bullets_atlas.png`, `bosses_pack2_atlas.png`, `bosses_pack3_atlas.png`, `final_bosses_env_atlas.png`, `enemies_pack2_atlas.png`, `env_pack4_proj_atlas.png`):**
+  - **36 Yeni Boss (`boss_15..boss_50`):** Bölüm 1..50'nin her biri artık kendine özel benzersiz Boss'a sahip + 51. Omega Boss.
+  - **16 Yeni Normal Düşman (`e3_1..e3_16`):** 16+ bölümlerin karışık düşman havuzuna eklendi (toplam 42 benzersiz normal düşman).
+  - **24 Yeni Çevre/Kenar Objesi (`env3_1..12`, `env4_1..12`):** Bölüm 16..51 paletlerine dağıtıldı.
+  - **2 Kademe Prestij Oyuncu Uçağı & Wingman (`src/player.js`):** 1. Prestijde Altın Amiral Jeti (`player_p1_*`, `wingman_p1`), 2+ Prestijde Hiper Plazma Jeti (`player_p2_*`, `wingman_p2`) otomatik açılır.
+  - **8 Yeni Düşman/Boss Mermisi (`ebul_11..18`):** Yeni düşmanlara ve bosslara bağlandı.
+  - **Orijinal `can_xp_overdrive` Konservesi & 3 Yeni Özel Mermi:** Eski birleştirme XP+ konservesi yenisiyle değiştirildi; `proj_plasma_nuke`, `proj_barrage_rocket`, `proj_nova_star` ilgili yeteneklere bağlandı.
 
 ## v0.037 — 16'lı Yeni Reklam/Bonus İkon Atlası, Maskeli Bar, Sarı Ok, Ateşli Fişek İzi ve Bölüm Tasarım/İsim Düzeltmesi
 - **16'lı Şeffaf Bonus/Reklam Atlası (`assets/bonus_offers_atlas.png`, `src/atlas.js`, `src/ui.js`, `src/main.js`, `src/player.js`):** Kullanıcının gönderdiği 4×4 görsel siyah arka plandan şeffaf PNG'ye dönüştürüldü ve tüm teklif ikonları (`offer_heal..offer_takeall3`), `BONUS` sarı oku (`offer_arrow`), maskeli 30 sn geri sayım barı (`offer_bar_empty` / `offer_bar_full`) ve bölüm sonu uç uca eklenen kesintisiz ateşli fişek izi (`fire_trail_seg`) oyuna bağlandı.

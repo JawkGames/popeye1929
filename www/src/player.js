@@ -628,7 +628,7 @@ window.PlayerController = class PlayerController {
           this.game.spawnPlayerBullet(
             this.x, this.y,
             Math.cos(ang) * 640, Math.sin(ang) * 640,
-            22 * dmgMult, 'bullet_super', 26, 26, ang + Math.PI * 0.5, bOpts
+            22 * dmgMult, 'proj_nova_star', 34, 34, ang + Math.PI * 0.5, bOpts
           );
         }
       }
@@ -645,7 +645,7 @@ window.PlayerController = class PlayerController {
           const rx = 60 + (i / Math.max(1, count - 1)) * (window.GAME_CONFIG.WIDTH - 120);
           this.game.spawnPlayerBullet(
             rx, window.GAME_CONFIG.HEIGHT - 20, 0, -640,
-            32 * dmgMult, 'proj_missile', 28, 46, 0,
+            32 * dmgMult, 'proj_barrage_rocket', 34, 52, 0,
             this.buildBulletOpts({ homing: 3.2, explosive: true })
           );
         }
@@ -680,7 +680,7 @@ window.PlayerController = class PlayerController {
         this.game.spawnPlayerBullet(
           this.x, this.y - 36, 0, -540,
           58 * dmgMult * (1 + nukeLvl * 0.25),
-          'orb_drone', 44, 44, 0,
+          'proj_plasma_nuke', 48, 56, 0,
           this.buildBulletOpts({ explosive: true, pierce: 1 })
         );
       }
@@ -823,20 +823,21 @@ window.PlayerController = class PlayerController {
 
     const flScale = 0.88 + Math.sin(this.thrusterPulse) * 0.16;
 
-    // 2) Yardımcı Uçaklar (Wingman) + Geçici Reklam Filosu
+    // 2) Yardımcı Uçaklar (Wingman — Prestij kademesine göre evrimleşir) + Geçici Reklam Filosu
+    const pTier = this.prestigeCount >= 2 ? 2 : (this.prestigeCount === 1 ? 1 : 0);
+    const wingFrame = pTier === 2 ? 'wingman_p2' : (pTier === 1 ? 'wingman_p1' : 'wingman');
     for (let i = 0; i < this.wingmen.length; i++) {
       const wm = this.wingmen[i];
       window.Atlas.draw(ctx, 'thruster_blue', wm.x, wm.y + 20, 12, 20 * flScale);
-      window.Atlas.draw(ctx, 'wingman', wm.x, wm.y, 44, 44, {
+      window.Atlas.draw(ctx, wingFrame, wm.x, wm.y, 46, 46, {
         rotation: Math.max(-0.22, Math.min(0.22, wm.vx * 0.0008))
       });
     }
     for (let i = 0; i < this.tempWingmen.length; i++) {
       const tw = this.tempWingmen[i];
       window.Atlas.draw(ctx, 'thruster_blue', tw.x, tw.y + 20, 12, 20 * flScale);
-      window.Atlas.draw(ctx, 'wingman', tw.x, tw.y, 46, 46, {
-        rotation: Math.max(-0.22, Math.min(0.22, tw.vx * 0.0008)),
-        filter: 'hue-rotate(42deg) saturate(1.35)'
+      window.Atlas.draw(ctx, pTier >= 1 ? 'wingman_p2' : 'wingman_p1', tw.x, tw.y, 46, 46, {
+        rotation: Math.max(-0.22, Math.min(0.22, tw.vx * 0.0008))
       });
     }
 
@@ -874,9 +875,10 @@ window.PlayerController = class PlayerController {
     window.Atlas.draw(ctx, 'thruster_blue', this.x - 6, this.y + 38, 15, 26 * flScale);
     window.Atlas.draw(ctx, 'thruster_blue', this.x + 6, this.y + 38, 15, 26 * flScale);
 
-    let frameKey = 'player_center';
-    if (this.vx < -this.cfg.BANK_THRESHOLD) frameKey = 'player_left';
-    else if (this.vx > this.cfg.BANK_THRESHOLD) frameKey = 'player_right';
+    const shipPrefix = pTier === 2 ? 'player_p2_' : (pTier === 1 ? 'player_p1_' : 'player_');
+    let frameKey = shipPrefix + 'center';
+    if (this.vx < -this.cfg.BANK_THRESHOLD) frameKey = shipPrefix + 'left';
+    else if (this.vx > this.cfg.BANK_THRESHOLD) frameKey = shipPrefix + 'right';
 
     window.Atlas.draw(ctx, frameKey, this.x, this.y, this.cfg.WIDTH, this.cfg.HEIGHT, {
       hitFlash: this.hitFlash

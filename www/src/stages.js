@@ -114,31 +114,28 @@ window.StageThemes = {
     }
   ],
 
-  // 16..50 Bölümler İçin Temiz Renk/Atmosfer Paletleri ve Sade Çevre Kombinasyonları
+  // 16..50 Bölümler İçin Temiz Renk/Atmosfer Paletleri ve 24 Yeni Çevre Objesi Kombinasyonları
   EXTRA_PALETTES: [
-    { nameTR: 'KIZIL ASTEROİT',     nameEN: 'CRIMSON ASTEROID',  top: [34, 10, 14], mid: [58, 18, 24], bot: [22, 6, 10],  neb: 'rgba(255,70,70,0.14)',   pt: 'sparks',   props: ['env_asteroid', 'env2_meteor'] },
-    { nameTR: 'ZÜMRÜT YÖRÜNGE',     nameEN: 'EMERALD ORBIT',     top: [6, 28, 22],  mid: [12, 48, 38], bot: [4, 18, 14],  neb: 'rgba(40,240,160,0.14)',  pt: 'crystals', props: ['env2_satellite', 'wall_left_radar'] },
-    { nameTR: 'ALTIN BULUTSU',      nameEN: 'GOLDEN NEBULA',     top: [36, 26, 8],  mid: [58, 42, 14], bot: [24, 16, 5],  neb: 'rgba(255,205,55,0.14)',  pt: 'stars',    props: ['env2_obelisk', 'env_asteroid'] },
-    { nameTR: 'KUTUP FIRTINASI',    nameEN: 'POLAR STORM',       top: [12, 32, 54], mid: [20, 52, 82], bot: [8, 22, 38],  neb: 'rgba(120,220,255,0.14)', pt: 'snow',     props: ['env2_glacier', 'env2_crystal'] },
-    { nameTR: 'GECE FİLOSU',        nameEN: 'NIGHT ARMADA',      top: [10, 12, 28], mid: [18, 22, 48], bot: [6, 8, 18],   neb: 'rgba(90,120,255,0.14)',  pt: 'stars',    props: ['wall_right_tower', 'wall_left_reactor'] },
-    { nameTR: 'KIZGIN DEMİR HATTI', nameEN: 'MOLTEN IRON LINE',  top: [44, 18, 10], mid: [68, 28, 14], bot: [30, 12, 6],  neb: 'rgba(255,110,30,0.14)',  pt: 'sparks',   props: ['env2_furnace', 'env2_copper'] },
-    { nameTR: 'TURKUAZ GEÇİT',      nameEN: 'TURQUOISE RIFT',    top: [6, 32, 42],  mid: [12, 54, 68], bot: [4, 20, 28],  neb: 'rgba(0,225,255,0.15)',   pt: 'stars',    props: ['env2_teslaspire', 'env2_crystal'] },
-    { nameTR: 'AMETİST BOŞLUK',     nameEN: 'AMETHYST VOID',     top: [26, 8, 44],  mid: [46, 16, 76], bot: [16, 5, 28],  neb: 'rgba(195,70,255,0.16)',  pt: 'spores',   props: ['env2_meteor', 'env2_tendril'] },
-    { nameTR: 'ÇELİK TERSANE',      nameEN: 'STEEL DOCKYARD',    top: [24, 28, 36], mid: [38, 44, 54], bot: [16, 20, 26], neb: 'rgba(140,180,220,0.10)', pt: 'dust',     props: ['env2_scrap', 'env_girder'] },
-    { nameTR: 'SİBER BULVAR',       nameEN: 'CYBER BOULEVARD',   top: [16, 8, 38],  mid: [30, 14, 68], bot: [10, 5, 24],  neb: 'rgba(255,40,190,0.15)',  pt: 'neon',     props: ['env2_neon1', 'env2_neon2'] },
-    { nameTR: 'ASİT BULUTLARI',     nameEN: 'ACID CLOUDS',       top: [18, 34, 14], mid: [30, 54, 22], bot: [12, 22, 8],  neb: 'rgba(150,255,45,0.14)',  pt: 'spores',   props: ['env2_bioroot', 'env_asteroid'] },
-    { nameTR: 'SAFİR KUŞAĞI',       nameEN: 'SAPPHIRE BELT',     top: [8, 20, 48],  mid: [14, 36, 78], bot: [5, 12, 32],  neb: 'rgba(60,150,255,0.16)',  pt: 'stars',    props: ['env2_satellite', 'env2_teslaspire'] }
+    { nameTR: 'KIZIL ASTEROİT',     nameEN: 'CRIMSON ASTEROID',  top: [34, 10, 14], mid: [58, 18, 24], bot: [22, 6, 10],  neb: 'rgba(255,70,70,0.14)',   pt: 'sparks',   props: ['env3_1', 'env3_11'] },
+    { nameTR: 'ZÜMRÜT YÖRÜNGE',     nameEN: 'EMERALD ORBIT',     top: [6, 28, 22],  mid: [12, 48, 38], bot: [4, 18, 14],  neb: 'rgba(40,240,160,0.14)',  pt: 'crystals', props: ['env3_2', 'env4_8'] },
+    { nameTR: 'ALTIN BULUTSU',      nameEN: 'GOLDEN NEBULA',     top: [36, 26, 8],  mid: [58, 42, 14], bot: [24, 16, 5],  neb: 'rgba(255,205,55,0.14)',  pt: 'stars',    props: ['env3_3', 'env3_9'] },
+    { nameTR: 'KUTUP FIRTINASI',    nameEN: 'POLAR STORM',       top: [12, 32, 54], mid: [20, 52, 82], bot: [8, 22, 38],  neb: 'rgba(120,220,255,0.14)', pt: 'snow',     props: ['env3_6', 'env4_10'] },
+    { nameTR: 'GECE FİLOSU',        nameEN: 'NIGHT ARMADA',      top: [10, 12, 28], mid: [18, 22, 48], bot: [6, 8, 18],   neb: 'rgba(90,120,255,0.14)',  pt: 'stars',    props: ['env3_4', 'env3_12'] },
+    { nameTR: 'KIZGIN DEMİR HATTI', nameEN: 'MOLTEN IRON LINE',  top: [44, 18, 10], mid: [68, 28, 14], bot: [30, 12, 6],  neb: 'rgba(255,110,30,0.14)',  pt: 'sparks',   props: ['env3_5', 'env4_9'] },
+    { nameTR: 'TURKUAZ GEÇİT',      nameEN: 'TURQUOISE RIFT',    top: [6, 32, 42],  mid: [12, 54, 68], bot: [4, 20, 28],  neb: 'rgba(0,225,255,0.15)',   pt: 'stars',    props: ['env4_5', 'env4_8'] },
+    { nameTR: 'AMETİST BOŞLUK',     nameEN: 'AMETHYST VOID',     top: [26, 8, 44],  mid: [46, 16, 76], bot: [16, 5, 28],  neb: 'rgba(195,70,255,0.16)',  pt: 'spores',   props: ['env3_10', 'env4_12'] },
+    { nameTR: 'ÇELİK TERSANE',      nameEN: 'STEEL DOCKYARD',    top: [24, 28, 36], mid: [38, 44, 54], bot: [16, 20, 26], neb: 'rgba(140,180,220,0.10)', pt: 'dust',     props: ['env4_2', 'env4_3'] },
+    { nameTR: 'SİBER BULVAR',       nameEN: 'CYBER BOULEVARD',   top: [16, 8, 38],  mid: [30, 14, 68], bot: [10, 5, 24],  neb: 'rgba(255,40,190,0.15)',  pt: 'neon',     props: ['env3_7', 'env4_7'] },
+    { nameTR: 'ASİT BULUTLARI',     nameEN: 'ACID CLOUDS',       top: [18, 34, 14], mid: [30, 54, 22], bot: [12, 22, 8],  neb: 'rgba(150,255,45,0.14)',  pt: 'spores',   props: ['env3_8', 'env4_6'] },
+    { nameTR: 'SAFİR KUŞAĞI',       nameEN: 'SAPPHIRE BELT',     top: [8, 20, 48],  mid: [14, 36, 78], bot: [5, 12, 32],  neb: 'rgba(60,150,255,0.16)',  pt: 'stars',    props: ['env4_1', 'env4_4', 'env4_11'] }
   ],
 
   buildAllStages() {
-    if (this.STAGES && this.STAGES.length === 50) return this.STAGES;
+    if (this.STAGES && this.STAGES.length === 51) return this.STAGES;
     const list = this.BASE_STAGES.slice();
-    const bossKeys = [
-      'boss_dreadnought', 'boss_1', 'boss_2', 'boss_3', 'boss_4',
-      'boss_5', 'boss_6', 'boss_7', 'boss_8', 'boss_9',
-      'boss_10', 'boss_11', 'boss_12', 'boss_13', 'boss_14'
-    ];
-    for (let id = 16; id <= 50; id++) {
+    const bossKeys = ['boss_dreadnought'];
+    for (let b = 1; b <= 50; b++) bossKeys.push(`boss_${b}`);
+    for (let id = 16; id <= 51; id++) {
       const p = this.EXTRA_PALETTES[(id - 16) % this.EXTRA_PALETTES.length];
       // Her 3 bölümden 1'i temiz tek zeminli (nebula kapalı), diğerleri temiz yıldızlı/nebulalı uzay (çift tasarım yok)
       const groundTypes = ['none', 'none', 'holo_deck', 'none', 'scrapyard', 'none', 'rune_stone'];
@@ -146,8 +143,8 @@ window.StageThemes = {
       const isGround = gType !== 'none';
       list.push({
         id,
-        nameTR: id === 50 ? 'İMPARATORLUK KALESİ' : p.nameTR,
-        nameEN: id === 50 ? 'IMPERIAL CITADEL' : p.nameEN,
+        nameTR: id === 50 ? 'İMPARATORLUK KALESİ' : (id === 51 ? 'OMEGA BOŞLUĞU' : p.nameTR),
+        nameEN: id === 50 ? 'IMPERIAL CITADEL' : (id === 51 ? 'OMEGA VOID' : p.nameEN),
         hasGround: isGround,
         groundType: gType,
         skyTop: p.top,

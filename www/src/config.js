@@ -1,6 +1,6 @@
 // Popeye 1929: Vertical Arcade SHMUP — Yapılandırma ve Sürüm Bilgisi
 window.GAME_CONFIG = {
-  VERSION: 'v0.039',
+  VERSION: 'v0.040',
   TITLE: 'POPEYE 1929: IRON ARMADA',
 
   // 9:16 Dikey Mobil Referans Çözünürlük (Tüm ekranlara responsive ölçeklenir)
@@ -147,7 +147,63 @@ window.GAME_CONFIG = {
     boss_11: { hp: 8000, score: 30000, xp: 560, radius: 106, w: 284, h: 258, damage: 46, bullet1: 'ebul_5', bullet2: 'ebul_8' },
     boss_12: { hp: 8500, score: 32000, xp: 580, radius: 108, w: 292, h: 264, damage: 48, bullet1: 'ebul_7', bullet2: 'ebul_6' },
     boss_13: { hp: 9000, score: 35000, xp: 600, radius: 110, w: 300, h: 272, damage: 50, bullet1: 'ebul_2', bullet2: 'ebul_9' },
-    boss_14: { hp: 9800, score: 40000, xp: 650, radius: 114, w: 312, h: 282, damage: 54, bullet1: 'ebul_6', bullet2: 'ebul_10'}  // Bölüm 15 Omega İmparator Boss
+    boss_14: { hp: 9800, score: 40000, xp: 650, radius: 114, w: 312, h: 282, damage: 54, bullet1: 'ebul_6', bullet2: 'ebul_10'},
+
+    // --- 16 YENİ NORMAL DÜŞMAN (e3_1..e3_16) ---
+    e3_1:  { hp: 130, score: 360, xp: 36, radius: 30, w: 80,  h: 88,  fireRate: 1.45, bulletSpeed: 390, damage: 22, bullet: 'ebul_11', style: 'aimed' },
+    e3_2:  { hp: 110, score: 340, xp: 34, radius: 28, w: 74,  h: 80,  fireRate: 1.65, bulletSpeed: 375, damage: 24, bullet: 'ebul_15', style: 'single' },
+    e3_3:  { hp: 170, score: 460, xp: 42, radius: 34, w: 86,  h: 92,  fireRate: 1.35, bulletSpeed: 380, damage: 23, bullet: 'ebul_12', style: 'twin' },
+    e3_4:  { hp: 155, score: 420, xp: 40, radius: 32, w: 82,  h: 86,  fireRate: 1.45, bulletSpeed: 370, damage: 22, bullet: 'ebul_17', style: 'aimed2' },
+    e3_5:  { hp: 205, score: 540, xp: 48, radius: 36, w: 90,  h: 94,  fireRate: 1.30, bulletSpeed: 395, damage: 25, bullet: 'ebul_14', style: 'spread3' },
+    e3_6:  { hp: 190, score: 510, xp: 46, radius: 34, w: 86,  h: 94,  fireRate: 1.32, bulletSpeed: 390, damage: 24, bullet: 'ebul_13', style: 'twin' },
+    e3_7:  { hp: 240, score: 620, xp: 52, radius: 38, w: 94,  h: 92,  fireRate: 1.15, bulletSpeed: 385, damage: 25, bullet: 'ebul_17', style: 'spread3' },
+    e3_8:  { hp: 270, score: 690, xp: 58, radius: 40, w: 98,  h: 98,  fireRate: 1.20, bulletSpeed: 375, damage: 26, bullet: 'ebul_14', style: 'ring6' },
+    e3_9:  { hp: 295, score: 740, xp: 60, radius: 40, w: 94,  h: 102, fireRate: 1.25, bulletSpeed: 390, damage: 28, bullet: 'ebul_17', style: 'spread4' },
+    e3_10: { hp: 310, score: 780, xp: 64, radius: 42, w: 98,  h: 102, fireRate: 1.18, bulletSpeed: 380, damage: 27, bullet: 'ebul_13', style: 'spread4' },
+    e3_11: { hp: 360, score: 890, xp: 70, radius: 44, w: 104, h: 106, fireRate: 1.10, bulletSpeed: 395, damage: 29, bullet: 'ebul_15', style: 'spread5' },
+    e3_12: { hp: 380, score: 940, xp: 74, radius: 44, w: 104, h: 104, fireRate: 1.12, bulletSpeed: 380, damage: 28, bullet: 'ebul_12', style: 'ring6' },
+    e3_13: { hp: 430, score: 1080,xp: 82, radius: 46, w: 106, h: 112, fireRate: 1.00, bulletSpeed: 420, damage: 30, bullet: 'ebul_16', style: 'aimed2' },
+    e3_14: { hp: 510, score: 1260,xp: 96, radius: 48, w: 112, h: 114, fireRate: 0.98, bulletSpeed: 400, damage: 32, bullet: 'ebul_11', style: 'spread5' },
+    e3_15: { hp: 580, score: 1450,xp: 112,radius: 50, w: 116, h: 118, fireRate: 0.95, bulletSpeed: 395, damage: 33, bullet: 'ebul_17', style: 'ring8' },
+    e3_16: { hp: 690, score: 1750,xp: 135,radius: 52, w: 120, h: 124, fireRate: 0.88, bulletSpeed: 415, damage: 35, bullet: 'ebul_18', style: 'ring8' },
+
+    // --- 36 YENİ BENZERSİZ BOSS (Bölüm 16..50 + 51 Omega) ---
+    boss_15: { hp: 3800, score: 15000, xp: 400, radius: 96, w: 256, h: 256, damage: 28, bullet1: 'ebul_11', bullet2: 'ebul_15' },
+    boss_16: { hp: 3800, score: 15000, xp: 400, radius: 96, w: 256, h: 256, damage: 28, bullet1: 'ebul_12', bullet2: 'ebul_16' },
+    boss_17: { hp: 3800, score: 15000, xp: 400, radius: 96, w: 256, h: 256, damage: 28, bullet1: 'ebul_13', bullet2: 'ebul_16' },
+    boss_18: { hp: 3800, score: 15000, xp: 400, radius: 96, w: 256, h: 256, damage: 28, bullet1: 'ebul_17', bullet2: 'ebul_15' },
+    boss_19: { hp: 3800, score: 15000, xp: 400, radius: 96, w: 256, h: 256, damage: 28, bullet1: 'ebul_14', bullet2: 'ebul_18' },
+    boss_20: { hp: 3800, score: 15000, xp: 400, radius: 96, w: 256, h: 256, damage: 28, bullet1: 'ebul_15', bullet2: 'ebul_17' },
+    boss_21: { hp: 3800, score: 15000, xp: 400, radius: 96, w: 256, h: 256, damage: 28, bullet1: 'ebul_13', bullet2: 'ebul_16' },
+    boss_22: { hp: 3800, score: 15000, xp: 400, radius: 96, w: 256, h: 256, damage: 28, bullet1: 'ebul_12', bullet2: 'ebul_14' },
+    boss_23: { hp: 3800, score: 15000, xp: 400, radius: 96, w: 256, h: 256, damage: 28, bullet1: 'ebul_11', bullet2: 'ebul_18' },
+    boss_24: { hp: 3800, score: 15000, xp: 400, radius: 96, w: 256, h: 256, damage: 28, bullet1: 'ebul_17', bullet2: 'ebul_15' },
+    boss_25: { hp: 3800, score: 15000, xp: 400, radius: 96, w: 256, h: 256, damage: 28, bullet1: 'ebul_14', bullet2: 'ebul_16' },
+    boss_26: { hp: 3800, score: 15000, xp: 400, radius: 96, w: 256, h: 256, damage: 28, bullet1: 'ebul_13', bullet2: 'ebul_18' },
+    boss_27: { hp: 3800, score: 15000, xp: 400, radius: 96, w: 256, h: 256, damage: 28, bullet1: 'ebul_15', bullet2: 'ebul_11' },
+    boss_28: { hp: 3800, score: 15000, xp: 400, radius: 96, w: 256, h: 256, damage: 28, bullet1: 'ebul_17', bullet2: 'ebul_16' },
+    boss_29: { hp: 3800, score: 15000, xp: 400, radius: 96, w: 256, h: 256, damage: 28, bullet1: 'ebul_16', bullet2: 'ebul_13' },
+    boss_30: { hp: 3800, score: 15000, xp: 400, radius: 96, w: 256, h: 256, damage: 28, bullet1: 'ebul_11', bullet2: 'ebul_17' },
+    boss_31: { hp: 3800, score: 18000, xp: 450, radius: 96, w: 256, h: 256, damage: 30, bullet1: 'ebul_15', bullet2: 'ebul_11' },
+    boss_32: { hp: 3800, score: 18000, xp: 450, radius: 96, w: 256, h: 256, damage: 30, bullet1: 'ebul_13', bullet2: 'ebul_14' },
+    boss_33: { hp: 3800, score: 18000, xp: 450, radius: 96, w: 256, h: 256, damage: 30, bullet1: 'ebul_17', bullet2: 'ebul_15' },
+    boss_34: { hp: 3800, score: 18000, xp: 450, radius: 96, w: 256, h: 256, damage: 30, bullet1: 'ebul_12', bullet2: 'ebul_17' },
+    boss_35: { hp: 3800, score: 18000, xp: 450, radius: 96, w: 256, h: 256, damage: 30, bullet1: 'ebul_13', bullet2: 'ebul_16' },
+    boss_36: { hp: 3800, score: 18000, xp: 450, radius: 96, w: 256, h: 256, damage: 30, bullet1: 'ebul_15', bullet2: 'ebul_18' },
+    boss_37: { hp: 3800, score: 18000, xp: 450, radius: 96, w: 256, h: 256, damage: 30, bullet1: 'ebul_13', bullet2: 'ebul_17' },
+    boss_38: { hp: 3800, score: 18000, xp: 450, radius: 96, w: 256, h: 256, damage: 30, bullet1: 'ebul_12', bullet2: 'ebul_14' },
+    boss_39: { hp: 3800, score: 18000, xp: 450, radius: 96, w: 256, h: 256, damage: 30, bullet1: 'ebul_17', bullet2: 'ebul_11' },
+    boss_40: { hp: 3800, score: 18000, xp: 450, radius: 96, w: 256, h: 256, damage: 30, bullet1: 'ebul_14', bullet2: 'ebul_18' },
+    boss_41: { hp: 3800, score: 18000, xp: 450, radius: 96, w: 256, h: 256, damage: 30, bullet1: 'ebul_17', bullet2: 'ebul_15' },
+    boss_42: { hp: 3800, score: 18000, xp: 450, radius: 96, w: 256, h: 256, damage: 30, bullet1: 'ebul_12', bullet2: 'ebul_16' },
+    boss_43: { hp: 3800, score: 18000, xp: 450, radius: 96, w: 256, h: 256, damage: 30, bullet1: 'ebul_16', bullet2: 'ebul_13' },
+    boss_44: { hp: 3800, score: 18000, xp: 450, radius: 96, w: 256, h: 256, damage: 30, bullet1: 'ebul_11', bullet2: 'ebul_18' },
+    boss_45: { hp: 3800, score: 18000, xp: 450, radius: 96, w: 256, h: 256, damage: 30, bullet1: 'ebul_12', bullet2: 'ebul_15' },
+    boss_46: { hp: 3800, score: 18000, xp: 450, radius: 96, w: 256, h: 256, damage: 30, bullet1: 'ebul_15', bullet2: 'ebul_18' },
+    boss_47: { hp: 3800, score: 25000, xp: 520, radius: 98, w: 256, h: 256, damage: 34, bullet1: 'ebul_14', bullet2: 'ebul_16' },
+    boss_48: { hp: 3800, score: 28000, xp: 560, radius: 98, w: 256, h: 256, damage: 36, bullet1: 'ebul_11', bullet2: 'ebul_15' },
+    boss_49: { hp: 3800, score: 35000, xp: 620, radius: 100,w: 256, h: 256, damage: 38, bullet1: 'ebul_17', bullet2: 'ebul_18' },
+    boss_50: { hp: 3800, score: 40000, xp: 680, radius: 100,w: 256, h: 256, damage: 40, bullet1: 'ebul_14', bullet2: 'ebul_18' }
   },
 
   ADMOB: {

@@ -54,8 +54,10 @@ window.WaveDirector = class WaveDirector {
       return LINEAR_ROSTERS[Math.max(2, this.stage)];
     }
 
-    // Bölüm 16+: Tüm 26 aktif normal düşman havuzundan bölüme özel karışık kadro seçilir
+    // Bölüm 16+: Tüm 42 aktif normal düşman havuzundan (26 eski + 16 yeni e3_1..e3_16) bölüme özel karışık kadro seçilir
     const ALL_NORMAL = [
+      'e3_1', 'e3_2', 'e3_3', 'e3_4', 'e3_5', 'e3_6', 'e3_7', 'e3_8',
+      'e3_9', 'e3_10', 'e3_11', 'e3_12', 'e3_13', 'e3_14', 'e3_15', 'e3_16',
       'scout_pod', 'fang_fighter', 'squid_mech', 'heavy_gunship', 'kamikaze_dart', 'elite_cruiser',
       'e2_1', 'e2_2', 'e2_3', 'e2_4', 'e2_5',
       'e2_6', 'e2_7', 'e2_8', 'e2_9', 'e2_10',
