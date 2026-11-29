@@ -364,12 +364,11 @@ window.WaveDirector = class WaveDirector {
     e.w = Math.round(base.w * sizeMult);
     e.h = Math.round(base.h * sizeMult);
     e.radius = Math.round(base.radius * sizeMult);
-    // Tüm bölümlerde normal düşman canları 1.5x; hasar bölüm başına +%12 artar
+    // Tüm bölümlerde normal düşman canları 1.5x; hasar da düşman/oyuncu çarpanıyla (mult) birebir artar
     e.maxHp = Math.round(base.hp * 1.5 * mult);
     e.hp = e.maxHp;
     e.score = base.score;
-    const dmgScale = 1 + Math.max(0, this.stage - 1) * 0.12;
-    e.damage = Math.round(base.damage * window.GAME_CONFIG.ENEMY_DAMAGE_MULT * dmgScale);
+    e.damage = Math.round(base.damage * window.GAME_CONFIG.ENEMY_DAMAGE_MULT * mult);
     e.colorFilter = this.getEnemyColorFilter(type);
     e.fireRate = base.fireRate / Math.min(1.45, 1 + (this.stage - 1) * 0.10);
     e.fireTimer = 0.8 + Math.random() * e.fireRate;
@@ -498,19 +497,20 @@ window.WaveDirector = class WaveDirector {
     boss.isBoss = true;
     boss.x = window.GAME_CONFIG.WIDTH * 0.5;
     boss.y = -130;
-    // Boss boyutu 1'den 50'ye ve 51+'ya kademeli büyür; tavan genişlik ekran genişliği (540px)
-    const bSizeMult = 1 + (this.stage - 1) * 0.015;
+    // Boss boyutu ve canı tamamen bölüme göre monoton artar (15'te 1'e dönerken asla küçülmez/zayıflamaz)
     const maxBossW = window.GAME_CONFIG.WIDTH;
-    boss.w = Math.min(maxBossW, Math.round(base.w * bSizeMult));
-    const actualRatio = boss.w / Math.max(1, base.w);
-    boss.h = Math.round(base.h * actualRatio);
-    boss.radius = Math.round(base.radius * actualRatio);
-    // Boss canı 3 katına çıkarıldı
-    boss.maxHp = Math.round(base.hp * 3 * mult * window.GAME_CONFIG.BOSS_POWER);
+    boss.w = Math.min(maxBossW, Math.round(206 + (this.stage - 1) * 4.5));
+    const aspectH = (base.h || 182) / Math.max(1, base.w || 206);
+    const aspectR = (base.radius || 82) / Math.max(1, base.w || 206);
+    boss.h = Math.round(boss.w * aspectH);
+    boss.radius = Math.round(boss.w * aspectR);
+    // Sabit taban (3800) * 3 * BOSS_POWER * mult -> her bölümde kesin artan Boss canı
+    boss.maxHp = Math.round(3800 * 3 * mult * window.GAME_CONFIG.BOSS_POWER);
     boss.hp = boss.maxHp;
-    boss.score = base.score;
-    boss.xpReward = Math.round((base.xp || 360) * this.getStageXpMult());
-    boss.damage = base.damage * window.GAME_CONFIG.BOSS_POWER;
+    boss.score = Math.round(10000 * mult);
+    boss.xpReward = Math.round(360 * this.getStageXpMult());
+    boss.damage = Math.round(26 * window.GAME_CONFIG.BOSS_POWER * mult);
+    boss.bulletMult = mult;
     boss.bullet1 = base.bullet1 || 'bullet_enemy_dart';
     boss.bullet2 = base.bullet2 || 'bullet_enemy_orb';
     boss.hitFlash = 0;
@@ -575,45 +575,50 @@ window.WaveDirector = class WaveDirector {
       const b1 = b.bullet1 || 'bullet_enemy_dart';
       const b2 = b.bullet2 || 'bullet_enemy_orb';
 
+      const bMult = b.bulletMult || this.getDifficultyMult();
+
       if (b.phase === 1) {
         b.attackTimer = 1.45;
+        const bDmg1 = Math.round(20 * window.GAME_CONFIG.BOSS_POWER * bMult);
         for (let i = -2; i <= 2; i++) {
           const ang = Math.PI * 0.5 + i * 0.19;
           this.game.spawnEnemyBullet(
             leftBarrelX, barrelY,
             Math.cos(ang) * 305, Math.sin(ang) * 305,
-            20 * window.GAME_CONFIG.BOSS_POWER, b1, 26, 38, i * 0.19
+            bDmg1, b1, 26, 38, i * 0.19
           );
           this.game.spawnEnemyBullet(
             rightBarrelX, barrelY,
             Math.cos(ang) * 305, Math.sin(ang) * 305,
-            20 * window.GAME_CONFIG.BOSS_POWER, b1, 26, 38, i * 0.19
+            bDmg1, b1, 26, 38, i * 0.19
           );
         }
       } else if (b.phase === 2) {
         b.attackTimer = 1.15;
+        const bDmg2 = Math.round(22 * window.GAME_CONFIG.BOSS_POWER * bMult);
         for (let i = -3; i <= 3; i++) {
           const ang = Math.PI * 0.5 + i * 0.18 + Math.sin(b.age * 3) * 0.12;
           const bx = (i % 2 === 0) ? leftBarrelX : rightBarrelX;
           this.game.spawnEnemyBullet(
             bx, barrelY,
             Math.cos(ang) * 335, Math.sin(ang) * 335,
-            22 * window.GAME_CONFIG.BOSS_POWER, b2, 30, 30, 0
+            bDmg2, b2, 30, 30, 0
           );
         }
       } else {
         b.attackTimer = 0.78;
+        const bDmg3 = Math.round(24 * window.GAME_CONFIG.BOSS_POWER * bMult);
         for (let i = -3; i <= 3; i++) {
           const ang = Math.PI * 0.5 + i * 0.21 + Math.cos(b.age * 5) * 0.18;
           this.game.spawnEnemyBullet(
             leftBarrelX, barrelY,
             Math.cos(ang) * 360, Math.sin(ang) * 360,
-            24 * window.GAME_CONFIG.BOSS_POWER, b1, 26, 38, ang - Math.PI * 0.5
+            bDmg3, b1, 26, 38, ang - Math.PI * 0.5
           );
           this.game.spawnEnemyBullet(
             rightBarrelX, barrelY,
             Math.cos(ang) * 360, Math.sin(ang) * 360,
-            24 * window.GAME_CONFIG.BOSS_POWER, b2, 28, 28, 0
+            bDmg3, b2, 28, 28, 0
           );
         }
       }
