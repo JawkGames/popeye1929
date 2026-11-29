@@ -476,15 +476,15 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
   // Sağ Kenar Teklif Sistemi (30 sn maskeli geri sayım, çarpı yok, tıklayınca teklif kutusu açılır)
   getOfferDef(id) {
     const defs = {
-      heal:       { id: 'heal',       icon: 'can_hp',           titleKey: 'OFFER_HEAL_T',      descKey: 'OFFER_HEAL_D',      adType: 'quick', color: '#6dff5c' },
-      xp2x:       { id: 'xp2x',       icon: 'xp_gem',           titleKey: 'OFFER_XP2X_T',      descKey: 'OFFER_XP2X_D',      adType: 'quick', color: '#45e5ff' },
-      magnet20:   { id: 'magnet20',   icon: 'can_xp_overdrive', titleKey: 'OFFER_MAGNET_T',    descKey: 'OFFER_MAGNET_D',    adType: 'quick', color: '#ffe047' },
-      dmg2x:      { id: 'dmg2x',      icon: 'can_damage1',      titleKey: 'OFFER_DMG2X_T',     descKey: 'OFFER_DMG2X_D',     adType: 'quick', color: '#ff8a3d' },
-      hyperfire:  { id: 'hyperfire',  icon: 'can_rapid2',       titleKey: 'OFFER_HYPERFIRE_T', descKey: 'OFFER_HYPERFIRE_D', adType: 'quick', color: '#ffea55' },
-      wingmen45:  { id: 'wingmen45',  icon: 'wingman',          titleKey: 'OFFER_WINGMEN_T',   descKey: 'OFFER_WINGMEN_D',   adType: 'quick', color: '#5ce1ff' },
-      megabomb:   { id: 'megabomb',   icon: 'can_bomb',         titleKey: 'OFFER_BOMB_T',      descKey: 'OFFER_BOMB_D',      adType: 'quick', color: '#ff5c4d' },
-      boss_armor: { id: 'boss_armor', icon: 'can_shield',       titleKey: 'OFFER_BOSSARMOR_T', descKey: 'OFFER_BOSSARMOR_D', adType: 'quick', color: '#54f0ff' },
-      free_skill: { id: 'free_skill', icon: 'can_skill_gold',   titleKey: 'OFFER_SKILL_T',     descKey: 'OFFER_SKILL_D',     adType: 'quick', color: '#ffe047' }
+      heal:       { id: 'heal',       icon: 'offer_heal',      titleKey: 'OFFER_HEAL_T',      descKey: 'OFFER_HEAL_D',      adType: 'quick', color: '#6dff5c' },
+      xp2x:       { id: 'xp2x',       icon: 'offer_xp2x',      titleKey: 'OFFER_XP2X_T',      descKey: 'OFFER_XP2X_D',      adType: 'quick', color: '#45e5ff' },
+      magnet20:   { id: 'magnet20',   icon: 'offer_magnet',    titleKey: 'OFFER_MAGNET_T',    descKey: 'OFFER_MAGNET_D',    adType: 'quick', color: '#ffe047' },
+      dmg2x:      { id: 'dmg2x',      icon: 'offer_dmg2x',     titleKey: 'OFFER_DMG2X_T',     descKey: 'OFFER_DMG2X_D',     adType: 'quick', color: '#ff8a3d' },
+      hyperfire:  { id: 'hyperfire',  icon: 'offer_hyperfire', titleKey: 'OFFER_HYPERFIRE_T', descKey: 'OFFER_HYPERFIRE_D', adType: 'quick', color: '#ffea55' },
+      wingmen45:  { id: 'wingmen45',  icon: 'offer_wingmen',   titleKey: 'OFFER_WINGMEN_T',   descKey: 'OFFER_WINGMEN_D',   adType: 'quick', color: '#5ce1ff' },
+      megabomb:   { id: 'megabomb',   icon: 'offer_bomb',      titleKey: 'OFFER_BOMB_T',      descKey: 'OFFER_BOMB_D',      adType: 'quick', color: '#ff5c4d' },
+      boss_armor: { id: 'boss_armor', icon: 'offer_bossarmor', titleKey: 'OFFER_BOSSARMOR_T', descKey: 'OFFER_BOSSARMOR_D', adType: 'quick', color: '#54f0ff' },
+      free_skill: { id: 'free_skill', icon: 'offer_skill',     titleKey: 'OFFER_SKILL_T',     descKey: 'OFFER_SKILL_D',     adType: 'quick', color: '#ffe047' }
     };
     return defs[id] || null;
   }

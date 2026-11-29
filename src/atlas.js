@@ -20,7 +20,8 @@ window.Atlas = {
     skillCans: 'assets/skill_cans_atlas.png',
     skillCans2: 'assets/skill_cans_atlas2.png',
     skillCans3: 'assets/skill_cans_atlas3.png',
-    weaponsVfxNew: 'assets/weapons_vfx_new_atlas.png'
+    weaponsVfxNew: 'assets/weapons_vfx_new_atlas.png',
+    bonusOffers: 'assets/bonus_offers_atlas.png'
   },
 
   // Koordinat Dilimleme Tablosu (x, y, w, h)
@@ -236,7 +237,25 @@ window.Atlas = {
     can_vampiric:        { sheet: 'skillCans3', x: 256, y: 768, w: 256, h: 256 },
     can_regen:           { sheet: 'skillCans3', x: 512, y: 768, w: 256, h: 256 },
     can_phantom:         { sheet: 'skillCans3', x: 768, y: 768, w: 256, h: 256 },
-    can_xp_overdrive:    { sheet: 'skillCans3', x: 0,   y: 1024,w: 256, h: 256 }
+    can_xp_overdrive:    { sheet: 'skillCans3', x: 0,   y: 1024,w: 256, h: 256 },
+
+    // 14. 16'lı (4x4) Reklam/Bonus Teklif İkonları, Ok, Maskeli Bar ve Ateşli Fişek İzi (bonus_offers_atlas.png)
+    offer_heal:          { sheet: 'bonusOffers', x: 0,   y: 0,   w: 256, h: 256 },
+    offer_xp2x:          { sheet: 'bonusOffers', x: 256, y: 0,   w: 256, h: 256 },
+    offer_magnet:        { sheet: 'bonusOffers', x: 512, y: 0,   w: 256, h: 256 },
+    offer_dmg2x:         { sheet: 'bonusOffers', x: 768, y: 0,   w: 256, h: 256 },
+    offer_hyperfire:     { sheet: 'bonusOffers', x: 0,   y: 256, w: 256, h: 256 },
+    offer_wingmen:       { sheet: 'bonusOffers', x: 256, y: 256, w: 256, h: 256 },
+    offer_bomb:          { sheet: 'bonusOffers', x: 512, y: 256, w: 256, h: 256 },
+    offer_bossarmor:     { sheet: 'bonusOffers', x: 768, y: 256, w: 256, h: 256 },
+    offer_skill:         { sheet: 'bonusOffers', x: 0,   y: 512, w: 256, h: 256 },
+    offer_loot:          { sheet: 'bonusOffers', x: 256, y: 512, w: 256, h: 256 },
+    offer_reroll:        { sheet: 'bonusOffers', x: 512, y: 512, w: 256, h: 256 },
+    offer_takeall3:      { sheet: 'bonusOffers', x: 768, y: 512, w: 256, h: 256 },
+    offer_arrow:         { sheet: 'bonusOffers', x: 0,   y: 768, w: 256, h: 256 },
+    offer_bar_empty:     { sheet: 'bonusOffers', x: 256, y: 768, w: 256, h: 256 },
+    offer_bar_full:      { sheet: 'bonusOffers', x: 512, y: 768, w: 256, h: 256 },
+    fire_trail_seg:      { sheet: 'bonusOffers', x: 768, y: 768, w: 256, h: 256 }
   },
 
   loadAll(onProgress) {

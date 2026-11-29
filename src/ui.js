@@ -644,62 +644,66 @@ window.UIManager = class UIManager {
     }
   }
 
-  // Sağ Kenar Bonus Teklif İkonu + Altında Maskeli 30 sn Geri Sayım Barı + İlk 6 sn "BONUS →"
+  // Sağ Kenar Bonus Teklif İkonu + Altında Maskeli 30 sn Geri Sayım Barı + İlk 6 sn "BONUS" & Sarı Ok
   drawRightOfferBadge(ctx, off) {
     const r = this.btnRightOffer;
     const pulse = 1 + Math.sin(off.age * 5.5) * 0.05;
     const ratio = Math.max(0, Math.min(1, off.timer / Math.max(1, off.maxTimer)));
 
     ctx.save();
-    // İlk 6 saniyede solunda dikkat çekici "BONUS →" oku
+    // İlk 6 saniyede solunda dikkat çekici "BONUS" + parlak sarı ok (offer_arrow)
     if (off.age < 6.0) {
       const bob = Math.sin(off.age * 9) * 5;
       const fade = off.age > 5.0 ? (6.0 - off.age) : 1;
       ctx.save();
       ctx.globalAlpha = fade;
-      this.drawTextOutlined(ctx, window.I18N.t('BONUS_ARROW'), r.x - 42 + bob, r.y - 6, 13.5, '#ffe047', 'right', 4);
+      const arrowDrawn = window.Atlas.draw(ctx, 'offer_arrow', r.x - 54 + bob, r.y - 6, 38, 30);
+      this.drawTextOutlined(
+        ctx,
+        arrowDrawn ? 'BONUS' : window.I18N.t('BONUS_ARROW'),
+        r.x - (arrowDrawn ? 78 : 42) + bob,
+        r.y - 6,
+        13.5,
+        '#ffe047',
+        'right',
+        4
+      );
       ctx.restore();
     }
 
-    // Dairesel/çerçeveli parlak buton arka planı + teklif ikonu
+    // Yeni yüksek kaliteli bonus ikonu (çarpı yok)
     ctx.save();
     ctx.translate(r.x, r.y - 6);
     ctx.scale(pulse, pulse);
-    ctx.beginPath();
-    ctx.arc(0, 0, 30, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(12, 30, 56, 0.90)';
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = off.color || '#ffe047';
-    ctx.stroke();
-    window.Atlas.draw(ctx, off.icon || 'can_skill_gold', 0, 0, 44, 44);
+    const iconDrawn = window.Atlas.draw(ctx, off.icon || 'offer_skill', 0, 0, 62, 62);
+    if (!iconDrawn) {
+      window.Atlas.draw(ctx, 'can_skill_gold', 0, 0, 50, 50);
+    }
     ctx.restore();
 
-    // Altında Maskeli 30 sn Geri Sayım Barı (Dolu -> Boş)
-    const bw = 60;
-    const bh = 9;
+    // Altında Maskeli 30 sn Geri Sayım Barı (offer_bar_empty + clip maskeli offer_bar_full)
+    const bw = 74;
+    const bh = 22;
     const bx = r.x - bw * 0.5;
-    const by = r.y + 28;
-    ctx.fillStyle = 'rgba(8, 16, 30, 0.92)';
-    ctx.beginPath();
-    ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 4) : ctx.rect(bx, by, bw, bh);
-    ctx.fill();
-    if (ratio > 0) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(bx, by, bw * ratio, bh);
-      ctx.clip();
+    const by = r.y + 32;
+    const barDrawn = window.Atlas.draw(ctx, 'offer_bar_empty', r.x, by, bw, bh);
+    if (barDrawn) {
+      if (ratio > 0) {
+        const innerPad = bw * 0.09;
+        const fillW = (bw - innerPad * 2) * ratio;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(bx + innerPad, by - bh * 0.5, fillW, bh);
+        ctx.clip();
+        window.Atlas.draw(ctx, 'offer_bar_full', r.x, by, bw, bh);
+        ctx.restore();
+      }
+    } else {
+      ctx.fillStyle = 'rgba(8, 16, 30, 0.92)';
+      ctx.fillRect(bx, by - 5, bw, 10);
       ctx.fillStyle = ratio > 0.3 ? '#ffe047' : '#ff5c4d';
-      ctx.beginPath();
-      ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 4) : ctx.rect(bx, by, bw, bh);
-      ctx.fill();
-      ctx.restore();
+      ctx.fillRect(bx, by - 5, bw * ratio, 10);
     }
-    ctx.strokeStyle = '#c8dcf0';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 4) : ctx.rect(bx, by, bw, bh);
-    ctx.stroke();
     ctx.restore();
   }
 
@@ -763,7 +767,7 @@ window.UIManager = class UIManager {
 
     this.drawModalCard(
       ctx,
-      'emblem_victory',
+      'offer_loot',
       window.I18N.t('BOSS_LOOT_TITLE'),
       '+1 YETENEK · +100% CAN',
       window.I18N.t('BOSS_LOOT_DESC'),
@@ -785,7 +789,7 @@ window.UIManager = class UIManager {
 
     this.drawModalCard(
       ctx,
-      'can_skill_gold',
+      'offer_skill',
       window.I18N.t('PRESTIGE_EXTRA_TITLE'),
       '+2 EKSTRA YETENEK',
       window.I18N.t('PRESTIGE_EXTRA_DESC'),
@@ -897,10 +901,10 @@ window.UIManager = class UIManager {
     );
 
     if (!this.game.levelUpRerolled) {
-      this.drawIconActionButton(ctx, this.btnReroll, 'btn_blue', null, window.I18N.t('REROLL_AD_BTN'), '#ffe066', 15.5);
+      this.drawIconActionButton(ctx, this.btnReroll, 'btn_blue', 'offer_reroll', window.I18N.t('REROLL_AD_BTN'), '#ffe066', 15);
     }
     if (this.game.isFiveLevelBonus) {
-      this.drawIconActionButton(ctx, this.btnTakeAll3, 'btn_green', 'icon_video_ad', window.I18N.t('TAKE_ALL_3_BTN'), '#ffffff', 15.5);
+      this.drawIconActionButton(ctx, this.btnTakeAll3, 'btn_green', 'offer_takeall3', window.I18N.t('TAKE_ALL_3_BTN'), '#ffffff', 15);
     }
 
     ctx.restore();

@@ -2,10 +2,14 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.036`
-- **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ, `64s 22dk` sonra) sıfırlanacak / açılacak. (4x4 reklam/bonus ikon + bar + ok + ateş izi atlası kota açılınca üretilecek; şimdilik mevcut oyun ikonları ve filtreli kesintisiz ateş izi bağlı.)
+- **Güncel Sürüm:** `v0.037`
+- **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ) sıfırlanacak. (4×4 reklam/bonus atlası kullanıcının gönderdiği görselden şeffaflaştırılıp `assets/bonus_offers_atlas.png` olarak oyuna bağlandı.)
 - **Aktif Düşman Sayısı:** Toplam **41** aktif düşman (**26 normal düşman**: 6 Bölüm 1 + 20 `e2_1..e2_20`, **15 Boss**: `boss_dreadnought` + `boss_1..boss_14`).
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## v0.037 — 16'lı Yeni Reklam/Bonus İkon Atlası, Maskeli Bar, Sarı Ok, Ateşli Fişek İzi ve Bölüm Tasarım/İsim Düzeltmesi
+- **16'lı Şeffaf Bonus/Reklam Atlası (`assets/bonus_offers_atlas.png`, `src/atlas.js`, `src/ui.js`, `src/main.js`, `src/player.js`):** Kullanıcının gönderdiği 4×4 görsel siyah arka plandan şeffaf PNG'ye dönüştürüldü ve tüm teklif ikonları (`offer_heal..offer_takeall3`), `BONUS` sarı oku (`offer_arrow`), maskeli 30 sn geri sayım barı (`offer_bar_empty` / `offer_bar_full`) ve bölüm sonu uç uca eklenen kesintisiz ateşli fişek izi (`fire_trail_seg`) oyuna bağlandı.
+- **Bölüm Çift Tasarım & Numara Temizliği (`src/stages.js`):** Bölüm 12 (`BOYUT GEÇİDİ`) ve 16+ zeminli bölümlerde zemin ile nebula üst üste binmesi kaldırıldı; 16..50 tema adlarının sonundaki gereksiz `1, 2, 3` numaraları temizlendi (bölümler 1'den sonsuza kadar kesintisiz sayar).
 
 ## v0.036 — Ödüllü Geçiş Reklamı, Sağ Kenar Bonus Teklifleri, Her 10 Boss Prestij, Boss Ganimeti, Kesin XP & Ateşli Fişek İzi
 - **AdMob Çift Reklam Katmanı (`src/config.js`, `src/ads.js`):** Yeni **Ödüllü Geçiş Reklamı** birimi (`ca-app-pub-7983529419004158/4157618182`) eklendi.

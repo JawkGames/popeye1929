@@ -844,26 +844,25 @@ window.PlayerController = class PlayerController {
     const tr = this.game.stageTransition;
     if (tr && tr.phase === 'warp_boost') {
       const trailBottom = tr.boostStartY || (this.game.H * 0.78);
-      const trailTop = this.y + 26;
+      const trailTop = this.y + 24;
       const totalH = trailBottom - trailTop;
-      if (totalH > 8) {
-        const segH = 110;
+      if (totalH > 6) {
+        const segH = 128;
         const segCount = Math.ceil(totalH / segH);
         for (let s = 0; s < segCount; s++) {
           const syTop = trailTop + s * segH;
-          const curH = Math.min(segH + 6, trailBottom - syTop);
+          const curH = Math.min(segH + 4, trailBottom - syTop);
           if (curH <= 2) break;
           const cy = syTop + curH * 0.5;
-          const fade = Math.max(0.25, 1 - (s / Math.max(1, segCount)) * 0.55);
-          // Ucu başı kesilmiş lazer parçasını ateş rengine çevirip uç uca dikiyoruz (fişek izi)
-          window.Atlas.draw(ctx, 'proj_laser', this.x, cy, 62, curH, {
-            alpha: 0.90 * fade,
-            filter: 'hue-rotate(155deg) saturate(2.6) brightness(1.25)'
-          });
-          window.Atlas.draw(ctx, 'proj_laser', this.x, cy, 26, curH, {
-            alpha: 0.98 * fade,
-            filter: 'hue-rotate(185deg) saturate(2.2) brightness(1.55)'
-          });
+          const fade = Math.max(0.28, 1 - (s / Math.max(1, segCount)) * 0.45);
+          // Yeni kesintisiz ateşli fişek izi (fire_trail_seg) uç uca dizilir
+          const drawnFire = window.Atlas.draw(ctx, 'fire_trail_seg', this.x, cy, 78, curH, { alpha: 0.96 * fade });
+          if (!drawnFire) {
+            window.Atlas.draw(ctx, 'proj_laser', this.x, cy, 56, curH, {
+              alpha: 0.90 * fade,
+              filter: 'hue-rotate(155deg) saturate(2.6) brightness(1.25)'
+            });
+          }
         }
       }
     }

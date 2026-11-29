@@ -85,7 +85,7 @@ window.StageThemes = {
     },
     {
       id: 12, nameTR: 'BOYUT GEÇİDİ', nameEN: 'DIMENSIONAL RIFT',
-      hasGround: false, groundType: 'rift_veins',
+      hasGround: false, groundType: 'none',
       skyTop: [26, 12, 42], skyMid: [46, 20, 74], skyBot: [18, 8, 30],
       nebula: 'rgba(180, 50, 255, 0.20)', starColors: ['#d580ff', '#ff70c8', '#ffffff'], particleType: 'spores',
       leftProps: ['env2_tendril'], rightProps: ['env2_tendril'], bossKey: 'boss_11'
@@ -140,21 +140,22 @@ window.StageThemes = {
     ];
     for (let id = 16; id <= 50; id++) {
       const p = this.EXTRA_PALETTES[(id - 16) % this.EXTRA_PALETTES.length];
-      // Her 3 bölümden 1'i hafif zeminli, diğerleri temiz yıldızlı/renkli uzay
+      // Her 3 bölümden 1'i temiz tek zeminli (nebula kapalı), diğerleri temiz yıldızlı/nebulalı uzay (çift tasarım yok)
       const groundTypes = ['none', 'none', 'holo_deck', 'none', 'scrapyard', 'none', 'rune_stone'];
       const gType = groundTypes[(id - 16) % groundTypes.length];
+      const isGround = gType !== 'none';
       list.push({
         id,
-        nameTR: id === 50 ? 'İMPARATORLUK KALESİ' : `${p.nameTR} ${Math.floor((id - 16) / 12) + 1}`,
-        nameEN: id === 50 ? 'IMPERIAL CITADEL' : `${p.nameEN} ${Math.floor((id - 16) / 12) + 1}`,
-        hasGround: gType !== 'none',
+        nameTR: id === 50 ? 'İMPARATORLUK KALESİ' : p.nameTR,
+        nameEN: id === 50 ? 'IMPERIAL CITADEL' : p.nameEN,
+        hasGround: isGround,
         groundType: gType,
         skyTop: p.top,
         skyMid: p.mid,
         skyBot: p.bot,
         seamColor: '#1b2430',
         accentColor: '#ffe066',
-        nebula: p.neb,
+        nebula: isGround ? null : p.neb,
         starColors: ['#ffffff', '#9be8ff', '#ffe066'],
         particleType: p.pt,
         leftProps: p.props,
