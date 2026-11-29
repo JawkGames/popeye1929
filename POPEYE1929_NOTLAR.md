@@ -2,7 +2,7 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.037`
+- **Güncel Sürüm:** `v0.038`
 - **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ) sıfırlanacak. (4×4 reklam/bonus atlası kullanıcının gönderdiği görselden şeffaflaştırılıp `assets/bonus_offers_atlas.png` olarak oyuna bağlandı.)
 - **Aktif Düşman Sayısı:** Toplam **41** aktif düşman (**26 normal düşman**: 6 Bölüm 1 + 20 `e2_1..e2_20`, **15 Boss**: `boss_dreadnought` + `boss_1..boss_14`).
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.

@@ -840,30 +840,35 @@ window.PlayerController = class PlayerController {
       });
     }
 
-    // 3) Motor Alevleri ve Bölüm Sonu Uç Uca Eklenen Ateşli Fişek İzi (Sadece Arkada, Geçtiği Yerde!)
+    // 3) Motor Alevleri ve Bölüm Sonu Kesintisiz Ateşli Fişek İzi (Sadece Arkada, Geçtiği Yerde, Sıfır Aralık!)
     const tr = this.game.stageTransition;
     if (tr && tr.phase === 'warp_boost') {
       const trailBottom = tr.boostStartY || (this.game.H * 0.78);
-      const trailTop = this.y + 24;
+      const trailTop = this.y + 20;
       const totalH = trailBottom - trailTop;
       if (totalH > 6) {
-        const segH = 128;
-        const segCount = Math.ceil(totalH / segH);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(this.x - 60, trailTop, 120, totalH);
+        ctx.clip();
+        const segStep = 112;
+        const drawH = 128; // 16px bindirme + dikey ayna ile sıfır ek yeri
+        const segCount = Math.ceil(totalH / segStep) + 1;
         for (let s = 0; s < segCount; s++) {
-          const syTop = trailTop + s * segH;
-          const curH = Math.min(segH + 4, trailBottom - syTop);
-          if (curH <= 2) break;
-          const cy = syTop + curH * 0.5;
-          const fade = Math.max(0.28, 1 - (s / Math.max(1, segCount)) * 0.45);
-          // Yeni kesintisiz ateşli fişek izi (fire_trail_seg) uç uca dizilir
-          const drawnFire = window.Atlas.draw(ctx, 'fire_trail_seg', this.x, cy, 78, curH, { alpha: 0.96 * fade });
+          const cy = trailTop + s * segStep + segStep * 0.5;
+          const fade = Math.max(0.32, 1 - (s / Math.max(1, segCount)) * 0.42);
+          const drawnFire = window.Atlas.draw(ctx, 'fire_trail_seg', this.x, cy, 82, drawH, {
+            alpha: 0.96 * fade,
+            scaleY: (s % 2 === 0) ? 1 : -1
+          });
           if (!drawnFire) {
-            window.Atlas.draw(ctx, 'proj_laser', this.x, cy, 56, curH, {
+            window.Atlas.draw(ctx, 'proj_laser', this.x, cy, 56, drawH, {
               alpha: 0.90 * fade,
               filter: 'hue-rotate(155deg) saturate(2.6) brightness(1.25)'
             });
           }
         }
+        ctx.restore();
       }
     }
     window.Atlas.draw(ctx, 'thruster_blue', this.x - 6, this.y + 38, 15, 26 * flScale);

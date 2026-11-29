@@ -255,7 +255,7 @@ window.Atlas = {
     offer_arrow:         { sheet: 'bonusOffers', x: 0,   y: 768, w: 256, h: 256 },
     offer_bar_empty:     { sheet: 'bonusOffers', x: 256, y: 768, w: 256, h: 256 },
     offer_bar_full:      { sheet: 'bonusOffers', x: 512, y: 768, w: 256, h: 256 },
-    fire_trail_seg:      { sheet: 'bonusOffers', x: 768, y: 768, w: 256, h: 256 }
+    fire_trail_seg:      { sheet: 'bonusOffers', x: 768, y: 788, w: 256, h: 216 }
   },
 
   loadAll(onProgress) {
