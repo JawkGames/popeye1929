@@ -2,9 +2,12 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.032`
+- **Güncel Sürüm:** `v0.033`
 - **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ, `69s 15dk` sonra) sıfırlanacak / açılacak.
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## v0.033
+- 1. bölümün ilk 5 dalgasındaki düşman araçları normal formasyonlarında gelir ancak ateş etmez (`attackStyle: 'none'`); 6. dalgadan itibaren normal ateş etmeye başlarlar.
 
 ## v0.032
 - Tüm bölümlerde normal düşman canları **1.5x** (`base.hp * 1.5 * mult`) olarak güncellendi (Boss canı 3x korundu).
