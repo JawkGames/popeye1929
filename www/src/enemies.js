@@ -338,8 +338,8 @@ window.WaveDirector = class WaveDirector {
     e.fireTimer = 0.8 + Math.random() * e.fireRate;
     e.bulletSpeed = base.bulletSpeed;
     e.bulletFrame = base.bullet || 'bullet_enemy_dart';
-    // 1. bölümün ilk 8 dalgasında (720 XP -> %10 bonussuz 8 dalgada 824 XP) araçlar mermi atmaz; 9. dalgadan itibaren ateş ederler
-    e.attackStyle = (this.stage === 1 && this.waveIndex <= 8) ? 'none' : (base.style || 'single');
+    // 1. bölümün ilk 10 dalgasında araçlar mermi atmaz; 11. dalgadan itibaren normal ateş ederler
+    e.attackStyle = (this.stage === 1 && this.waveIndex <= 10) ? 'none' : (base.style || 'single');
     e.hitFlash = 0;
     e.rotation = 0;
     e.isBoss = false;

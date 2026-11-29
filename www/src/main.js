@@ -323,17 +323,62 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     else if (this.state === 'PAUSED') this.state = 'PLAYING';
   }
 
-  // Bölüm Geçişi: Ekran kararır, karardığında BÖLÜM X yazar; 51/101... Prestij'de kararmış ekranda Prestij kutusu + 5 yetenek seçimi yapılır
+  // Bölüm Geçişi: Uçak kontrolden çıkar, ortaya gelir, aşırı hızlı şekilde kalın lazer izi bırakarak tepeye uçar ve ekran kararır
   startStageTransition(nextStage, isPrestige = false) {
     this.stageTransition = {
-      phase: 'out',
+      phase: 'warp_center',
       timer: 0,
       alpha: 0,
       nextStage,
-      isPrestige: Boolean(isPrestige)
+      isPrestige: Boolean(isPrestige),
+      startX: this.player.x,
+      startY: this.player.y,
+      boostStartY: this.H * 0.74
     };
+    this.player.dragging = false;
     this.enemyBulletPool.clear();
-    this.player.invulnTimer = Math.max(this.player.invulnTimer, 2.5);
+    this.player.invulnTimer = Math.max(this.player.invulnTimer, 3.5);
+  }
+
+  isWarpCutscene() {
+    return Boolean(this.stageTransition && (this.stageTransition.phase === 'warp_center' || this.stageTransition.phase === 'warp_boost'));
+  }
+
+  // Deneme Kısayolu: P (Sonraki Bölüm) / O (Önceki Bölüm)
+  debugStepStage(dir) {
+    if (this.state === 'MENU' || this.state === 'GAMEOVER') {
+      this.startGame();
+    }
+    const cur = (this.waveDirector && this.waveDirector.stage) || 1;
+    const nextStage = Math.max(1, cur + dir);
+    const isPrestige = (dir > 0 && nextStage > 1 && (nextStage - 1) % 50 === 0);
+    this.enemyPool.clear();
+    this.enemyBulletPool.clear();
+    this.waveDirector.bossActive = null;
+    this.waveDirector.bossSpawned = false;
+    this.waveDirector.bossWarningTimer = 0;
+    this.waveDirector.stageTime = 0;
+    this.waveDirector.waveIndex = 0;
+    this.state = 'PLAYING';
+    this.startStageTransition(nextStage, isPrestige);
+  }
+
+  // Deneme Kısayolu: L (Bulunulan Bölümün Boss'u Doğrudan Gelsin)
+  debugSpawnCurrentBoss() {
+    if (this.state === 'MENU' || this.state === 'GAMEOVER') {
+      this.startGame();
+    }
+    const st = (this.waveDirector && this.waveDirector.stage) || 1;
+    this.enemyPool.clear();
+    this.enemyBulletPool.clear();
+    this.waveDirector.bossActive = null;
+    this.waveDirector.bossSpawned = true;
+    this.waveDirector.bossWarningTimer = 0;
+    this.waveDirector.spawnBoss();
+    if (this.waveDirector.bossActive) {
+      this.waveDirector.bossActive.y = 125;
+    }
+    this.state = 'PLAYING';
   }
 
   confirmPrestigeAndStartPicks() {
@@ -675,16 +720,37 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
   }
 
   update(dt) {
-    // Bölüm Geçişi Kararma / Açılma Zamanlayıcısı
+    // Bölüm Geçişi: 1) Ortaya gel -> 2) Kalın lazer iziyle aşırı hızlı tepeye uç & kararma -> 3) BÖLÜM X / Prestij -> 4) Açılma
     if (this.stageTransition && this.state === 'PLAYING') {
       const tr = this.stageTransition;
       tr.timer += dt;
-      if (tr.phase === 'out') {
-        tr.alpha = Math.min(1, tr.timer / 0.65);
-        if (tr.timer >= 0.65) {
+      if (tr.phase === 'warp_center') {
+        const t = Math.min(1, tr.timer / 0.52);
+        const ease = 1 - Math.pow(1 - t, 3);
+        const targetX = this.W * 0.5;
+        const targetY = this.H * 0.74;
+        this.player.x = tr.startX + (targetX - tr.startX) * ease;
+        this.player.y = tr.startY + (targetY - tr.startY) * ease;
+        if (t >= 1) {
+          tr.phase = 'warp_boost';
+          tr.timer = 0;
+          tr.boostStartY = this.player.y;
+          this.addScreenShake(7, 0.45);
+        }
+      } else if (tr.phase === 'warp_boost') {
+        this.player.x = this.W * 0.5;
+        this.player.y -= 2300 * dt;
+        tr.alpha = Math.min(1, tr.timer / 0.62);
+        if (tr.timer >= 0.68) {
           tr.alpha = 1;
           tr.timer = 0;
           this.waveDirector.stage = tr.nextStage;
+          this.waveDirector.stageTime = 0;
+          this.waveDirector.waveIndex = 0;
+          this.waveDirector.bossSpawned = false;
+          this.waveDirector.bossActive = null;
+          this.player.x = window.GAME_CONFIG.PLAYER.START_X;
+          this.player.y = window.GAME_CONFIG.PLAYER.START_Y;
           this.applyStageEnvironment(tr.nextStage);
           if (tr.isPrestige) {
             tr.phase = 'prestige';

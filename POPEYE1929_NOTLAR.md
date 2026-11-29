@@ -2,9 +2,14 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.034`
+- **Güncel Sürüm:** `v0.035`
 - **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ, `69s 15dk` sonra) sıfırlanacak / açılacak.
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## v0.035
+- **Bölüm Sonu Hiper Warp Uçuşu (`src/main.js`, `src/player.js`):** Boss yenildiğinde uçak kontrolden çıkar, ekranın ortasına gelir ve arkasında kalın parlayan lazer izi bırakarak aşırı hızla ekranın tepesine fırlar; ardından ekran kararıp yeni bölüm adı (`BÖLÜM X`) veya 51+ Prestij ekranı açılır.
+- **Klavye Deneme Kısayolları (`src/player.js`, `src/main.js`):** `P` = sonraki bölüm, `O` = önceki bölüm, `L` = bulunulan bölümün Boss'unu anında getirir (`Escape` = duraklat).
+- **1. Bölüm İlk 10 Dalga Mermisiz (`src/enemies.js`):** 1. bölümde ilk 10 dalga ateş etmeden gelir, 11. dalgadan itibaren normal ateş başlar.
 
 ## v0.034
 - 1. bölümde `%10` bonus olmadan ilk seviye (`720 XP`) tam **8 dalgada** (`824 XP`) tamamlandığı için ilk **8 dalga** mermisiz, 9. dalgadan itibaren normal ateşli olarak güncellendi.

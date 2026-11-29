@@ -171,7 +171,20 @@ window.PlayerController = class PlayerController {
       if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') this.keys.right = true;
       if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') this.keys.up = true;
       if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') this.keys.down = true;
-      if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+      // Deneme Kısayolları: P = Sonraki Bölüm, O = Önceki Bölüm, L = O Bölümün Boss'u Gelsin
+      if (e.key === 'p' || e.key === 'P') {
+        if (this.game.debugStepStage) this.game.debugStepStage(1);
+        return;
+      }
+      if (e.key === 'o' || e.key === 'O') {
+        if (this.game.debugStepStage) this.game.debugStepStage(-1);
+        return;
+      }
+      if (e.key === 'l' || e.key === 'L') {
+        if (this.game.debugSpawnCurrentBoss) this.game.debugSpawnCurrentBoss();
+        return;
+      }
+      if (e.key === 'Escape') {
         if (this.game.state === 'PLAYING' || this.game.state === 'PAUSED') {
           this.game.togglePause();
         }
@@ -281,6 +294,12 @@ window.PlayerController = class PlayerController {
 
   update(dt) {
     if (this.dead) return;
+    if (this.game.isWarpCutscene && this.game.isWarpCutscene()) {
+      this.thrusterPulse += dt * 36;
+      this.dragging = false;
+      this.vx = 0;
+      return;
+    }
 
     this.thrusterPulse += dt * 24;
     this.orbitAngle += dt * 3.8;
@@ -772,7 +791,17 @@ window.PlayerController = class PlayerController {
       });
     }
 
-    // 3) Motor Alevleri (Demir aksamsız, daha kompakt ve merkeze yakın, tam roket çıkışlarına oturur) ve Oyuncu Uçağı
+    // 3) Motor Alevleri (Demir aksamsız, daha kompakt ve merkeze yakın) ve Bölüm Sonu Hiper Warp Lazer İzi
+    const tr = this.game.stageTransition;
+    if (tr && tr.phase === 'warp_boost') {
+      const trailBottom = tr.boostStartY || (this.game.H * 0.78);
+      const trailTop = this.y + 18;
+      const trailH = Math.max(40, trailBottom - trailTop);
+      const trailCy = trailTop + trailH * 0.5;
+      // Arkada kalın parlayan cyan lazer izi bırakarak aşırı hızlı uçar
+      window.Atlas.draw(ctx, 'proj_laser', this.x, trailCy, 56, trailH, { alpha: 0.92 });
+      window.Atlas.draw(ctx, 'proj_laser', this.x, trailCy, 26, trailH, { alpha: 1.0 });
+    }
     window.Atlas.draw(ctx, 'thruster_blue', this.x - 6, this.y + 38, 15, 26 * flScale);
     window.Atlas.draw(ctx, 'thruster_blue', this.x + 6, this.y + 38, 15, 26 * flScale);
 
