@@ -50,7 +50,41 @@ window.WaveDirector = class WaveDirector {
       15: { tier1: 'e2_18', tier2: 'e2_18', tier3: 'e2_19', tier4: 'e2_19', tier5: 'e2_20', diver: 'e2_19' }
     };
 
-    return LINEAR_ROSTERS[Math.min(15, Math.max(2, this.stage))];
+    if (this.stage <= 15) {
+      return LINEAR_ROSTERS[Math.max(2, this.stage)];
+    }
+
+    // Bölüm 16+: Tüm 26 aktif normal düşman havuzundan bölüme özel karışık kadro seçilir
+    const ALL_NORMAL = [
+      'scout_pod', 'fang_fighter', 'squid_mech', 'heavy_gunship', 'kamikaze_dart', 'elite_cruiser',
+      'e2_1', 'e2_2', 'e2_3', 'e2_4', 'e2_5',
+      'e2_6', 'e2_7', 'e2_8', 'e2_9', 'e2_10',
+      'e2_11', 'e2_12', 'e2_13', 'e2_14', 'e2_15',
+      'e2_16', 'e2_17', 'e2_18', 'e2_19', 'e2_20'
+    ];
+    const seed = this.stage * 7;
+    const pick = (offset) => ALL_NORMAL[(seed + offset * 5) % ALL_NORMAL.length];
+    return {
+      tier1: pick(0),
+      tier2: pick(1),
+      tier3: pick(2),
+      tier4: pick(3),
+      tier5: pick(4),
+      diver: pick(5)
+    };
+  }
+
+  // Bölüm 16+ karıştırılan bölümlerde düşmanların renk tonunu da bölüme göre karıştırır
+  getEnemyColorFilter(type) {
+    if (this.stage <= 15) return '';
+    let hash = this.stage * 37;
+    for (let i = 0; i < type.length; i++) {
+      hash = (hash * 31 + type.charCodeAt(i)) & 0xffff;
+    }
+    const hues = [0, 38, 82, 135, 185, 225, 275, 318];
+    const deg = hues[hash % hues.length];
+    if (deg === 0) return '';
+    return `hue-rotate(${deg}deg) saturate(1.22)`;
   }
 
   // Her bölümde (1..15) o bölüme özel Dev Boss'u seçer
@@ -101,6 +135,7 @@ window.WaveDirector = class WaveDirector {
       this.bossWarningTimer = tl.BOSS_WARNING_DURATION;
       this.game.addScreenShake(12, 1.2);
       if (window.AudioManager) window.AudioManager.playBossWarning();
+      if (this.game.triggerBossWarningOffer) this.game.triggerBossWarningOffer();
       return;
     }
 
@@ -329,11 +364,13 @@ window.WaveDirector = class WaveDirector {
     e.w = Math.round(base.w * sizeMult);
     e.h = Math.round(base.h * sizeMult);
     e.radius = Math.round(base.radius * sizeMult);
-    // Tüm bölümlerde normal düşman canları 1.5x
+    // Tüm bölümlerde normal düşman canları 1.5x; hasar bölüm başına +%12 artar
     e.maxHp = Math.round(base.hp * 1.5 * mult);
     e.hp = e.maxHp;
     e.score = base.score;
-    e.damage = Math.round(base.damage * window.GAME_CONFIG.ENEMY_DAMAGE_MULT);
+    const dmgScale = 1 + Math.max(0, this.stage - 1) * 0.12;
+    e.damage = Math.round(base.damage * window.GAME_CONFIG.ENEMY_DAMAGE_MULT * dmgScale);
+    e.colorFilter = this.getEnemyColorFilter(type);
     e.fireRate = base.fireRate / Math.min(1.45, 1 + (this.stage - 1) * 0.10);
     e.fireTimer = 0.8 + Math.random() * e.fireRate;
     e.bulletSpeed = base.bulletSpeed;
@@ -635,13 +672,15 @@ window.WaveDirector = class WaveDirector {
     if (window.Ads) window.Ads.showInterstitial();
     this.game.addFloatText(window.I18N.t('STAGE_CLEAR'), bx, by - 40, '#ffe047', 26);
 
-    // Sonsuz Bölüm Sayacı (50 bitince 1'e dönmez: 51, 52, 53...) ve Ekran Kararma Geçişi + 51/101... Prestij!
+    // Sonsuz Bölüm Sayacı + Her 10 Boss'ta (11, 21, 31...) Prestij + Her Boss Sonrası Ganimet Teklifi
     const nextStage = this.stage + 1;
-    const isPrestige = (nextStage > 1 && (nextStage - 1) % 50 === 0);
+    const isPrestige = (nextStage > 1 && (nextStage - 1) % 10 === 0);
     this.stageTime = 0;
     this.bossSpawned = false;
     this.waveTimer = 2.8;
-    if (this.game.startStageTransition) {
+    if (this.game.openBossLootModal) {
+      this.game.openBossLootModal(nextStage, isPrestige);
+    } else if (this.game.startStageTransition) {
       this.game.startStageTransition(nextStage, isPrestige);
     } else {
       this.stage = nextStage;

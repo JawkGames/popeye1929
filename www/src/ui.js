@@ -18,6 +18,11 @@ window.UIManager = class UIManager {
     this.btnPrimary   = { x: 270, y: 540, w: 296, h: 72 };
     this.btnSecondary = { x: 270, y: 632, w: 296, h: 68 };
 
+    // Seviye atlama ekranı altı reklam butonları & sağ kenar teklif ikonu
+    this.btnReroll     = { x: 270, y: 706, w: 300, h: 56 };
+    this.btnTakeAll3   = { x: 270, y: 774, w: 320, h: 58 };
+    this.btnRightOffer = { x: 492, y: 260, w: 68,  h: 82 };
+
     // 3'lü Ispanak Yetenek Kartı Alanları (Seviye Atlama Ekranı)
     this.skillCards = [
       { x: 96,  y: 495, w: 162, h: 292 },
@@ -32,9 +37,31 @@ window.UIManager = class UIManager {
     this.midOff = Math.round((window.GAME_CONFIG.HEIGHT - window.GAME_CONFIG.BASE_HEIGHT) * 0.5);
     this.btnPrimary.y = 540 + this.midOff;
     this.btnSecondary.y = 632 + this.midOff;
+    this.btnReroll.y = 706 + this.midOff;
+    this.btnTakeAll3.y = 774 + this.midOff;
+    // Sağ kenar teklif ikonu: ekranı 4'e bölünce alttan 3/4 yüksekliğinde (üstten ~%27)
+    this.btnRightOffer.y = Math.max(168, Math.round(window.GAME_CONFIG.HEIGHT * 0.27));
     for (let i = 0; i < this.skillCards.length; i++) {
       this.skillCards[i].y = 495 + this.midOff;
     }
+  }
+
+  runAdAction(adType, onSuccess, failY) {
+    if (this.adBusy) return;
+    this.adBusy = true;
+    const p = (adType === 'quick' && window.Ads && window.Ads.showRewardedInterstitial)
+      ? window.Ads.showRewardedInterstitial()
+      : window.Ads.showRewarded();
+    p.then((ok) => {
+      this.adBusy = false;
+      if (ok) {
+        onSuccess();
+      } else {
+        this.game.addFloatText(window.I18N.t('AD_NOT_READY'), window.GAME_CONFIG.WIDTH * 0.5, failY || (this.btnPrimary.y - 48), '#ff6b5b', 18);
+      }
+    }).catch(() => {
+      this.adBusy = false;
+    });
   }
 
   hitRect(px, py, b) {
@@ -47,16 +74,68 @@ window.UIManager = class UIManager {
   }
 
   handlePointerDown(px, py) {
-    // 1) Prestij Kutusu AÇIKKEN yalnızca Prestij butonuna dokunulabilir
+    // 1) Prestij Kutusu AÇIKKEN (Ücretsiz veya Reklamla +1x)
     if (this.game.state === 'PRESTIGE') {
       if (this.hitRect(px, py, this.btnPrimary)) {
-        this.game.confirmPrestigeAndStartPicks();
+        this.runAdAction('video', () => {
+          if (this.game.state === 'PRESTIGE') this.game.confirmPrestigeAndStartPicks(true);
+        }, this.btnPrimary.y - 48);
+        return true;
+      }
+      if (this.hitRect(px, py, this.btnSecondary)) {
+        this.game.confirmPrestigeAndStartPicks(false);
         return true;
       }
       return true;
     }
 
-    // 1b) Seviye Atlama (3'lü Ispanak Kutusu Seçimi) AÇIKKEN yalnızca kartlara dokunulabilir (üst butonlarla karışmaz)
+    // 1a) Prestij Sonrası +2 Ekstra Yetenek Teklifi
+    if (this.game.state === 'PRESTIGE_EXTRA') {
+      if (this.hitRect(px, py, this.btnPrimary)) {
+        this.runAdAction('video', () => {
+          if (this.game.state === 'PRESTIGE_EXTRA') this.game.acceptPrestigeExtraSkills();
+        }, this.btnPrimary.y - 48);
+        return true;
+      }
+      if (this.hitRect(px, py, this.btnSecondary)) {
+        this.game.declinePrestigeExtraSkills();
+        return true;
+      }
+      return true;
+    }
+
+    // 1b) Her Boss Sonrası Ganimet Kutusu
+    if (this.game.state === 'BOSS_LOOT') {
+      if (this.hitRect(px, py, this.btnPrimary)) {
+        this.runAdAction('video', () => {
+          if (this.game.state === 'BOSS_LOOT') this.game.claimBossLoot();
+        }, this.btnPrimary.y - 48);
+        return true;
+      }
+      if (this.hitRect(px, py, this.btnSecondary)) {
+        this.game.skipBossLoot();
+        return true;
+      }
+      return true;
+    }
+
+    // 1c) Sağ Kenar Teklifine Tıklanınca Açılan Kutu (Oyun Durmuş)
+    if (this.game.state === 'OFFER_MODAL') {
+      const off = this.game.activeOffer;
+      if (this.hitRect(px, py, this.btnPrimary) && off) {
+        this.runAdAction(off.adType || 'quick', () => {
+          if (this.game.state === 'OFFER_MODAL') this.game.acceptActiveOffer();
+        }, this.btnPrimary.y - 48);
+        return true;
+      }
+      if (this.hitRect(px, py, this.btnSecondary)) {
+        this.game.declineActiveOffer();
+        return true;
+      }
+      return true;
+    }
+
+    // 1d) Seviye Atlama (3'lü Ispanak Kutusu Seçimi + Yenile & 5. Sv 3'ünü Al)
     if (this.game.state === 'LEVELUP') {
       for (let i = 0; i < this.skillCards.length; i++) {
         if (this.hitRect(px, py, this.skillCards[i])) {
@@ -64,6 +143,24 @@ window.UIManager = class UIManager {
           return true;
         }
       }
+      if (!this.game.levelUpRerolled && this.hitRect(px, py, this.btnReroll)) {
+        this.runAdAction('quick', () => {
+          if (this.game.state === 'LEVELUP') this.game.rerollLevelUpChoices();
+        }, this.btnReroll.y - 36);
+        return true;
+      }
+      if (this.game.isFiveLevelBonus && this.hitRect(px, py, this.btnTakeAll3)) {
+        this.runAdAction('video', () => {
+          if (this.game.state === 'LEVELUP') this.game.takeAllThreeLevelUpChoices();
+        }, this.btnTakeAll3.y - 36);
+        return true;
+      }
+      return true;
+    }
+
+    // 1e) Oyun Sırasında Sağ Kenardaki Bonus Teklif İkonu
+    if (this.game.state === 'PLAYING' && this.game.activeOffer && this.hitRect(px, py, this.btnRightOffer)) {
+      this.game.openActiveOfferModal();
       return true;
     }
 
@@ -97,6 +194,12 @@ window.UIManager = class UIManager {
     if (this.game.state === 'MENU') {
       if (this.hitRect(px, py, this.btnPrimary)) {
         this.game.startGame();
+        return true;
+      }
+      if (this.hitRect(px, py, this.btnSecondary)) {
+        this.runAdAction('video', () => {
+          if (this.game.state === 'MENU') this.game.startGameWithStrongStart();
+        }, this.btnSecondary.y - 44);
         return true;
       }
     } else if (this.game.state === 'PAUSED') {
@@ -363,6 +466,25 @@ window.UIManager = class UIManager {
     const weaponBadge = `${p.weaponLevel}X` + (p.wingmen.length > 0 ? ` +${p.wingmen.length}W` : '');
     this.drawTextOutlined(ctx, weaponBadge, 114, 122, 13, '#57e2ff', 'left', 3.5);
 
+    // Aktif Reklam Buff Göstergeleri (2x XP, +20% Mıknatıs, 2x Hasar, Hiper Ateş, Filo)
+    if (this.game.state === 'PLAYING' && this.game.buffs) {
+      const b = this.game.buffs;
+      const tags = [];
+      if (b.xp2x > 0) tags.push({ txt: `2X XP ${Math.ceil(b.xp2x)}s`, col: '#45e5ff' });
+      if (b.magnet20 > 0) tags.push({ txt: `🧲+20% ${Math.ceil(b.magnet20)}s`, col: '#ffe047' });
+      if (b.dmg2x > 0) tags.push({ txt: `2X DMG ${Math.ceil(b.dmg2x)}s`, col: '#ff8a3d' });
+      if (b.hyperFire > 0) tags.push({ txt: `2X HIZ ${Math.ceil(b.hyperFire)}s`, col: '#ffea55' });
+      if (b.tempWingmen > 0) tags.push({ txt: `+2 JET ${Math.ceil(b.tempWingmen)}s`, col: '#5ce1ff' });
+      for (let i = 0; i < tags.length; i++) {
+        this.drawTextOutlined(ctx, tags[i].txt, 18, 166 + i * 18, 11.5, tags[i].col, 'left', 3, true);
+      }
+    }
+
+    // Sağ Kenar Bonus Teklif İkonu (Çarpı yok, 30 sn maskeli geri sayım barı + ilk 6 sn "BONUS →")
+    if (this.game.state === 'PLAYING' && this.game.activeOffer) {
+      this.drawRightOfferBadge(ctx, this.game.activeOffer);
+    }
+
     // XP Kristali Otomatik Mıknatıs İpucu (Her bölümde 1 kez, seviye göstergesi altında yanıp sönen 5 sn bildirim)
     if (this.game.xpHintTimer > 0 && this.game.state === 'PLAYING') {
       const t = this.game.xpHintTimer; // 5.0 -> 0.0
@@ -501,12 +623,18 @@ window.UIManager = class UIManager {
     }
 
     // =========================================================================
-    // 4) EKRAN MODALLARI (MENU, PRESTIGE, LEVELUP 3'LÜ ISPANAK SEÇİMİ, PAUSED, GAMEOVER)
+    // 4) EKRAN MODALLARI (MENU, PRESTIGE, PRESTIGE_EXTRA, BOSS_LOOT, OFFER_MODAL, LEVELUP, PAUSED, GAMEOVER)
     // =========================================================================
     if (this.game.state === 'MENU') {
       this.drawMenuOverlay(ctx);
     } else if (this.game.state === 'PRESTIGE') {
       this.drawPrestigeOverlay(ctx);
+    } else if (this.game.state === 'PRESTIGE_EXTRA') {
+      this.drawPrestigeExtraOverlay(ctx);
+    } else if (this.game.state === 'BOSS_LOOT') {
+      this.drawBossLootOverlay(ctx);
+    } else if (this.game.state === 'OFFER_MODAL') {
+      this.drawOfferModalOverlay(ctx);
     } else if (this.game.state === 'LEVELUP') {
       this.drawLevelUpOverlay(ctx);
     } else if (this.game.state === 'PAUSED') {
@@ -516,21 +644,72 @@ window.UIManager = class UIManager {
     }
   }
 
-  // =========================================================================
-  // 51. BÖLÜM (VE HER 50 BÖLÜMDE BİR) PRESTİJ EKRANI (Kararmış Geçiş Ekranı Üzerinde)
-  // =========================================================================
-  drawPrestigeOverlay(ctx) {
-    const W = window.GAME_CONFIG.WIDTH;
-    const H = window.GAME_CONFIG.HEIGHT;
-    ctx.save();
-    ctx.fillStyle = 'rgba(2, 6, 14, 0.96)';
-    ctx.fillRect(0, 0, W, H);
+  // Sağ Kenar Bonus Teklif İkonu + Altında Maskeli 30 sn Geri Sayım Barı + İlk 6 sn "BONUS →"
+  drawRightOfferBadge(ctx, off) {
+    const r = this.btnRightOffer;
+    const pulse = 1 + Math.sin(off.age * 5.5) * 0.05;
+    const ratio = Math.max(0, Math.min(1, off.timer / Math.max(1, off.maxTimer)));
 
-    // Çapalı Prestij Kutusu
-    const bx = W * 0.5 - 210;
-    const by = 250 + this.midOff;
-    const bw = 420;
-    const bh = 370;
+    ctx.save();
+    // İlk 6 saniyede solunda dikkat çekici "BONUS →" oku
+    if (off.age < 6.0) {
+      const bob = Math.sin(off.age * 9) * 5;
+      const fade = off.age > 5.0 ? (6.0 - off.age) : 1;
+      ctx.save();
+      ctx.globalAlpha = fade;
+      this.drawTextOutlined(ctx, window.I18N.t('BONUS_ARROW'), r.x - 42 + bob, r.y - 6, 13.5, '#ffe047', 'right', 4);
+      ctx.restore();
+    }
+
+    // Dairesel/çerçeveli parlak buton arka planı + teklif ikonu
+    ctx.save();
+    ctx.translate(r.x, r.y - 6);
+    ctx.scale(pulse, pulse);
+    ctx.beginPath();
+    ctx.arc(0, 0, 30, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(12, 30, 56, 0.90)';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = off.color || '#ffe047';
+    ctx.stroke();
+    window.Atlas.draw(ctx, off.icon || 'can_skill_gold', 0, 0, 44, 44);
+    ctx.restore();
+
+    // Altında Maskeli 30 sn Geri Sayım Barı (Dolu -> Boş)
+    const bw = 60;
+    const bh = 9;
+    const bx = r.x - bw * 0.5;
+    const by = r.y + 28;
+    ctx.fillStyle = 'rgba(8, 16, 30, 0.92)';
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 4) : ctx.rect(bx, by, bw, bh);
+    ctx.fill();
+    if (ratio > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(bx, by, bw * ratio, bh);
+      ctx.clip();
+      ctx.fillStyle = ratio > 0.3 ? '#ffe047' : '#ff5c4d';
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 4) : ctx.rect(bx, by, bw, bh);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.strokeStyle = '#c8dcf0';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 4) : ctx.rect(bx, by, bw, bh);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Ortalanmış Kutu İskeleti (Prestij, Boss Ganimeti, Sağ Teklif Kutusu)
+  drawModalCard(ctx, iconFrame, title, subtitle, desc, subColor = '#6dff5c') {
+    const W = window.GAME_CONFIG.WIDTH;
+    const bx = W * 0.5 - 216;
+    const by = 225 + this.midOff;
+    const bw = 432;
+    const bh = 266;
     ctx.fillStyle = 'rgba(14, 34, 62, 0.96)';
     ctx.strokeStyle = '#ffe047';
     ctx.lineWidth = 4;
@@ -539,13 +718,112 @@ window.UIManager = class UIManager {
     ctx.fill();
     ctx.stroke();
 
-    // Üstte Altın Kanatlı Çapa Rozeti
-    window.Atlas.draw(ctx, 'emblem_victory', W * 0.5, by + 68, 128, 128);
-    this.drawTextFitted(ctx, `${window.I18N.t('PRESTIGE_TITLE')} (${window.I18N.t('STAGE')} ${this.game.waveDirector.stage})`, W * 0.5, by + 152, 28, 380, '#ffe047', 6);
-    this.drawTextFitted(ctx, window.I18N.t('PRESTIGE_SUB'), W * 0.5, by + 196, 20, 380, '#6dff5c', 4.5);
-    this.drawWrappedText(ctx, window.I18N.t('PRESTIGE_DESC'), W * 0.5, by + 236, 360, 20, 13.5, '#dbeeff', false);
+    window.Atlas.draw(ctx, iconFrame || 'emblem_victory', W * 0.5, by + 64, 112, 112);
+    this.drawTextFitted(ctx, title, W * 0.5, by + 138, 25, 390, '#ffe047', 6);
+    if (subtitle) {
+      this.drawTextFitted(ctx, subtitle, W * 0.5, by + 174, 18, 390, subColor, 4.5);
+    }
+    if (desc) {
+      this.drawWrappedText(ctx, desc, W * 0.5, by + (subtitle ? 208 : 184), 376, 20, 13.5, '#dbeeff', false);
+    }
+  }
 
-    this.drawIconActionButton(ctx, this.btnPrimary, 'btn_gold', 'icon_play', window.I18N.t('PRESTIGE_BTN'), '#ffffff', 19);
+  // Sağ Kenar Teklif Kutusu (Oyun Durmuş)
+  drawOfferModalOverlay(ctx) {
+    const off = this.game.activeOffer;
+    if (!off) return;
+    const W = window.GAME_CONFIG.WIDTH;
+    const H = window.GAME_CONFIG.HEIGHT;
+    ctx.save();
+    ctx.fillStyle = 'rgba(4, 12, 24, 0.84)';
+    ctx.fillRect(0, 0, W, H);
+
+    this.drawModalCard(
+      ctx,
+      off.icon,
+      window.I18N.t(off.titleKey),
+      '',
+      window.I18N.t(off.descKey),
+      off.color || '#ffe047'
+    );
+
+    const adLabel = off.adType === 'quick' ? window.I18N.t('QUICK_AD_BTN') : window.I18N.t('WATCH_AD_BTN');
+    this.drawIconActionButton(ctx, this.btnPrimary, 'btn_green', 'icon_video_ad', adLabel, '#ffffff', 18);
+    this.drawIconActionButton(ctx, this.btnSecondary, 'btn_blue', null, window.I18N.t('DECLINE_BTN'), '#ffffff', 17);
+    ctx.restore();
+  }
+
+  // Her Boss Sonrası Ganimet Kutusu
+  drawBossLootOverlay(ctx) {
+    const W = window.GAME_CONFIG.WIDTH;
+    const H = window.GAME_CONFIG.HEIGHT;
+    ctx.save();
+    ctx.fillStyle = 'rgba(4, 12, 24, 0.86)';
+    ctx.fillRect(0, 0, W, H);
+
+    this.drawModalCard(
+      ctx,
+      'emblem_victory',
+      window.I18N.t('BOSS_LOOT_TITLE'),
+      '+1 YETENEK · +100% CAN',
+      window.I18N.t('BOSS_LOOT_DESC'),
+      '#6dff5c'
+    );
+
+    this.drawIconActionButton(ctx, this.btnPrimary, 'btn_green', 'icon_video_ad', window.I18N.t('BOSS_LOOT_BTN'), '#ffffff', 18);
+    this.drawIconActionButton(ctx, this.btnSecondary, 'btn_blue', null, window.I18N.t('SKIP_BTN'), '#ffffff', 18);
+    ctx.restore();
+  }
+
+  // Prestij 3 Yetenek Seçimi Sonrası +2 Ekstra Yetenek Kutusu
+  drawPrestigeExtraOverlay(ctx) {
+    const W = window.GAME_CONFIG.WIDTH;
+    const H = window.GAME_CONFIG.HEIGHT;
+    ctx.save();
+    ctx.fillStyle = 'rgba(2, 6, 14, 0.96)';
+    ctx.fillRect(0, 0, W, H);
+
+    this.drawModalCard(
+      ctx,
+      'can_skill_gold',
+      window.I18N.t('PRESTIGE_EXTRA_TITLE'),
+      '+2 EKSTRA YETENEK',
+      window.I18N.t('PRESTIGE_EXTRA_DESC'),
+      '#6dff5c'
+    );
+
+    this.drawIconActionButton(ctx, this.btnPrimary, 'btn_green', 'icon_video_ad', window.I18N.t('PRESTIGE_EXTRA_BTN'), '#ffffff', 18);
+    this.drawIconActionButton(ctx, this.btnSecondary, 'btn_blue', null, window.I18N.t('DECLINE_BTN'), '#ffffff', 17);
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // HER 10 BOSS'TA (11, 21, 31...) PRESTİJ EKRANI (Ücretsiz BaseX veya Reklamla +1X)
+  // =========================================================================
+  drawPrestigeOverlay(ctx) {
+    const W = window.GAME_CONFIG.WIDTH;
+    const H = window.GAME_CONFIG.HEIGHT;
+    const isTr = window.I18N.lang === 'TR';
+    const baseM = this.game.getPrestigeBaseMult ? this.game.getPrestigeBaseMult() : 4;
+    const adM = baseM + 1;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(2, 6, 14, 0.96)';
+    ctx.fillRect(0, 0, W, H);
+
+    this.drawModalCard(
+      ctx,
+      'emblem_victory',
+      `${window.I18N.t('PRESTIGE_TITLE')} (${window.I18N.t('STAGE')} ${this.game.waveDirector.stage})`,
+      isTr ? `${baseM}x ÜCRETSİZ  ·  ${adM}x REKLAMLA` : `${baseM}x FREE  ·  ${adM}x WITH AD`,
+      window.I18N.t('PRESTIGE_DESC'),
+      '#6dff5c'
+    );
+
+    const adBtnTxt = isTr ? `🎬 ${adM}x CAN & SALDIRI` : `🎬 ${adM}x HP & ATTACK`;
+    const freeBtnTxt = isTr ? `${baseM}x CAN & SALDIRI (ÜCRETSİZ)` : `${baseM}x HP & ATTACK (FREE)`;
+    this.drawIconActionButton(ctx, this.btnPrimary, 'btn_green', 'icon_video_ad', adBtnTxt, '#ffffff', 17.5);
+    this.drawIconActionButton(ctx, this.btnSecondary, 'btn_blue', null, freeBtnTxt, '#ffffff', 16.5);
     ctx.restore();
   }
 
@@ -611,12 +889,19 @@ window.UIManager = class UIManager {
       ctx,
       window.I18N.t('TAP_TO_SELECT'),
       W * 0.5,
-      675 + this.midOff,
-      14,
+      660 + this.midOff,
+      13.5,
       490,
       '#6dff5c',
       4
     );
+
+    if (!this.game.levelUpRerolled) {
+      this.drawIconActionButton(ctx, this.btnReroll, 'btn_blue', null, window.I18N.t('REROLL_AD_BTN'), '#ffe066', 15.5);
+    }
+    if (this.game.isFiveLevelBonus) {
+      this.drawIconActionButton(ctx, this.btnTakeAll3, 'btn_green', 'icon_video_ad', window.I18N.t('TAKE_ALL_3_BTN'), '#ffffff', 15.5);
+    }
 
     ctx.restore();
   }
@@ -644,6 +929,8 @@ window.UIManager = class UIManager {
 
     ctx.restore();
     this.drawSpriteButton(ctx, this.btnPrimary, window.I18N.t('START_BTN'), '#ffe047', 21);
+    this.drawIconActionButton(ctx, this.btnSecondary, 'btn_green', 'icon_video_ad', window.I18N.t('STRONG_START_BTN'), '#ffffff', 16.5);
+    this.drawTextFitted(ctx, window.I18N.t('STRONG_START_SUB'), W * 0.5, this.btnSecondary.y + 46, 12.5, 420, '#6dff5c', 3.5, true);
 
     this.drawTextOutlined(
       ctx,

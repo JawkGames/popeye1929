@@ -66,20 +66,31 @@ window.PlayerController = class PlayerController {
     // Klavye Durumu
     this.keys = { left: false, right: false, up: false, down: false };
 
-    // Yardımcı Uçaklar (Wingman / Companion)
+    // Yardımcı Uçaklar (Wingman / Companion) ve Geçici Reklam Destek Filosu
     this.wingmen = [];
     this.wingmanFireTimer = 0;
+    this.tempWingmen = [];
+    this.tempWingFireTimer = 0;
   }
 
   hasSkill(id) {
     return (this.skills && this.skills[id]) || 0;
   }
 
-  // Her 50 Bölümde Bir (51, 101...) Prestij: Kalıcı 2x Can & 2x Saldırı Gücü + Tüm Yetenekler Sıfırlanır
-  applyPrestige() {
+  activateTempWingmen() {
+    this.tempWingmen = [
+      { ox: -86, oy: 34, x: this.x - 86, y: this.y + 34, vx: 0, bobPhase: 0.7 },
+      { ox:  86, oy: 34, x: this.x + 86, y: this.y + 34, vx: 0, bobPhase: 2.3 }
+    ];
+    this.tempWingFireTimer = 0.1;
+  }
+
+  // Her 10 Boss'ta Bir (11, 21, 31...) Prestij: Düşman çarpanına göre (veya reklamla +1x) Can & Saldırı + Yetenekler Sıfırlanır
+  applyPrestige(targetMult) {
     this.prestigeCount = (this.prestigeCount || 0) + 1;
-    this.prestigeHpMult = (this.prestigeHpMult || 1) * 2;
-    this.prestigeDmgMult = (this.prestigeDmgMult || 1) * 2;
+    const m = Math.max(2, Number(targetMult) || 4);
+    this.prestigeHpMult = m;
+    this.prestigeDmgMult = m;
 
     this.skills = {};
     this.weaponLevel = 1;
@@ -250,7 +261,8 @@ window.PlayerController = class PlayerController {
       const missingRatio = Math.max(0, 1 - this.hp / Math.max(1, this.maxHp));
       mult += missingRatio * 0.32 * this.hasSkill('berserker_rage');
     }
-    return mult * (this.prestigeDmgMult || 1);
+    const adDmgMult = (this.game.buffs && this.game.buffs.dmg2x > 0) ? 2 : 1;
+    return mult * (this.prestigeDmgMult || 1) * adDmgMult;
   }
 
   getTotalFireRateMult() {
@@ -259,6 +271,7 @@ window.PlayerController = class PlayerController {
       const missingRatio = Math.max(0, 1 - this.hp / Math.max(1, this.maxHp));
       mult += missingRatio * 0.32 * this.hasSkill('berserker_rage');
     }
+    if (this.game.buffs && this.game.buffs.hyperFire > 0) mult *= 2;
     return mult;
   }
 
@@ -370,6 +383,34 @@ window.PlayerController = class PlayerController {
 
     // Özel Archero Silahlarını Güncelle (Lazer, Füze, Testere, Çapa, Yıldırım vb.)
     this.updateSpecialWeapons(dt, rateMult);
+
+    // Geçici Reklam Yardımcı Filosu (+2 Destek Jeti, 45 sn)
+    if (this.tempWingmen.length > 0) {
+      if (!this.game.buffs || this.game.buffs.tempWingmen <= 0) {
+        this.tempWingmen = [];
+      } else {
+        const wCfg = window.GAME_CONFIG.WINGMAN;
+        const lerpF = 1 - Math.exp(-wCfg.FOLLOW_LERP * dt);
+        for (let i = 0; i < this.tempWingmen.length; i++) {
+          const tw = this.tempWingmen[i];
+          tw.bobPhase += dt * 4.5;
+          const tx = Math.max(26, Math.min(window.GAME_CONFIG.WIDTH - 26, this.x + tw.ox));
+          const ty = Math.min(window.GAME_CONFIG.HEIGHT - 30, this.y + tw.oy + Math.sin(tw.bobPhase) * 6);
+          tw.vx = (tx - tw.x) * 8;
+          tw.x += (tx - tw.x) * lerpF;
+          tw.y += (ty - tw.y) * lerpF;
+        }
+        this.tempWingFireTimer -= dt;
+        if (this.tempWingFireTimer <= 0) {
+          this.tempWingFireTimer = wCfg.FIRE_INTERVAL / Math.max(1, rateMult * 0.85);
+          const tdmg = wCfg.DAMAGE * 1.45 * this.getTotalDamageMult();
+          for (let i = 0; i < this.tempWingmen.length; i++) {
+            const tw = this.tempWingmen[i];
+            this.game.spawnPlayerBullet(tw.x, tw.y - 22, 0, -900, tdmg, 'bullet_super', 22, 42, 0, this.buildBulletOpts());
+          }
+        }
+      }
+    }
 
     // Yardımcı Uçaklar (Wingman)
     if (this.wingmen.length > 0) {
@@ -782,7 +823,7 @@ window.PlayerController = class PlayerController {
 
     const flScale = 0.88 + Math.sin(this.thrusterPulse) * 0.16;
 
-    // 2) Yardımcı Uçaklar (Wingman)
+    // 2) Yardımcı Uçaklar (Wingman) + Geçici Reklam Filosu
     for (let i = 0; i < this.wingmen.length; i++) {
       const wm = this.wingmen[i];
       window.Atlas.draw(ctx, 'thruster_blue', wm.x, wm.y + 20, 12, 20 * flScale);
@@ -790,17 +831,41 @@ window.PlayerController = class PlayerController {
         rotation: Math.max(-0.22, Math.min(0.22, wm.vx * 0.0008))
       });
     }
+    for (let i = 0; i < this.tempWingmen.length; i++) {
+      const tw = this.tempWingmen[i];
+      window.Atlas.draw(ctx, 'thruster_blue', tw.x, tw.y + 20, 12, 20 * flScale);
+      window.Atlas.draw(ctx, 'wingman', tw.x, tw.y, 46, 46, {
+        rotation: Math.max(-0.22, Math.min(0.22, tw.vx * 0.0008)),
+        filter: 'hue-rotate(42deg) saturate(1.35)'
+      });
+    }
 
-    // 3) Motor Alevleri (Demir aksamsız, daha kompakt ve merkeze yakın) ve Bölüm Sonu Hiper Warp Lazer İzi
+    // 3) Motor Alevleri ve Bölüm Sonu Uç Uca Eklenen Ateşli Fişek İzi (Sadece Arkada, Geçtiği Yerde!)
     const tr = this.game.stageTransition;
     if (tr && tr.phase === 'warp_boost') {
       const trailBottom = tr.boostStartY || (this.game.H * 0.78);
-      const trailTop = this.y + 18;
-      const trailH = Math.max(40, trailBottom - trailTop);
-      const trailCy = trailTop + trailH * 0.5;
-      // Arkada kalın parlayan cyan lazer izi bırakarak aşırı hızlı uçar
-      window.Atlas.draw(ctx, 'proj_laser', this.x, trailCy, 56, trailH, { alpha: 0.92 });
-      window.Atlas.draw(ctx, 'proj_laser', this.x, trailCy, 26, trailH, { alpha: 1.0 });
+      const trailTop = this.y + 26;
+      const totalH = trailBottom - trailTop;
+      if (totalH > 8) {
+        const segH = 110;
+        const segCount = Math.ceil(totalH / segH);
+        for (let s = 0; s < segCount; s++) {
+          const syTop = trailTop + s * segH;
+          const curH = Math.min(segH + 6, trailBottom - syTop);
+          if (curH <= 2) break;
+          const cy = syTop + curH * 0.5;
+          const fade = Math.max(0.25, 1 - (s / Math.max(1, segCount)) * 0.55);
+          // Ucu başı kesilmiş lazer parçasını ateş rengine çevirip uç uca dikiyoruz (fişek izi)
+          window.Atlas.draw(ctx, 'proj_laser', this.x, cy, 62, curH, {
+            alpha: 0.90 * fade,
+            filter: 'hue-rotate(155deg) saturate(2.6) brightness(1.25)'
+          });
+          window.Atlas.draw(ctx, 'proj_laser', this.x, cy, 26, curH, {
+            alpha: 0.98 * fade,
+            filter: 'hue-rotate(185deg) saturate(2.2) brightness(1.55)'
+          });
+        }
+      }
     }
     window.Atlas.draw(ctx, 'thruster_blue', this.x - 6, this.y + 38, 15, 26 * flScale);
     window.Atlas.draw(ctx, 'thruster_blue', this.x + 6, this.y + 38, 15, 26 * flScale);

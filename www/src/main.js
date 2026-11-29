@@ -20,9 +20,19 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     this.xpHintShownForStage = 0;
     this.xpHintTimer = 0;
 
-    // Bölüm Geçişi Kararma / Açılma ve 51+ Prestij Durumu
-    this.stageTransition = null; // { phase: 'out'|'hold'|'prestige'|'in', timer, alpha, nextStage, isPrestige }
+    // Bölüm Geçişi Kararma / Açılma ve Her 10 Boss'ta Prestij / Reklam Teklif Durumu
+    this.stageTransition = null; // { phase: 'warp_center'|'warp_boost'|'hold'|'prestige'|'in', timer, alpha, nextStage, isPrestige }
     this.prestigeSelecting = false;
+    this.prestigeOfferExtraPending = false;
+    this.pendingBossLoot = null;
+    this.bossLootPicking = false;
+    this.levelUpRerolled = false;
+    this.isFiveLevelBonus = false;
+    this.buffs = { xp2x: 0, magnet20: 0, dmg2x: 0, hyperFire: 0, tempWingmen: 0 };
+    this.activeOffer = null;
+    this.offerCooldown = 14;
+    this.offerCycleIdx = 0;
+    this.lastRareSkillLevel = 0;
 
     this.shakeTime = 0;
     this.shakeIntensity = 0;
@@ -299,6 +309,16 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     this.xpHintTimer = 0;
     this.stageTransition = null;
     this.prestigeSelecting = false;
+    this.prestigeOfferExtraPending = false;
+    this.pendingBossLoot = null;
+    this.bossLootPicking = false;
+    this.levelUpRerolled = false;
+    this.isFiveLevelBonus = false;
+    this.buffs = { xp2x: 0, magnet20: 0, dmg2x: 0, hyperFire: 0, tempWingmen: 0 };
+    this.activeOffer = null;
+    this.offerCooldown = 14;
+    this.offerCycleIdx = 0;
+    this.lastRareSkillLevel = 0;
     this.themeIdx = 0;
     this.targetThemeIdx = 0;
     this.themeBlend = 1;
@@ -351,7 +371,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     }
     const cur = (this.waveDirector && this.waveDirector.stage) || 1;
     const nextStage = Math.max(1, cur + dir);
-    const isPrestige = (dir > 0 && nextStage > 1 && (nextStage - 1) % 50 === 0);
+    const isPrestige = (dir > 0 && nextStage > 1 && (nextStage - 1) % 10 === 0);
     this.enemyPool.clear();
     this.enemyBulletPool.clear();
     this.waveDirector.bossActive = null;
@@ -381,12 +401,223 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     this.state = 'PLAYING';
   }
 
-  confirmPrestigeAndStartPicks() {
-    if (this.state !== 'PRESTIGE') return;
-    this.player.applyPrestige();
-    this.prestigeSelecting = true;
-    this.pendingLevelUps = 5;
+  startGameWithStrongStart() {
+    this.startGame();
+    this.player.shieldTimer = 15;
+    this.pendingLevelUps = 1;
     this.openLevelUpModal();
+  }
+
+  getPrestigeBaseMult() {
+    const st = (this.waveDirector && this.waveDirector.stage) || 11;
+    const enemyMult = 1 + (st - 1) * 0.28;
+    return Math.max(2, Math.ceil(enemyMult));
+  }
+
+  confirmPrestigeAndStartPicks(withAd = false) {
+    if (this.state !== 'PRESTIGE') return;
+    const baseM = this.getPrestigeBaseMult();
+    const finalM = withAd ? (baseM + 1) : baseM;
+    this.player.applyPrestige(finalM);
+    this.prestigeSelecting = true;
+    this.prestigeOfferExtraPending = true;
+    this.pendingLevelUps = 3;
+    this.openLevelUpModal();
+  }
+
+  acceptPrestigeExtraSkills() {
+    if (this.state !== 'PRESTIGE_EXTRA') return;
+    this.pendingLevelUps = 2;
+    this.openLevelUpModal();
+  }
+
+  declinePrestigeExtraSkills() {
+    if (this.state !== 'PRESTIGE_EXTRA') return;
+    this.finishPrestigeSelection();
+  }
+
+  finishPrestigeSelection() {
+    this.prestigeSelecting = false;
+    this.prestigeOfferExtraPending = false;
+    if (this.stageTransition) {
+      this.stageTransition.phase = 'in';
+      this.stageTransition.timer = 0;
+      this.stageTransition.alpha = 1;
+    }
+    this.state = 'PLAYING';
+  }
+
+  openBossLootModal(nextStage, isPrestige) {
+    this.pendingBossLoot = { nextStage, isPrestige };
+    this.player.dragging = false;
+    this.shakeTime = 0;
+    this.shakeIntensity = 0;
+    this.state = 'BOSS_LOOT';
+  }
+
+  claimBossLoot() {
+    if (this.state !== 'BOSS_LOOT') return;
+    this.player.hp = this.player.maxHp;
+    this.bossLootPicking = true;
+    this.pendingLevelUps = 1;
+    this.openLevelUpModal();
+  }
+
+  skipBossLoot() {
+    const info = this.pendingBossLoot;
+    this.pendingBossLoot = null;
+    this.bossLootPicking = false;
+    this.state = 'PLAYING';
+    if (info) {
+      this.startStageTransition(info.nextStage, info.isPrestige);
+    }
+  }
+
+  // Sağ Kenar Teklif Sistemi (30 sn maskeli geri sayım, çarpı yok, tıklayınca teklif kutusu açılır)
+  getOfferDef(id) {
+    const defs = {
+      heal:       { id: 'heal',       icon: 'can_hp',           titleKey: 'OFFER_HEAL_T',      descKey: 'OFFER_HEAL_D',      adType: 'quick', color: '#6dff5c' },
+      xp2x:       { id: 'xp2x',       icon: 'xp_gem',           titleKey: 'OFFER_XP2X_T',      descKey: 'OFFER_XP2X_D',      adType: 'quick', color: '#45e5ff' },
+      magnet20:   { id: 'magnet20',   icon: 'can_xp_overdrive', titleKey: 'OFFER_MAGNET_T',    descKey: 'OFFER_MAGNET_D',    adType: 'quick', color: '#ffe047' },
+      dmg2x:      { id: 'dmg2x',      icon: 'can_damage1',      titleKey: 'OFFER_DMG2X_T',     descKey: 'OFFER_DMG2X_D',     adType: 'quick', color: '#ff8a3d' },
+      hyperfire:  { id: 'hyperfire',  icon: 'can_rapid2',       titleKey: 'OFFER_HYPERFIRE_T', descKey: 'OFFER_HYPERFIRE_D', adType: 'quick', color: '#ffea55' },
+      wingmen45:  { id: 'wingmen45',  icon: 'wingman',          titleKey: 'OFFER_WINGMEN_T',   descKey: 'OFFER_WINGMEN_D',   adType: 'quick', color: '#5ce1ff' },
+      megabomb:   { id: 'megabomb',   icon: 'can_bomb',         titleKey: 'OFFER_BOMB_T',      descKey: 'OFFER_BOMB_D',      adType: 'quick', color: '#ff5c4d' },
+      boss_armor: { id: 'boss_armor', icon: 'can_shield',       titleKey: 'OFFER_BOSSARMOR_T', descKey: 'OFFER_BOSSARMOR_D', adType: 'quick', color: '#54f0ff' },
+      free_skill: { id: 'free_skill', icon: 'can_skill_gold',   titleKey: 'OFFER_SKILL_T',     descKey: 'OFFER_SKILL_D',     adType: 'quick', color: '#ffe047' }
+    };
+    return defs[id] || null;
+  }
+
+  spawnRightOffer(id) {
+    const def = this.getOfferDef(id);
+    if (!def) return;
+    this.activeOffer = {
+      id: def.id,
+      icon: def.icon,
+      titleKey: def.titleKey,
+      descKey: def.descKey,
+      adType: def.adType,
+      color: def.color,
+      timer: 30,
+      maxTimer: 30,
+      age: 0
+    };
+  }
+
+  triggerBossWarningOffer() {
+    this.spawnRightOffer('boss_armor');
+  }
+
+  updateRightOffers(dt) {
+    // Aktif buff sürelerini azalt
+    const b = this.buffs;
+    if (b.xp2x > 0) b.xp2x = Math.max(0, b.xp2x - dt);
+    if (b.magnet20 > 0) b.magnet20 = Math.max(0, b.magnet20 - dt);
+    if (b.dmg2x > 0) b.dmg2x = Math.max(0, b.dmg2x - dt);
+    if (b.hyperFire > 0) b.hyperFire = Math.max(0, b.hyperFire - dt);
+    if (b.tempWingmen > 0) b.tempWingmen = Math.max(0, b.tempWingmen - dt);
+
+    if (this.isWarpCutscene()) return;
+
+    if (this.activeOffer) {
+      this.activeOffer.age += dt;
+      this.activeOffer.timer -= dt;
+      if (this.activeOffer.timer <= 0) {
+        this.activeOffer = null;
+        this.offerCooldown = 20;
+      }
+      return;
+    }
+
+    this.offerCooldown -= dt;
+    if (this.offerCooldown > 0) return;
+
+    const p = this.player;
+    const hpRatio = p.hp / Math.max(1, p.maxHp);
+
+    // 1) Can %50'nin altındaysa öncelikli Acil Tamir teklifi
+    if (hpRatio < 0.50) {
+      this.spawnRightOffer('heal');
+      return;
+    }
+
+    // 2) Her 10 levelda bir nadir +1 Yetenek teklifi
+    if (this.level >= 10 && Math.floor(this.level / 10) > this.lastRareSkillLevel) {
+      this.lastRareSkillLevel = Math.floor(this.level / 10);
+      this.spawnRightOffer('free_skill');
+      return;
+    }
+
+    // 3) Ekranda çok düşman veya mermi biriktiyse Süper Bomba teklifi
+    if (this.enemyPool.activeList.length >= 6 || this.enemyBulletPool.activeList.length >= 16) {
+      this.spawnRightOffer('megabomb');
+      return;
+    }
+
+    // 4) Normal zamanlarda sırayla dönen teklif havuzu
+    const pool = ['xp2x', 'magnet20', 'dmg2x', 'hyperfire', 'wingmen45', 'megabomb'];
+    const pick = pool[this.offerCycleIdx % pool.length];
+    this.offerCycleIdx++;
+    this.spawnRightOffer(pick);
+  }
+
+  openActiveOfferModal() {
+    if (!this.activeOffer || this.state !== 'PLAYING') return;
+    this.player.dragging = false;
+    this.shakeTime = 0;
+    this.shakeIntensity = 0;
+    this.state = 'OFFER_MODAL';
+  }
+
+  declineActiveOffer() {
+    this.activeOffer = null;
+    this.offerCooldown = 22;
+    this.state = 'PLAYING';
+  }
+
+  acceptActiveOffer() {
+    const off = this.activeOffer;
+    this.activeOffer = null;
+    this.offerCooldown = 26;
+    this.state = 'PLAYING';
+    if (!off) return;
+
+    const p = this.player;
+    if (off.id === 'heal') {
+      p.hp = p.maxHp;
+      this.addFloatText('+100% HP!', p.x, p.y - 50, '#6dff5c', 22);
+    } else if (off.id === 'xp2x') {
+      this.buffs.xp2x = 60;
+      this.addFloatText('2X XP · 60s!', p.x, p.y - 50, '#45e5ff', 22);
+    } else if (off.id === 'magnet20') {
+      this.buffs.magnet20 = 60;
+      this.addFloatText('+20% XP MAGNET · 60s!', p.x, p.y - 50, '#ffe047', 20);
+    } else if (off.id === 'dmg2x') {
+      this.buffs.dmg2x = 45;
+      this.addFloatText('2X DAMAGE · 45s!', p.x, p.y - 50, '#ff8a3d', 22);
+    } else if (off.id === 'hyperfire') {
+      this.buffs.hyperFire = 30;
+      this.addFloatText('2X FIRE RATE · 30s!', p.x, p.y - 50, '#ffea55', 22);
+    } else if (off.id === 'wingmen45') {
+      this.buffs.tempWingmen = 45;
+      p.activateTempWingmen();
+      this.addFloatText('+2 WINGMEN · 45s!', p.x, p.y - 50, '#5ce1ff', 22);
+    } else if (off.id === 'megabomb') {
+      this.triggerSuperSpinachBomb(true);
+    } else if (off.id === 'boss_armor') {
+      p.shieldTimer = Math.max(p.shieldTimer, 20);
+      if (this.waveDirector && this.waveDirector.bossActive) {
+        const boss = this.waveDirector.bossActive;
+        boss.hp = Math.max(1, Math.round(boss.hp * 0.80));
+      } else {
+        this.pendingBossHpCut = 0.20;
+      }
+      this.addFloatText('SHIELD 20s · BOSS -20%!', p.x, p.y - 50, '#54f0ff', 20);
+    } else if (off.id === 'free_skill') {
+      this.pendingLevelUps++;
+      this.openLevelUpModal();
+    }
   }
 
   // Sol Alt (◀) ve Sağ Alt (▶) Ok Butonlarıyla 15 Bölüm ve Boss Arasında İleri/Geri Geçiş
@@ -465,7 +696,8 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
   // =========================================================================
   addXp(amount) {
     if (this.player.dead) return;
-    const xpMult = 1 + this.player.hasSkill('xp_overdrive') * 0.40;
+    let xpMult = 1 + this.player.hasSkill('xp_overdrive') * 0.40;
+    if (this.buffs && this.buffs.xp2x > 0) xpMult *= 2;
     this.xp += amount * xpMult;
 
     while (this.xp >= this.xpToNext) {
@@ -488,15 +720,38 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     this.player.dragging = false;
     this.shakeTime = 0;
     this.shakeIntensity = 0;
+    this.levelUpRerolled = false;
+    this.isFiveLevelBonus = (!this.prestigeSelecting && !this.bossLootPicking && this.level >= 5 && this.level % 5 === 0);
     this.levelUpChoices = window.SkillSystem.rollThreeChoices(this.player);
     if (this.levelUpChoices.length === 0) {
-      // 50 yeteneğin tamamı alındıysa doğrudan can ve skor ödülü ver
       this.player.hp = this.player.maxHp;
       this.addScore(1000, this.player.x, this.player.y - 40);
+      this.completeSkillPickFlow();
       return;
     }
     if (window.AudioManager) window.AudioManager.playLevelUp();
     this.state = 'LEVELUP';
+  }
+
+  rerollLevelUpChoices() {
+    if (this.state !== 'LEVELUP') return;
+    this.levelUpRerolled = true;
+    this.levelUpChoices = window.SkillSystem.rollThreeChoices(this.player);
+  }
+
+  takeAllThreeLevelUpChoices() {
+    if (this.state !== 'LEVELUP') return;
+    const isTr = window.I18N.lang === 'TR';
+    if (window.AudioManager) window.AudioManager.playSkillPick();
+    for (let i = 0; i < this.levelUpChoices.length; i++) {
+      const sk = this.levelUpChoices[i];
+      if (!sk) continue;
+      window.SkillSystem.applySkill(this.player, sk.id);
+      const info = isTr ? sk.tr : sk.en;
+      this.addFloatText(info.name + '!', this.player.x, this.player.y - 45 - i * 24, sk.color || '#ffe047', 18);
+    }
+    this.player.invulnTimer = Math.max(this.player.invulnTimer, 1.0);
+    this.completeSkillPickFlow();
   }
 
   selectLevelUpSkill(index) {
@@ -511,19 +766,28 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     this.addFloatText(info.name + '!', this.player.x, this.player.y - 50, chosen.color || '#ffe047', 20);
     this.player.invulnTimer = Math.max(this.player.invulnTimer, 0.85);
 
+    this.completeSkillPickFlow();
+  }
+
+  completeSkillPickFlow() {
     if (this.pendingLevelUps > 0) {
       this.openLevelUpModal();
-    } else {
-      if (this.prestigeSelecting) {
-        this.prestigeSelecting = false;
-        if (this.stageTransition) {
-          this.stageTransition.phase = 'in';
-          this.stageTransition.timer = 0;
-          this.stageTransition.alpha = 1;
-        }
-      }
-      this.state = 'PLAYING';
+      return;
     }
+    if (this.bossLootPicking) {
+      this.skipBossLoot();
+      return;
+    }
+    if (this.prestigeSelecting) {
+      if (this.prestigeOfferExtraPending) {
+        this.prestigeOfferExtraPending = false;
+        this.state = 'PRESTIGE_EXTRA';
+        return;
+      }
+      this.finishPrestigeSelection();
+      return;
+    }
+    this.state = 'PLAYING';
   }
 
   addFloatText(text, x, y, color = '#ffe047', size = 18) {
@@ -585,12 +849,17 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
       );
     }
 
-    const bombDmg = window.GAME_CONFIG.PICKUPS.BOMB_DAMAGE;
     const list = this.enemyPool.activeList;
     for (let i = list.length - 1; i >= 0; i--) {
       const e = list[i];
       if (!e._active) continue;
-      this.damageEnemy(e, bombDmg);
+      if (e.isBoss) {
+        // Boss'a maksimum canının %10'u kadar hasar vurur
+        this.damageEnemy(e, Math.max(1, Math.round(e.maxHp * 0.10)), true);
+      } else {
+        // Ekrandaki tüm normal düşmanları kesin öldürür ve her birinden XP düşürür!
+        this.damageEnemy(e, e.hp + 999999, true);
+      }
     }
   }
 
@@ -705,7 +974,10 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
 
   applyPickup(p) {
     let xpVal = p.xpVal || window.GAME_CONFIG.XP.GEM_VALUE;
-    if (!p.magnetized) {
+    if (this.buffs && this.buffs.magnet20 > 0) {
+      // Süper Mıknatıs aktifken elle toplamayla birleşik toplam +%20 XP bonusu (30 değil, toplam 20%)
+      xpVal = Math.round(xpVal * 1.20);
+    } else if (!p.magnetized) {
       // Oyuncu kristali en alta düşmeden kendisi havada toplarsa +%10 XP bonusu!
       xpVal = Math.round(xpVal * 1.10);
     } else if (this.xpHintShownForStage !== this.waveDirector.stage) {
@@ -778,6 +1050,13 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
 
     if (this.xpHintTimer > 0) {
       this.xpHintTimer = Math.max(0, this.xpHintTimer - dt);
+    }
+
+    this.updateRightOffers(dt);
+    if (this.pendingBossHpCut && this.waveDirector && this.waveDirector.bossActive) {
+      const b = this.waveDirector.bossActive;
+      b.hp = Math.max(1, Math.round(b.hp * (1 - this.pendingBossHpCut)));
+      this.pendingBossHpCut = 0;
     }
 
     if (window.AudioManager) {
@@ -961,7 +1240,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
         if (dx * dx + dy * dy <= sumR * sumR) {
           this.player.takeDamage(e.damage);
           if (!e.isBoss) {
-            this.damageEnemy(e, 999);
+            this.damageEnemy(e, e.hp + 999999, true);
             return false;
           }
         }
@@ -1006,9 +1285,13 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
       p.age += dt;
 
       if (!p.magnetized) {
-        p.y += p.vy * dt;
-        if (p.y >= bottomMagnetY) {
+        if (this.buffs && this.buffs.magnet20 > 0) {
           p.magnetized = true;
+        } else {
+          p.y += p.vy * dt;
+          if (p.y >= bottomMagnetY) {
+            p.magnetized = true;
+          }
         }
       }
 
@@ -1143,12 +1426,13 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
       window.Atlas.draw(ctx, b.frame, b.x, b.y, b.w, b.h, { rotation: b.rot });
     }
 
-    // 8) Düşman Gemileri ve Dev Bosslar (Darbede beyazlama kapalı)
+    // 8) Düşman Gemileri ve Dev Bosslar (16+ bölümlerde renk tonu da karıştırılır)
     const enemies = this.enemyPool.activeList;
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
       window.Atlas.draw(ctx, e.type, e.x, e.y, e.w, e.h, {
-        rotation: e.rotation
+        rotation: e.rotation,
+        filter: e.colorFilter || ''
       });
     }
 
@@ -1223,7 +1507,11 @@ window.geriTus = () => {
     g.togglePause();
     return 'devam';
   }
-  if (g.state === 'LEVELUP') {
+  if (g.state === 'OFFER_MODAL') {
+    g.declineActiveOffer();
+    return 'devam';
+  }
+  if (g.state === 'LEVELUP' || g.state === 'PRESTIGE' || g.state === 'PRESTIGE_EXTRA' || g.state === 'BOSS_LOOT') {
     return 'bekle';
   }
   if (g.state === 'GAMEOVER') {

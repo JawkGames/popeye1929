@@ -281,12 +281,14 @@ window.Atlas = {
     const scaleX = (opts && opts.scaleX !== undefined) ? opts.scaleX : 1;
     const scaleY = (opts && opts.scaleY !== undefined) ? opts.scaleY : 1;
     const flash = (opts && opts.hitFlash) || 0;
+    const filter = (opts && opts.filter) || '';
 
     ctx.save();
     ctx.translate(cx, cy);
     if (rot !== 0) ctx.rotate(rot);
     if (scaleX !== 1 || scaleY !== 1) ctx.scale(scaleX, scaleY);
     if (alpha !== 1) ctx.globalAlpha = alpha;
+    if (filter && 'filter' in ctx) ctx.filter = filter;
 
     ctx.drawImage(img, f.x, f.y, f.w, f.h, -dw * 0.5, -dh * 0.5, dw, dh);
 

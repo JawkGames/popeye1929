@@ -2,9 +2,20 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.035`
-- **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ, `69s 15dk` sonra) sıfırlanacak / açılacak.
+- **Güncel Sürüm:** `v0.036`
+- **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ, `64s 22dk` sonra) sıfırlanacak / açılacak. (4x4 reklam/bonus ikon + bar + ok + ateş izi atlası kota açılınca üretilecek; şimdilik mevcut oyun ikonları ve filtreli kesintisiz ateş izi bağlı.)
+- **Aktif Düşman Sayısı:** Toplam **41** aktif düşman (**26 normal düşman**: 6 Bölüm 1 + 20 `e2_1..e2_20`, **15 Boss**: `boss_dreadnought` + `boss_1..boss_14`).
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## v0.036 — Ödüllü Geçiş Reklamı, Sağ Kenar Bonus Teklifleri, Her 10 Boss Prestij, Boss Ganimeti, Kesin XP & Ateşli Fişek İzi
+- **AdMob Çift Reklam Katmanı (`src/config.js`, `src/ads.js`):** Yeni **Ödüllü Geçiş Reklamı** birimi (`ca-app-pub-7983529419004158/4157618182`) eklendi.
+  - **Hızlı/ufak teklifler (`⚡ KISA REKLAM` → Ödüllü Geçiş):** Tam Can, 60 sn 2x XP, 60 sn Süper Mıknatıs (+%20 toplam XP), 45 sn 2x Hasar, 30 sn Hiper Ateş Hızı, 45 sn Yardımcı Filo (+2 destek jeti), Ispanak Süper Bombası (tüm normal düşmanları kesin öldürür + XP düşürür, boss'a %10 vurur), Boss Zırhı (20 sn kalkan + boss canı -%20), 10 levelda bir +1 Yetenek, Yetenek Yenileme.
+  - **Büyük ödüller (`🎬 REKLAM İZLE` → Ödüllü Video):** Dirilme, Menü Güçlü Başlangıç (+1 Yetenek + 15 sn Kalkan), 5. Seviye Bonusu ("3'ünü Birden Al"), Her Boss Sonrası Ganimet (+1 Yetenek + Tam Can), Prestij `+1x` Ekstra Çarpan, Prestij Sonrası "+2 Ekstra Yetenek".
+- **Sağ Kenar Teklif İkonu & 30 sn Maskeli Bar (`src/ui.js`, `src/main.js`):** Ekranın sağ 3/4 yüksekliğinde çarpısız ikon, altında 30 sn maskeli geri sayım barı, ilk 6 sn solunda `BONUS →` oku; tıklanınca oyun durur ve teklif kutusu açılır.
+- **Her 10 Boss'ta Dengeli Prestij (11, 21, 31...):** Ücretsiz çarpan o bölümün düşman çarpanının yukarı yuvarlanmışı (`Math.ceil(mult)` → `4x, 7x, 10x, 13x...`), reklamlı `+1x` ekstra (`5x, 8x, 11x, 14x...`). Peş peşe 3 yetenek seçimi ardından reklamla +2 ekstra yetenek teklifi çıkar.
+- **Her Ölümde Kesin XP (`src/main.js`):** Bomba, dirilme ve uçağa çarpma sonucu ölen tüm normal düşmanlar artık her bölümde kesin öldürülür ve her halükarda XP kristali düşürür.
+- **Bölüm 16+ Düşman & Renk Karıştırma + Hasar Ölçeği (`src/enemies.js`, `src/atlas.js`):** 16+ bölümlerde tüm 26 normal düşman bölüme göre karıştırılır ve renk tonları (`hue-rotate`) çeşitlendirilir; düşman hasarı bölüm başına `+%12` artar.
+- **Bölüm Sonu Ateşli Fişek İzi (`src/player.js`):** Hiper geçişte uçağın sadece arkasında (geçtiği yerde) uç uca eklenen ateşli lazer şeridi iz bırakır.
 
 ## v0.035
 - **Bölüm Sonu Hiper Warp Uçuşu (`src/main.js`, `src/player.js`):** Boss yenildiğinde uçak kontrolden çıkar, ekranın ortasına gelir ve arkasında kalın parlayan lazer izi bırakarak aşırı hızla ekranın tepesine fırlar; ardından ekran kararıp yeni bölüm adı (`BÖLÜM X`) veya 51+ Prestij ekranı açılır.
