@@ -176,17 +176,10 @@ window.Atlas = {
     hud_bar_empty: { sheet: 'hudBar', x: 0, y: 382, w: 1024, h: 382 },
 
     // 10. 16'lı (4x4) Özel Arayüz İkonları, Butonlar, Panel ve Rozetler (ui_icons_atlas.png)
-    icon_pause:          { sheet: 'uiIcons', x: 0,   y: 0,   w: 256, h: 256 },
-    icon_sound_on:       { sheet: 'uiIcons', x: 256, y: 0,   w: 256, h: 256 },
-    icon_sound_off:      { sheet: 'uiIcons', x: 512, y: 0,   w: 256, h: 256 },
-    icon_fullscreen:     { sheet: 'uiIcons', x: 768, y: 0,   w: 256, h: 256 },
-    icon_lang:           { sheet: 'uiIcons', x: 0,   y: 256, w: 256, h: 256 },
     icon_video_ad:       { sheet: 'uiIcons', x: 256, y: 256, w: 256, h: 256 },
     icon_restart:        { sheet: 'uiIcons', x: 512, y: 256, w: 256, h: 256 },
-    icon_play:           { sheet: 'uiIcons', x: 768, y: 256, w: 256, h: 256 },
     btn_green:           { sheet: 'uiIcons', x: 0,   y: 512, w: 256, h: 256 },
     btn_blue:            { sheet: 'uiIcons', x: 256, y: 512, w: 256, h: 256 },
-    btn_gold:            { sheet: 'uiIcons', x: 512, y: 512, w: 256, h: 256 },
     panel_modal:         { sheet: 'uiIcons', x: 768, y: 512, w: 256, h: 256 },
     emblem_gameover:     { sheet: 'uiIcons', x: 0,   y: 768, w: 256, h: 256 },
     emblem_victory:      { sheet: 'uiIcons', x: 256, y: 768, w: 256, h: 256 },

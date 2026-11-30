@@ -2,10 +2,13 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.048`
+- **Güncel Sürüm:** `v0.049`
 - **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ) sıfırlanacak.
 - **Aktif Düşman Sayısı:** Toplam **93** aktif düşman (**42 normal düşman**, **51 benzersiz Boss**).
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## v0.049 — Kullanılmayan Buton Görselleri Silindi
+- `ui_icons_atlas.png` içindeki hiç kullanılmayan sarı/altın çerçeveli butonlar (`icon_pause`, `icon_sound_on/off`, `icon_fullscreen`, `icon_lang`, `icon_play`) ve `btn_gold` görselden silindi, atlas kayıtları kaldırıldı (dosya 1,59 MB → 0,64 MB). Oyundaki asıl butonlar lacivert `ui_button`.
 
 ## v0.048 — Mıknatıs, Müzik/Ses, Destek Uçağı Mermisi, Element Değerleri, Game Over Prestij Hedefi, Hiper-Geçiş Toplama
 - **XP mıknatısı:** Kaçan kristal, alt kenarı ekranın en alt görünen kenarına değince mıknatıslanır (eskiden `H - 115`'te erken başlıyordu; elle toplama +%10 bonusu artık kaçmıyor).
