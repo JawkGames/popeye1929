@@ -426,6 +426,18 @@ window.UIManager = class UIManager {
         ctx.restore();
       }
 
+      // Can Barı içinde mevcut / maksimum can yazısı
+      this.drawTextOutlined(
+        ctx,
+        `${Math.max(0, Math.ceil(p.hp))} / ${Math.round(p.maxHp)}`,
+        hx + hw * 0.655,
+        hy + hh * 0.43,
+        12,
+        '#ffffff',
+        'center',
+        3.5
+      );
+
       this.drawTextOutlined(
         ctx,
         `${window.I18N.t('XP_LABEL')} ${this.game.level}`,
@@ -886,7 +898,16 @@ window.UIManager = class UIManager {
         : (isTr ? '★ ÖZEL GÜÇ ★' : '★ UNIQUE PERK ★');
       this.drawTextOutlined(ctx, perkLabel, card.x, card.y + 18, 10.5, '#ffe047', 'center', 3);
       this.drawWrappedText(ctx, info.name, card.x, card.y + 42, card.w - 20, 16, 12, '#ffffff', true);
-      this.drawWrappedText(ctx, info.desc, card.x, card.y + 78, card.w - 22, 14, 10.5, '#bfe3ff', false);
+      let descText = info.desc;
+      if (sk.id === 'max_hp_boost') {
+        const curMax = Math.max(1, Math.round(this.game.player.maxHp || 100));
+        const addMax = Math.max(10, Math.round(curMax * 0.10));
+        const healAmt = Math.max(15, Math.round((curMax + addMax) * 0.15));
+        descText = isTr
+          ? `Maksimum Canı +%10 (+${addMax}) artırır ve +%15 (+${healAmt}) iyileştirir!`
+          : `Increases Max HP by +10% (+${addMax}) and heals +15% (+${healAmt})!`;
+      }
+      this.drawWrappedText(ctx, descText, card.x, card.y + 78, card.w - 22, 14, 10.5, '#bfe3ff', false);
     }
 
     this.drawTextFitted(

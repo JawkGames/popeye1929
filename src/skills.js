@@ -219,8 +219,8 @@ window.SkillSystem = {
     // --- 42..48: SAVUNMA, CAN, VAMPİRİK ONARIM VE XP ---
     {
       id: 'max_hp_boost', can: 'can_max_hp', color: '#6dff5c', max: 1,
-      tr: { name: 'ÇELİK GÖVDE & CAN', tag: 'MAKSİMUM CAN', desc: 'Maksimum Canı +45 artırır ve anında +50 Can iyileştirir!' },
-      en: { name: 'IRON HULL & VITALITY', tag: 'MAX HEALTH', desc: 'Increases Max HP by +45 and immediately restores +50 HP!' }
+      tr: { name: 'ÇELİK GÖVDE & CAN', tag: 'MAKSİMUM CAN', desc: 'Maksimum Canı +%10 artırır ve anında +%15 Can iyileştirir!' },
+      en: { name: 'IRON HULL & VITALITY', tag: 'MAX HEALTH', desc: 'Increases Max HP by +10% and immediately heals +15% HP!' }
     },
     {
       id: 'full_feast_heal', can: 'can_heal', color: '#5fd82b', max: 1,
@@ -337,10 +337,13 @@ window.SkillSystem = {
         player.wingBonus += 0.15;
         break;
 
-      case 'max_hp_boost':
-        player.maxHp += 45;
-        player.hp = Math.min(player.maxHp, player.hp + 50);
+      case 'max_hp_boost': {
+        const addMax = Math.max(10, Math.round(player.maxHp * 0.10));
+        player.maxHp += addMax;
+        const healAmt = Math.max(15, Math.round(player.maxHp * 0.15));
+        player.hp = Math.min(player.maxHp, player.hp + healAmt);
         break;
+      }
 
       case 'full_feast_heal':
         player.hp = player.maxHp;
