@@ -823,20 +823,22 @@ window.PlayerController = class PlayerController {
 
     const flScale = 0.88 + Math.sin(this.thrusterPulse) * 0.16;
 
-    // 2) Yardımcı Uçaklar (Wingman — Prestij kademesine göre evrimleşir) + Geçici Reklam Filosu
-    const pTier = this.prestigeCount >= 2 ? 2 : (this.prestigeCount === 1 ? 1 : 0);
-    const wingFrame = pTier === 2 ? 'wingman_p2' : (pTier === 1 ? 'wingman_p1' : 'wingman');
+    // 2) Yardımcı Uçaklar (Wingman — 8 Kademeli Prestij Evrimi) + Geçici Reklam Filosu
+    const tier = Math.min(7, this.prestigeCount || 0);
+    const wingFrame = `wingman_t${tier}`;
+    const thrusterFrame = `thruster_t${tier}`;
     for (let i = 0; i < this.wingmen.length; i++) {
       const wm = this.wingmen[i];
-      window.Atlas.draw(ctx, 'thruster_blue', wm.x, wm.y + 20, 12, 20 * flScale);
-      window.Atlas.draw(ctx, wingFrame, wm.x, wm.y, 46, 46, {
+      window.Atlas.draw(ctx, thrusterFrame, wm.x, wm.y + 22, 16, 26 * flScale);
+      window.Atlas.draw(ctx, wingFrame, wm.x, wm.y, 48, 48, {
         rotation: Math.max(-0.22, Math.min(0.22, wm.vx * 0.0008))
       });
     }
+    const tempTier = Math.min(7, tier + 1);
     for (let i = 0; i < this.tempWingmen.length; i++) {
       const tw = this.tempWingmen[i];
-      window.Atlas.draw(ctx, 'thruster_blue', tw.x, tw.y + 20, 12, 20 * flScale);
-      window.Atlas.draw(ctx, pTier >= 1 ? 'wingman_p2' : 'wingman_p1', tw.x, tw.y, 46, 46, {
+      window.Atlas.draw(ctx, `thruster_t${tempTier}`, tw.x, tw.y + 22, 16, 26 * flScale);
+      window.Atlas.draw(ctx, `wingman_t${tempTier}`, tw.x, tw.y, 48, 48, {
         rotation: Math.max(-0.22, Math.min(0.22, tw.vx * 0.0008))
       });
     }
@@ -872,15 +874,15 @@ window.PlayerController = class PlayerController {
         ctx.restore();
       }
     }
-    window.Atlas.draw(ctx, 'thruster_blue', this.x - 6, this.y + 38, 15, 26 * flScale);
-    window.Atlas.draw(ctx, 'thruster_blue', this.x + 6, this.y + 38, 15, 26 * flScale);
+    window.Atlas.draw(ctx, thrusterFrame, this.x - 8, this.y + 40, 18, 30 * flScale);
+    window.Atlas.draw(ctx, thrusterFrame, this.x + 8, this.y + 40, 18, 30 * flScale);
 
-    const shipPrefix = pTier === 2 ? 'player_p2_' : (pTier === 1 ? 'player_p1_' : 'player_');
+    const shipPrefix = `player_t${tier}_`;
     let frameKey = shipPrefix + 'center';
     if (this.vx < -this.cfg.BANK_THRESHOLD) frameKey = shipPrefix + 'left';
     else if (this.vx > this.cfg.BANK_THRESHOLD) frameKey = shipPrefix + 'right';
 
-    window.Atlas.draw(ctx, frameKey, this.x, this.y, this.cfg.WIDTH, this.cfg.HEIGHT, {
+    window.Atlas.draw(ctx, frameKey, this.x, this.y, this.cfg.WIDTH + 8, this.cfg.HEIGHT + 8, {
       hitFlash: this.hitFlash
     });
 

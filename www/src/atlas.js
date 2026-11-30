@@ -27,7 +27,9 @@ window.Atlas = {
     bossesPack3: 'assets/bosses_pack3_atlas.png',
     finalBossEnv: 'assets/final_bosses_env_atlas.png',
     enemiesPack2: 'assets/enemies_pack2_atlas.png',
-    envPack4Proj: 'assets/env_pack4_proj_atlas.png'
+    envPack4Proj: 'assets/env_pack4_proj_atlas.png',
+    playerTiers: 'assets/player_tiers_atlas.png',
+    playerThrusters: 'assets/player_thrusters_atlas.png'
   },
 
   // Koordinat Dilimleme Tablosu (x, y, w, h)
@@ -368,7 +370,51 @@ window.Atlas = {
     env4_12:             { sheet: 'envPack4Proj', x: 768, y: 512, w: 256, h: 256 },
     proj_plasma_nuke:    { sheet: 'envPack4Proj', x: 256, y: 768, w: 256, h: 256 },
     proj_barrage_rocket: { sheet: 'envPack4Proj', x: 512, y: 768, w: 256, h: 256 },
-    proj_nova_star:      { sheet: 'envPack4Proj', x: 768, y: 768, w: 256, h: 256 }
+    proj_nova_star:      { sheet: 'envPack4Proj', x: 768, y: 768, w: 256, h: 256 },
+
+    // 21. 8 Kademeli Popeye Pilotlu Uçaklar (3D Kanat Yatışlı) + Wingman'ler (player_tiers_atlas.png, 512x1024 -> 128x128)
+    player_t0_center:    { sheet: 'playerTiers', x: 0,   y: 0,   w: 128, h: 128 },
+    player_t0_left:      { sheet: 'playerTiers', x: 128, y: 0,   w: 128, h: 128 },
+    player_t0_right:     { sheet: 'playerTiers', x: 256, y: 0,   w: 128, h: 128 },
+    wingman_t0:          { sheet: 'playerTiers', x: 384, y: 0,   w: 128, h: 128 },
+    player_t1_center:    { sheet: 'playerTiers', x: 0,   y: 128, w: 128, h: 128 },
+    player_t1_left:      { sheet: 'playerTiers', x: 128, y: 128, w: 128, h: 128 },
+    player_t1_right:     { sheet: 'playerTiers', x: 256, y: 128, w: 128, h: 128 },
+    wingman_t1:          { sheet: 'playerTiers', x: 384, y: 128, w: 128, h: 128 },
+    player_t2_center:    { sheet: 'playerTiers', x: 0,   y: 256, w: 128, h: 128 },
+    player_t2_left:      { sheet: 'playerTiers', x: 128, y: 256, w: 128, h: 128 },
+    player_t2_right:     { sheet: 'playerTiers', x: 256, y: 256, w: 128, h: 128 },
+    wingman_t2:          { sheet: 'playerTiers', x: 384, y: 256, w: 128, h: 128 },
+    player_t3_center:    { sheet: 'playerTiers', x: 0,   y: 384, w: 128, h: 128 },
+    player_t3_left:      { sheet: 'playerTiers', x: 128, y: 384, w: 128, h: 128 },
+    player_t3_right:     { sheet: 'playerTiers', x: 256, y: 384, w: 128, h: 128 },
+    wingman_t3:          { sheet: 'playerTiers', x: 384, y: 384, w: 128, h: 128 },
+    player_t4_center:    { sheet: 'playerTiers', x: 0,   y: 512, w: 128, h: 128 },
+    player_t4_left:      { sheet: 'playerTiers', x: 128, y: 512, w: 128, h: 128 },
+    player_t4_right:     { sheet: 'playerTiers', x: 256, y: 512, w: 128, h: 128 },
+    wingman_t4:          { sheet: 'playerTiers', x: 384, y: 512, w: 128, h: 128 },
+    player_t5_center:    { sheet: 'playerTiers', x: 0,   y: 640, w: 128, h: 128 },
+    player_t5_left:      { sheet: 'playerTiers', x: 128, y: 640, w: 128, h: 128 },
+    player_t5_right:     { sheet: 'playerTiers', x: 256, y: 640, w: 128, h: 128 },
+    wingman_t5:          { sheet: 'playerTiers', x: 384, y: 640, w: 128, h: 128 },
+    player_t6_center:    { sheet: 'playerTiers', x: 0,   y: 768, w: 128, h: 128 },
+    player_t6_left:      { sheet: 'playerTiers', x: 128, y: 768, w: 128, h: 128 },
+    player_t6_right:     { sheet: 'playerTiers', x: 256, y: 768, w: 128, h: 128 },
+    wingman_t6:          { sheet: 'playerTiers', x: 384, y: 768, w: 128, h: 128 },
+    player_t7_center:    { sheet: 'playerTiers', x: 0,   y: 896, w: 128, h: 128 },
+    player_t7_left:      { sheet: 'playerTiers', x: 128, y: 896, w: 128, h: 128 },
+    player_t7_right:     { sheet: 'playerTiers', x: 256, y: 896, w: 128, h: 128 },
+    wingman_t7:          { sheet: 'playerTiers', x: 384, y: 896, w: 128, h: 128 },
+
+    // 22. 8 Kademeye Eşleşen Özel Motor Alevleri (player_thrusters_atlas.png, 1024x341 -> üst metal ağız kırpıldı)
+    thruster_t0:         { sheet: 'playerThrusters', x: 0,   y: 44, w: 128, h: 224 },
+    thruster_t1:         { sheet: 'playerThrusters', x: 128, y: 44, w: 128, h: 224 },
+    thruster_t2:         { sheet: 'playerThrusters', x: 256, y: 44, w: 128, h: 224 },
+    thruster_t3:         { sheet: 'playerThrusters', x: 384, y: 44, w: 128, h: 224 },
+    thruster_t4:         { sheet: 'playerThrusters', x: 512, y: 44, w: 128, h: 224 },
+    thruster_t5:         { sheet: 'playerThrusters', x: 640, y: 44, w: 128, h: 224 },
+    thruster_t6:         { sheet: 'playerThrusters', x: 768, y: 44, w: 128, h: 224 },
+    thruster_t7:         { sheet: 'playerThrusters', x: 896, y: 44, w: 128, h: 224 }
   },
 
   loadAll(onProgress) {
