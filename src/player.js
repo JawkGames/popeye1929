@@ -823,58 +823,167 @@ window.PlayerController = class PlayerController {
 
     const flScale = 0.88 + Math.sin(this.thrusterPulse) * 0.16;
 
-    // 2) Yardımcı Uçaklar (Wingman — 8 Kademeli Prestij Evrimi) + Her Modelin Kendi Egzoz Ağzına Üstten Oturan Alevler
+    // 2) Yardımcı Uçaklar (Wingman) + 32 Uçak Karesinin İşaretlenmiş Birebir Egzoz Noktaları & Renkli Puslu Alev Motoru
     const tier = Math.min(7, this.prestigeCount || 0);
     const wingFrame = `wingman_t${tier}`;
-    const thrusterFrame = `thruster_t${tier}`;
 
-    // Her 8 kademe için gerçek egzoz noktaları (dx, dy: model genişlik/yüksekliğine oranlı, alev ucu egzoz ağzına üstten biner)
-    const SHIP_NOZZLES = [
-      [{ dx: -0.11, dy: 0.43, s: 0.92 }, { dx: 0.11, dy: 0.43, s: 0.92 }],                                   // T0: 2 egzoz
-      [{ dx: -0.21, dy: 0.36, s: 0.95 }, { dx: 0.21, dy: 0.36, s: 0.95 }],                                   // T1: 2 yan dizel egzoz
-      [{ dx: -0.17, dy: 0.42, s: 0.95 }, { dx: 0.17, dy: 0.42, s: 0.95 }],                                   // T2: 2 altın cyan egzoz
-      [{ dx: 0, dy: 0.46, s: 1.05 }, { dx: -0.18, dy: 0.38, s: 0.80 }, { dx: 0.18, dy: 0.38, s: 0.80 }],     // T3: 3 turbo egzoz
-      [{ dx: -0.25, dy: 0.38, s: 1.05 }, { dx: 0.25, dy: 0.38, s: 1.05 }],                                   // T4: 2 yeşil plazma egzoz
-      [{ dx: 0, dy: 0.45, s: 1.25 }],                                                                         // T5: 1 merkez kristal egzoz
-      [{ dx: 0, dy: 0.46, s: 1.05 }, { dx: -0.18, dy: 0.36, s: 0.82 }, { dx: 0.18, dy: 0.36, s: 0.82 }],     // T6: 3 lav egzoz
-      [{ dx: 0, dy: 0.47, s: 1.12 }, { dx: -0.17, dy: 0.40, s: 0.88 }, { dx: 0.17, dy: 0.40, s: 0.88 }]      // T7: 3 kozmik egzoz
-    ];
-    const WING_NOZZLES = [
-      [{ dx: 0, dy: 0.44, s: 0.95 }],                                                                         // T0 wing
-      [{ dx: 0, dy: 0.44, s: 0.88 }, { dx: -0.23, dy: 0.36, s: 0.72 }, { dx: 0.23, dy: 0.36, s: 0.72 }],     // T1 wing
-      [{ dx: -0.17, dy: 0.42, s: 0.85 }, { dx: 0.17, dy: 0.42, s: 0.85 }],                                   // T2 wing
-      [{ dx: 0, dy: 0.45, s: 0.90 }, { dx: -0.18, dy: 0.36, s: 0.72 }, { dx: 0.18, dy: 0.36, s: 0.72 }],     // T3 wing
-      [{ dx: 0, dy: 0.45, s: 0.92 }, { dx: -0.24, dy: 0.36, s: 0.78 }, { dx: 0.24, dy: 0.36, s: 0.78 }],     // T4 wing
-      [{ dx: 0, dy: 0.45, s: 1.05 }],                                                                         // T5 wing
-      [{ dx: 0, dy: 0.45, s: 0.92 }, { dx: -0.18, dy: 0.35, s: 0.74 }, { dx: 0.18, dy: 0.35, s: 0.74 }],     // T6 wing
-      [{ dx: 0, dy: 0.46, s: 0.98 }, { dx: -0.17, dy: 0.38, s: 0.78 }, { dx: 0.17, dy: 0.38, s: 0.78 }]      // T7 wing
+    // Her 8 kademenin kendi egzoz rengine birebir uyumlu puslu alev paletleri
+    const TIER_FLAME_COLORS = [
+      { core: '255,245,200', mid: '255,145,35',  outer: '255,65,10'  }, // T0: Turuncu-sarı
+      { core: '255,240,185', mid: '255,130,20',  outer: '220,55,10'  }, // T1: Dizel turuncu
+      { core: '235,255,255', mid: '45,235,255',  outer: '0,130,255'  }, // T2: Turkuaz cyan
+      { core: '255,245,195', mid: '255,120,25',  outer: '240,35,10'  }, // T3: Turbo kızıl-turuncu
+      { core: '235,255,210', mid: '75,255,60',   outer: '0,185,40'   }, // T4: Zümrüt neon yeşil
+      { core: '240,255,255', mid: '85,225,255',  outer: '15,120,245' }, // T5: Buz mavisi
+      { core: '255,235,160', mid: '255,105,15',  outer: '205,25,5'   }, // T6: Lav magma turuncu
+      { core: '255,255,255', mid: '70,245,255',  outer: '25,115,255' }  // T7: Elektrik cyan-mavi
     ];
 
-    const drawNozzleFlames = (cx, cy, modelW, modelH, nozzles, tFrame, baseFW, baseFH, bankDir = 0) => {
-      for (let k = 0; k < nozzles.length; k++) {
-        const nz = nozzles[k];
-        const nx = cx + (bankDir !== 0 ? (nz.dx * 0.76 + bankDir * 0.03) : nz.dx) * modelW;
-        const nozzleY = cy + nz.dy * modelH;
-        const fw = baseFW * nz.s;
-        const fh = baseFH * nz.s * flScale;
-        // Alevin üst kökü egzoz ucunun ~6px üstüne (içine) oturarak üstten bağlanır
-        const flameCy = nozzleY + fh * 0.5 - 6;
-        window.Atlas.draw(ctx, tFrame, nx, flameCy, fw, fh, { alpha: 0.94 });
+    // 32 karenin (8 kademe x center/left/right/wing) işaretli pembe egzoz noktalarından piksel piksel çıkarılmış tam koordinatları
+    const EXACT_NOZZLES = {
+      player_t0_center: [{x:-0.113,y:0.353,w:0.059}, {x:0.109,y:0.353,w:0.059}],
+      player_t0_left:   [{x:-0.005,y:0.314,w:0.076}, {x:-0.231,y:0.333,w:0.076}],
+      player_t0_right:  [{x:-0.024,y:0.294,w:0.078}, {x:0.202,y:0.333,w:0.089}],
+      wingman_t0:       [{x:-0.015,y:0.324,w:0.085}],
+
+      player_t1_center: [{x:0.187,y:0.310,w:0.059}, {x:-0.209,y:0.319,w:0.067}],
+      player_t1_left:   [{x:0.055,y:0.281,w:0.076}, {x:-0.283,y:0.357,w:0.087}],
+      player_t1_right:  [{x:-0.095,y:0.271,w:0.078}, {x:0.254,y:0.357,w:0.089}],
+      wingman_t1:       [{x:-0.004,y:0.338,w:0.085}],
+
+      player_t2_center: [{x:0.183,y:0.314,w:0.059}, {x:-0.205,y:0.324,w:0.059}],
+      player_t2_left:   [{x:0.070,y:0.245,w:0.076}, {x:-0.256,y:0.363,w:0.076}],
+      player_t2_right:  [{x:-0.120,y:0.225,w:0.078}, {x:0.229,y:0.343,w:0.078}],
+      wingman_t2:       [{x:-0.206,y:0.275,w:0.074}, {x:0.188,y:0.275,w:0.074}],
+
+      player_t3_center: [{x:-0.160,y:0.274,w:0.059}, {x:0.144,y:0.283,w:0.050}, {x:-0.008,y:0.302,w:0.050}],
+      player_t3_left:   [{x:0.027,y:0.217,w:0.065}, {x:-0.157,y:0.302,w:0.065}, {x:-0.280,y:0.330,w:0.076}],
+      player_t3_right:  [{x:-0.074,y:0.217,w:0.078}, {x:0.252,y:0.321,w:0.089}, {x:0.126,y:0.330,w:0.067}],
+      wingman_t3:       [{x:-0.007,y:0.264,w:0.064}],
+
+      player_t4_center: [{x:0.270,y:0.255,w:0.050}, {x:-0.294,y:0.264,w:0.059}],
+      player_t4_left:   [{x:0.106,y:0.170,w:0.065}, {x:-0.396,y:0.292,w:0.065}],
+      player_t4_right:  [{x:-0.143,y:0.170,w:0.078}, {x:0.383,y:0.302,w:0.078}],
+      wingman_t4:       [{x:-0.006,y:0.321,w:0.074}],
+
+      player_t5_center: [{x:-0.005,y:0.350,w:0.059}],
+      player_t5_left:   [{x:-0.171,y:0.350,w:0.087}],
+      player_t5_right:  [{x:0.146,y:0.360,w:0.089}],
+      wingman_t5:       [{x:-0.008,y:0.310,w:0.085}],
+
+      player_t6_center: [{x:0.176,y:0.276,w:0.059}, {x:-0.202,y:0.302,w:0.059}, {x:-0.004,y:0.397,w:0.059}],
+      player_t6_left:   [{x:0.059,y:0.224,w:0.065}, {x:-0.238,y:0.319,w:0.076}, {x:-0.126,y:0.371,w:0.076}],
+      player_t6_right:  [{x:-0.133,y:0.198,w:0.067}, {x:0.214,y:0.310,w:0.078}, {x:0.081,y:0.345,w:0.078}],
+      wingman_t6:       [{x:-0.008,y:0.207,w:0.074}],
+
+      player_t7_center: [{x:-0.136,y:0.232,w:0.050}, {x:0.117,y:0.232,w:0.059}, {x:-0.007,y:0.297,w:0.050}],
+      player_t7_left:   [{x:-0.008,y:0.181,w:0.065}, {x:-0.252,y:0.261,w:0.087}, {x:-0.155,y:0.304,w:0.065}],
+      player_t7_right:  [{x:-0.008,y:0.152,w:0.067}, {x:0.259,y:0.210,w:0.078}, {x:0.159,y:0.261,w:0.078}],
+      wingman_t7:       [{x:-0.193,y:0.159,w:0.074}, {x:0.169,y:0.159,w:0.074}, {x:-0.008,y:0.254,w:0.064}]
+    };
+
+    // Kodla yumuşak, puslu, titreşen çok katmanlı alev + akan duman/kıvılcım parçacıkları
+    const drawMistyNozzleFlames = (cx, cy, modelW, modelH, fKey, colorIdx, lenMult = 1, rot = 0) => {
+      const list = EXACT_NOZZLES[fKey];
+      if (!list || list.length === 0) return;
+      const pal = TIER_FLAME_COLORS[colorIdx] || TIER_FLAME_COLORS[0];
+      const t = this.thrusterPulse;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (rot !== 0) ctx.rotate(rot);
+      ctx.globalCompositeOperation = 'lighter';
+
+      for (let k = 0; k < list.length; k++) {
+        const nz = list[k];
+        const nx = nz.x * modelW;
+        const ny = nz.y * modelH;
+        const flick = 0.86 + Math.sin(t * 1.9 + k * 2.1) * 0.14 + Math.cos(t * 3.7 + k) * 0.06;
+        const radX = Math.max(3.6, nz.w * modelW * 0.82);
+        const len = Math.max(18, modelH * 0.30 * lenMult) * flick;
+        const sway = Math.sin(t * 2.6 + k * 1.7) * 1.6;
+
+        // 1) Geniş yumuşak puslu dış hale (Misty outer glow)
+        ctx.save();
+        ctx.translate(nx, ny + len * 0.34);
+        ctx.scale(1.0, len / (radX * 2.1));
+        const glow = ctx.createRadialGradient(0, 0, radX * 0.1, 0, 0, radX * 2.4);
+        glow.addColorStop(0, `rgba(${pal.mid}, 0.52)`);
+        glow.addColorStop(0.55, `rgba(${pal.outer}, 0.24)`);
+        glow.addColorStop(1, `rgba(${pal.outer}, 0)`);
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, radX * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 2) Yumuşak puslu ana alev dili (üstte yoğun, aşağıda tamamen şeffaflaşan)
+        const plumeGrad = ctx.createLinearGradient(nx, ny - 2, nx, ny + len);
+        plumeGrad.addColorStop(0, `rgba(${pal.mid}, 0.88)`);
+        plumeGrad.addColorStop(0.42, `rgba(${pal.outer}, 0.62)`);
+        plumeGrad.addColorStop(0.80, `rgba(${pal.outer}, 0.20)`);
+        plumeGrad.addColorStop(1, `rgba(${pal.outer}, 0)`);
+        ctx.fillStyle = plumeGrad;
+        ctx.beginPath();
+        ctx.moveTo(nx - radX * 1.05, ny);
+        ctx.quadraticCurveTo(nx - radX * 1.15, ny + len * 0.42, nx + sway, ny + len);
+        ctx.quadraticCurveTo(nx + radX * 1.15, ny + len * 0.42, nx + radX * 1.05, ny);
+        ctx.closePath();
+        ctx.fill();
+
+        // 3) Parlak sıcak iç çekirdek
+        const coreLen = len * 0.58;
+        const coreGrad = ctx.createLinearGradient(nx, ny - 1, nx, ny + coreLen);
+        coreGrad.addColorStop(0, `rgba(${pal.core}, 0.95)`);
+        coreGrad.addColorStop(0.55, `rgba(${pal.mid}, 0.65)`);
+        coreGrad.addColorStop(1, `rgba(${pal.mid}, 0)`);
+        ctx.fillStyle = coreGrad;
+        ctx.beginPath();
+        ctx.moveTo(nx - radX * 0.55, ny);
+        ctx.quadraticCurveTo(nx - radX * 0.50, ny + coreLen * 0.45, nx + sway * 0.5, ny + coreLen);
+        ctx.quadraticCurveTo(nx + radX * 0.50, ny + coreLen * 0.45, nx + radX * 0.55, ny);
+        ctx.closePath();
+        ctx.fill();
+
+        // 4) Aşağı doğru süzülen 2 küçük pus bulutu (akış hissi)
+        for (let p = 0; p < 2; p++) {
+          const prog = ((t * 0.24 + k * 0.37 + p * 0.5) % 1);
+          const py = ny + prog * len * 1.25;
+          const px = nx + Math.sin(prog * 6 + k + p) * (radX * 0.45);
+          const pr = radX * (0.65 + prog * 0.85);
+          const pa = (1 - prog) * 0.28;
+          const pGrad = ctx.createRadialGradient(px, py, 0, px, py, pr);
+          pGrad.addColorStop(0, `rgba(${pal.mid}, ${pa.toFixed(3)})`);
+          pGrad.addColorStop(1, `rgba(${pal.outer}, 0)`);
+          ctx.fillStyle = pGrad;
+          ctx.beginPath();
+          ctx.arc(px, py, pr, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
+
+      ctx.restore();
     };
 
     for (let i = 0; i < this.wingmen.length; i++) {
       const wm = this.wingmen[i];
       const wRot = Math.max(-0.22, Math.min(0.22, wm.vx * 0.0008));
-      window.Atlas.draw(ctx, wingFrame, wm.x, wm.y, 48, 48, { rotation: wRot });
-      drawNozzleFlames(wm.x, wm.y, 48, 48, WING_NOZZLES[tier], thrusterFrame, 15, 24, 0);
+      const wfInfo = window.Atlas.FRAMES[wingFrame];
+      const wh = 48;
+      const ww = wfInfo ? Math.round(wh * (wfInfo.w / Math.max(1, wfInfo.h))) : 48;
+      window.Atlas.draw(ctx, wingFrame, wm.x, wm.y, ww, wh, { rotation: wRot });
+      drawMistyNozzleFlames(wm.x, wm.y, ww, wh, wingFrame, tier, 0.92, wRot);
     }
     const tempTier = Math.min(7, tier + 1);
+    const tempWFrame = `wingman_t${tempTier}`;
     for (let i = 0; i < this.tempWingmen.length; i++) {
       const tw = this.tempWingmen[i];
       const wRot = Math.max(-0.22, Math.min(0.22, tw.vx * 0.0008));
-      window.Atlas.draw(ctx, `wingman_t${tempTier}`, tw.x, tw.y, 48, 48, { rotation: wRot });
-      drawNozzleFlames(tw.x, tw.y, 48, 48, WING_NOZZLES[tempTier], `thruster_t${tempTier}`, 15, 24, 0);
+      const wfInfo = window.Atlas.FRAMES[tempWFrame];
+      const wh = 48;
+      const ww = wfInfo ? Math.round(wh * (wfInfo.w / Math.max(1, wfInfo.h))) : 48;
+      window.Atlas.draw(ctx, tempWFrame, tw.x, tw.y, ww, wh, { rotation: wRot });
+      drawMistyNozzleFlames(tw.x, tw.y, ww, wh, tempWFrame, tempTier, 0.92, wRot);
     }
 
     // 3) Motor Alevleri ve Bölüm Sonu Kesintisiz Ateşli Fişek İzi (Sadece Arkada, Geçtiği Yerde, Sıfır Aralık!)
@@ -922,8 +1031,8 @@ window.PlayerController = class PlayerController {
     window.Atlas.draw(ctx, frameKey, this.x, this.y, shipW, shipH, {
       hitFlash: this.hitFlash
     });
-    // Alev efektleri her modelin kendi roket egzoz ağzına üstten hafif bindirilerek çizilir
-    drawNozzleFlames(this.x, this.y, shipW, shipH, SHIP_NOZZLES[tier], thrusterFrame, 21, 34, bankDir);
+    // İşaretlenmiş tam egzoz noktalarından o uçağın renginde puslu alev çıkar
+    drawMistyNozzleFlames(this.x, this.y, shipW, shipH, frameKey, tier, 1.0, 0);
 
     // 4) Yörünge Küreleri ve Döner Çapalar (orbital_orbs & orbital_anchors)
     const orbitals = this.getOrbitalPositions();
