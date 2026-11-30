@@ -607,11 +607,19 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
       return;
     }
 
-    this.offerCooldown -= dt;
-    if (this.offerCooldown > 0) return;
-
     const p = this.player;
     const hpRatio = p.hp / Math.max(1, p.maxHp);
+    if (this.healOfferCd > 0) this.healOfferCd -= dt;
+
+    // Can azsa: başka bir teklif yeni gelmiş olsa bile bekleme süresini atlayıp hemen can reklamı teklif et
+    if (hpRatio < window.GAME_CONFIG.LOW_HP_OFFER && !(this.healOfferCd > 0)) {
+      this.healOfferCd = 25;
+      this.spawnRightOffer('heal');
+      return;
+    }
+
+    this.offerCooldown -= dt;
+    if (this.offerCooldown > 0) return;
 
     // 1) Can %50'nin altındaysa öncelikli Acil Tamir teklifi
     if (hpRatio < 0.50) {
@@ -774,7 +782,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
   // =========================================================================
   addXp(amount) {
     if (this.player.dead) return;
-    let xpMult = 1 + this.player.hasSkill('xp_overdrive') * 0.40;
+    let xpMult = 1 + this.player.skillVal('xp_overdrive');
     if (this.buffs && this.buffs.xp2x > 0) xpMult *= 2;
     this.xp += amount * xpMult;
 
@@ -982,7 +990,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     let finalDmg = dmg;
 
     if ((e.isBoss || e.type === 'elite_cruiser' || e.type === 'e2_5' || e.type === 'e2_10' || e.type === 'e2_15' || e.type === 'e2_20') && this.player.hasSkill('boss_hunter') > 0) {
-      finalDmg *= 1.20;
+      finalDmg *= 1 + this.player.skillVal('boss_hunter');
     }
 
     let isCrit = false;
@@ -1001,9 +1009,11 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
 
     e.hp -= finalDmg;
 
-    const hsLvl = this.player.hasSkill('headshot_kill');
-    if (hsLvl > 0 && !e.isBoss && e.hp > 0) {
-      if (e.hp / e.maxHp <= 0.20) {
+    // İnfazcı: boss olmayan düşmana değen İLK merminin anında öldürme şansı (tutmazsa o düşman için kapanır)
+    if (!isDot && !e.isBoss && e.hp > 0 && !e.execChecked) {
+      e.execChecked = true;
+      const execChance = this.player.skillVal('headshot_kill');
+      if (execChance > 0 && Math.random() < execChance) {
         e.hp = 0;
         this.addFloatText(window.I18N.t('HEADSHOT_TXT'), e.x, e.y - 20, '#ff4d6d', 16);
       }
@@ -1024,9 +1034,9 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
       this.addScreenShake(5, 0.14);
       this.addScore(e.score, e.x, e.y);
 
-      const vampLvl = this.player.hasSkill('vampiric_leech');
-      if (vampLvl > 0 && !this.player.dead) {
-        this.player.hp = Math.min(this.player.maxHp, this.player.hp + 2.2);
+      const vampHeal = this.player.skillVal('vampiric_leech');
+      if (vampHeal > 0 && !this.player.dead) {
+        this.player.hp = Math.min(this.player.maxHp, this.player.hp + vampHeal);
       }
 
       // Vurulan uçaklardan yalnızca XP elması çıkar (her bölümde +%5 XP artışı)
@@ -1043,19 +1053,22 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
       e.y = Math.max(-40, e.y - 14);
     }
 
+    // Element etkileri: oranlar yetenek seviyesine göre (SkillSystem.TUNING), süreler GAME_CONFIG.ELEMENTS
     const EL = window.GAME_CONFIG.ELEMENTS;
+    const pl = this.player;
     if (b.burn > 0) {
       e.burnTimer = EL.fire.duration;
-      e.burnDps = b.dmg * EL.fire.dpsMult;
+      e.burnDps = b.dmg * (pl.skillVal('fire_rounds') || EL.fire.dpsMult);
     }
 
     if (b.chill > 0) {
       e.chillTimer = EL.ice.duration;
+      e.chillSlow = Math.min(0.6, pl.skillVal('ice_rounds') || EL.ice.slow);
     }
 
     if (b.acid > 0) {
       e.acidTimer = EL.acid.duration;
-      e.acidDps = b.dmg * EL.acid.dpsMult;
+      e.acidDps = b.dmg * (pl.skillVal('acid_rounds') || EL.acid.dpsMult);
     }
 
     if (b.explosive) {
@@ -1324,6 +1337,12 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
           b.vx = -b.vx;
           b.rot = -b.rot;
           b.wallBounces--;
+        } else if (b.y > this.H - 18 && b.vy > 0) {
+          // Geri dönüp aşağı inen mermi alt kenardan da seker (sekme sınırından düşer)
+          b.y = this.H - 18;
+          b.vy = -b.vy;
+          b.rot = Math.PI - b.rot;
+          b.wallBounces--;
         }
       }
 
@@ -1381,7 +1400,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
         if (!e._active) return false;
       }
 
-      const moveDt = e.chillTimer > 0 ? dt * (1 - window.GAME_CONFIG.ELEMENTS.ice.slow) : dt;
+      const moveDt = e.chillTimer > 0 ? dt * (1 - (e.chillSlow || window.GAME_CONFIG.ELEMENTS.ice.slow)) : dt;
       if (e.chillTimer > 0) e.chillTimer -= dt;
       if (e.acidTimer > 0) e.acidTimer -= dt;
       if (e.zapTimer > 0) e.zapTimer -= dt;

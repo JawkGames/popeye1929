@@ -2,10 +2,24 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.050`
+- **Güncel Sürüm:** `v0.051`
 - **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ) sıfırlanacak.
 - **Aktif Düşman Sayısı:** Toplam **93** aktif düşman (**42 normal düşman**, **51 benzersiz Boss**).
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## v0.051 — Yetenek Dengesi, Seviyeli Yetenekler, Nadirlik, Yeni Arayüz Görselleri, 16 Yardımcı Uçak
+- **Kalın mermi** hasarı 72 → 80 (birleşmede güç düşmesin).
+- **Alakasız ekstralar kaldırıldı:** Asit +%15 hasar yok; Dev Kalibre +%10 (was 12); Ön Ekstra Namlu max kademede +%10 (was 12); Hiper Gatling sadece +%30 atış hızı (kademe atlatmaz); Saf Ateş Gücü sadece +%15 hasar (kademe atlatmaz); Yardımcı Uçak Filosu sadece +1 uçak (+%15 uçak hasarı yok). Kritik ve Çifte Ispanak Ziyafeti aynı.
+- **Çifte Namlu Evrimi:** +2 kademe yerine her mermi yarım hasarlı ikiz mermiye bölünür, saldırı gücü +%10 (80 → 2×44 = 88).
+- **Seviyeli yetenekler (`SkillSystem.TUNING`: base + (seviye-1)×step, en fazla 10):** İçinden Geçen 2→11 düşman, Duvardan Seken 2→11, Zincirleme Sekme 2→11, Turbo Tetik +%10/seviye, Kritik Nişangâh %8 +%4, Yıkıcı Kritik +0.3x/seviye (ilk alışta +%6 şans), Hayalet Manevra %10 +%2, Temel Reis Öfkesi %16 +%4, Dretnot Avcısı %15 +%5, Çelik Gövde her alışta +%10 can, Komutan Bilgeliği %15 +%5, Otomatik Tamir 1 +0.5 can/sn, Vampirik 1 +0.25 can/öldürme, Ateş %50 +%5/sn, Buz %25 +%2 yavaşlatma, Asit %25 +%3/sn, Yörünge Çapa 8, Uçak Filosu 6, İnfazcı 9 (%2 → %10). Kart açıklamalarındaki `{v}` alınacak seviyenin değerini gösterir (`SkillSystem.describe`).
+- **İnfazcı:** Boss olmayan düşmana değen ilk merminin `%2 + %1/seviye` anında öldürme şansı; tutmazsa o düşman için bir daha bakılmaz (`e.execChecked`).
+- **Nadirlik (3 kartta çıkma):** `RARITY_WEIGHT` common 10 / uncommon 6 / rare 3 / epic 1.5 ağırlıklı, tekrarsız seçim (yaklaşık %12 / %7 / %3,5 / %1,8).
+- **Duvardan Seken Mermi:** Aşağı inen mermi alt kenardan da seker (sekme sınırından düşer).
+- **Düşük can:** Can `LOW_HP_OFFER` (%30) altına inince can reklamı teklifi bekleme süresini atlar (aynı teklif en erken 25 sn'de bir).
+- **Yardımcı uçaklar:** 6 yuva, kanat devamı gibi açılır; duvara yaklaşınca oyuncuya ve birbirine sıkışır, yer kalmayınca duvara değmeden üst üste yığılır, oyuncunun öbür tarafına geçmez (`getWingmanSlotXs`). Ana silahın ortadaki mermisini atar; ana silah full olunca önce +2 küçük yan mermi (`wingExtra`), sonra hasar bonusu.
+- **16 yardımcı uçak görseli (`assets/wingmen_prestige16_atlas.png`, `wingman_pr0..15`):** Oyuncunun prestij uçağının drone hali; egzoz alevleri `PRESTIGE_PLANES` verisinden.
+- **Yeni arayüz (`assets/ui_v2_atlas.png`):** 9-parça butonlar (`Atlas.drawButton9` navy/green/gold, 4 oran) tüm modal/reklam butonlarında; yeni yetenek kartı çerçevesi (başlık bandında etiket, yeşil kurdelede "N. SEVİYE" / "ÖZEL GÜÇ"); modal panel (`draw9`); yeni ikonlar (yenile, kısa reklam, video reklam); çapa rozeti yerine duraklat / prestij / teklif / başlık rozetleri.
+- Eski 8 kademe alev/egzoz tablosu (`EXACT_NOZZLES`, `TIER_FLAME_COLORS`) kaldırıldı.
 
 ## v0.050 — AdMob Google Kurallarına Uygun Düzen (src/ads.js = www/src/ads.js)
 - **AB İzin Penceresi (UMP/GDPR):** `ad.initialize()` sonrası, hiçbir reklam yüklenmeden önce `requestConsentInfo()`; `isConsentFormAvailable && status === 'REQUIRED'` ise `showConsentForm()`. Kendi try/catch'inde; hata olursa reklam yüklemeye devam.

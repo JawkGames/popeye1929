@@ -30,7 +30,9 @@ window.Atlas = {
     envPack4Proj: 'assets/env_pack4_proj_atlas.png',
     playerTiers: 'assets/player_tiers_atlas.png',
     playerThrusters: 'assets/player_thrusters_atlas.png',
-    playerPrestige16: 'assets/player_prestige16_atlas.png'
+    playerPrestige16: 'assets/player_prestige16_atlas.png',
+    uiV2: 'assets/ui_v2_atlas.png',
+    wingmenPrestige16: 'assets/wingmen_prestige16_atlas.png'
   },
 
   // Koordinat Dilimleme Tablosu (x, y, w, h)
@@ -457,7 +459,46 @@ window.Atlas = {
     player_pr14_right:    { sheet: 'playerPrestige16', x: 434, y: 1460, w: 172, h: 200 },
     player_pr15_center:   { sheet: 'playerPrestige16', x: 628, y: 1472, w: 200, h: 176 },
     player_pr15_left:     { sheet: 'playerPrestige16', x: 842, y: 1460, w: 187, h: 200 },
-    player_pr15_right:    { sheet: 'playerPrestige16', x: 1050, y: 1460, w: 187, h: 200 }
+    player_pr15_right:    { sheet: 'playerPrestige16', x: 1050, y: 1460, w: 187, h: 200 },
+    // 24. Yeni Arayüz (lacivert buton stili): 9-parça butonlar (navy/green/gold × 1:1, 2:1, 4:1, 5.5:1), kart, panel, ikonlar, rozetler
+    btn9_navy_1:          { sheet: 'uiV2', x: 0, y: 0, w: 104, h: 107 },
+    btn9_navy_2:          { sheet: 'uiV2', x: 108, y: 0, w: 140, h: 90 },
+    btn9_navy_4:          { sheet: 'uiV2', x: 252, y: 0, w: 248, h: 90 },
+    btn9_navy_5:          { sheet: 'uiV2', x: 504, y: 0, w: 320, h: 90 },
+    btn9_green_1:         { sheet: 'uiV2', x: 828, y: 0, w: 103, h: 108 },
+    btn9_green_2:         { sheet: 'uiV2', x: 0, y: 112, w: 140, h: 90 },
+    btn9_green_4:         { sheet: 'uiV2', x: 144, y: 112, w: 249, h: 90 },
+    btn9_green_5:         { sheet: 'uiV2', x: 397, y: 112, w: 320, h: 90 },
+    btn9_gold_1:          { sheet: 'uiV2', x: 721, y: 112, w: 103, h: 108 },
+    btn9_gold_2:          { sheet: 'uiV2', x: 828, y: 112, w: 140, h: 90 },
+    btn9_gold_4:          { sheet: 'uiV2', x: 0, y: 224, w: 249, h: 90 },
+    btn9_gold_5:          { sheet: 'uiV2', x: 253, y: 224, w: 320, h: 90 },
+    ui_card_v2:           { sheet: 'uiV2', x: 577, y: 224, w: 255, h: 440 },
+    ui_panel_v2:          { sheet: 'uiV2', x: 0, y: 668, w: 464, h: 347 },
+    icon_reroll_v2:       { sheet: 'uiV2', x: 468, y: 668, w: 256, h: 262 },
+    icon_quickad_v2:      { sheet: 'uiV2', x: 728, y: 668, w: 256, h: 262 },
+    icon_videoad_v2:      { sheet: 'uiV2', x: 0, y: 1019, w: 256, h: 262 },
+    emblem_pause_v2:      { sheet: 'uiV2', x: 260, y: 1019, w: 256, h: 253 },
+    emblem_prestige_v2:   { sheet: 'uiV2', x: 520, y: 1019, w: 256, h: 253 },
+    emblem_offer_v2:      { sheet: 'uiV2', x: 0, y: 1285, w: 256, h: 253 },
+    emblem_title_v2:      { sheet: 'uiV2', x: 260, y: 1285, w: 256, h: 253 },
+    // 25. 16 Prestij Yardımcı Uçağı (drone) — P0..P15, prestij uçaklarıyla aynı sıra
+    wingman_pr0:          { sheet: 'wingmenPrestige16', x: 0, y: 8, w: 160, h: 143 },
+    wingman_pr1:          { sheet: 'wingmenPrestige16', x: 164, y: 9, w: 160, h: 141 },
+    wingman_pr2:          { sheet: 'wingmenPrestige16', x: 328, y: 9, w: 160, h: 141 },
+    wingman_pr3:          { sheet: 'wingmenPrestige16', x: 492, y: 8, w: 160, h: 144 },
+    wingman_pr4:          { sheet: 'wingmenPrestige16', x: 0, y: 173, w: 160, h: 142 },
+    wingman_pr5:          { sheet: 'wingmenPrestige16', x: 164, y: 173, w: 160, h: 142 },
+    wingman_pr6:          { sheet: 'wingmenPrestige16', x: 328, y: 172, w: 160, h: 143 },
+    wingman_pr7:          { sheet: 'wingmenPrestige16', x: 492, y: 171, w: 160, h: 145 },
+    wingman_pr8:          { sheet: 'wingmenPrestige16', x: 0, y: 336, w: 160, h: 143 },
+    wingman_pr9:          { sheet: 'wingmenPrestige16', x: 164, y: 333, w: 160, h: 149 },
+    wingman_pr10:         { sheet: 'wingmenPrestige16', x: 328, y: 330, w: 160, h: 156 },
+    wingman_pr11:         { sheet: 'wingmenPrestige16', x: 492, y: 335, w: 160, h: 146 },
+    wingman_pr12:         { sheet: 'wingmenPrestige16', x: 0, y: 494, w: 160, h: 156 },
+    wingman_pr13:         { sheet: 'wingmenPrestige16', x: 164, y: 495, w: 160, h: 153 },
+    wingman_pr14:         { sheet: 'wingmenPrestige16', x: 328, y: 497, w: 160, h: 150 },
+    wingman_pr15:         { sheet: 'wingmenPrestige16', x: 492, y: 497, w: 160, h: 150 }
 
   },
 
@@ -490,6 +531,51 @@ window.Atlas = {
     })).then(() => {
       this.loaded = true;
     });
+  },
+
+  // 9-parça (nine-slice) çizim: köşeler bozulmadan buton/panel istenen boyuta uzar.
+  // inset: kaynak görselde köşe payı (px); çizimde köşe payı kısa kenara göre ölçeklenir.
+  draw9(ctx, frameKey, cx, cy, dw, dh, inset) {
+    const f = this.FRAMES[frameKey];
+    if (!f) return false;
+    const img = this.sheets[f.sheet];
+    if (!img || !img.complete || !img.naturalWidth) return false;
+    const si = Math.min(inset, f.w * 0.49, f.h * 0.49);
+    const di = Math.min(si * (dh / f.h) * 1.0, dw * 0.49, dh * 0.49);
+    const x0 = cx - dw * 0.5;
+    const y0 = cy - dh * 0.5;
+    const sx = [f.x, f.x + si, f.x + f.w - si, f.x + f.w];
+    const sy = [f.y, f.y + si, f.y + f.h - si, f.y + f.h];
+    const dx = [x0, x0 + di, x0 + dw - di, x0 + dw];
+    const dy = [y0, y0 + di, y0 + dh - di, y0 + dh];
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        const sw = sx[c + 1] - sx[c];
+        const sh = sy[r + 1] - sy[r];
+        const ddw = dx[c + 1] - dx[c];
+        const ddh = dy[r + 1] - dy[r];
+        if (sw > 0 && sh > 0 && ddw > 0 && ddh > 0) {
+          ctx.drawImage(img, sx[c], sy[r], sw, sh, dx[c], dy[r], ddw + 0.5, ddh + 0.5);
+        }
+      }
+    }
+    return true;
+  },
+
+  // Renk + istenen boyuta en yakın oranlı 9-parça butonu seçip çizer (color: navy | green | gold)
+  drawButton9(ctx, color, cx, cy, dw, dh) {
+    const ratio = dw / Math.max(1, dh);
+    const lens = [['1', 1], ['2', 1.56], ['4', 2.76], ['5', 3.55]];
+    let best = lens[0][0];
+    let bestD = Infinity;
+    for (let i = 0; i < lens.length; i++) {
+      const d = Math.abs(Math.log(ratio / lens[i][1]));
+      if (d < bestD) { bestD = d; best = lens[i][0]; }
+    }
+    const key = `btn9_${color}_${best}`;
+    const f = this.FRAMES[key];
+    if (!f) return false;
+    return this.draw9(ctx, key, cx, cy, dw, dh, f.h * 0.36);
   },
 
   draw(ctx, frameKey, cx, cy, dw, dh, opts = null) {

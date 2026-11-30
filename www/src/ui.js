@@ -368,7 +368,10 @@ window.UIManager = class UIManager {
 
   // Klasik ui_button çizimi (Üst butonlar ve Ana Sayfa için)
   drawSpriteButton(ctx, rect, label, textColor = '#ffffff', fontSize = 18) {
-    const drawn = window.Atlas.draw(ctx, 'ui_button', rect.x, rect.y, rect.w, rect.h);
+    const wide = rect.w / Math.max(1, rect.h) > 1.3;
+    const drawn = wide
+      ? window.Atlas.drawButton9(ctx, 'navy', rect.x, rect.y, rect.w, rect.h)
+      : window.Atlas.draw(ctx, 'ui_button', rect.x, rect.y, rect.w, rect.h);
     if (!drawn) {
       this.drawSlantedBar(
         ctx,
@@ -390,13 +393,19 @@ window.UIManager = class UIManager {
 
   // Ölüm / Duraklatma ekranı için ikonlu buton çizimi
   drawIconActionButton(ctx, rect, btnFrame, iconFrame, label, textColor = '#ffffff', fontSize = 18) {
-    const drawn = window.Atlas.draw(ctx, btnFrame || 'ui_button', rect.x, rect.y, rect.w, rect.h * 1.45);
+    // Eski buton/ikon adları yeni lacivert stil 9-parça butonlara ve ikonlara eşlenir
+    const BTN_COLOR = { btn_green: 'green', btn_blue: 'navy', btn_gold: 'gold' };
+    const ICON_V2 = { icon_video_ad: 'icon_videoad_v2', offer_reroll: 'icon_reroll_v2', icon_quick_ad: 'icon_quickad_v2' };
+    let drawn = window.Atlas.drawButton9(ctx, BTN_COLOR[btnFrame] || 'navy', rect.x, rect.y, rect.w, rect.h);
+    if (!drawn) drawn = window.Atlas.draw(ctx, btnFrame || 'ui_button', rect.x, rect.y, rect.w, rect.h * 1.45);
     if (!drawn) {
       window.Atlas.draw(ctx, 'ui_button', rect.x, rect.y, rect.w, rect.h);
     }
     if (iconFrame) {
       const iconX = rect.x - rect.w * 0.33;
-      window.Atlas.draw(ctx, iconFrame, iconX, rect.y, 42, 42);
+      const iconS = Math.min(46, rect.h * 0.78);
+      const iconKey = (ICON_V2[iconFrame] && window.Atlas.FRAMES[ICON_V2[iconFrame]]) ? ICON_V2[iconFrame] : iconFrame;
+      window.Atlas.draw(ctx, iconKey, iconX, rect.y, iconS, iconS);
       if (label) {
         this.drawTextFitted(ctx, label, rect.x + 18, rect.y, fontSize, rect.w * 0.58, textColor, 4.5);
       }
@@ -812,15 +821,17 @@ window.UIManager = class UIManager {
     const by = 225 + this.midOff;
     const bw = 432;
     const bh = 266;
-    ctx.fillStyle = 'rgba(14, 34, 62, 0.96)';
-    ctx.strokeStyle = '#ffe047';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 18) : ctx.rect(bx, by, bw, bh);
-    ctx.fill();
-    ctx.stroke();
+    if (!window.Atlas.draw9(ctx, 'ui_panel_v2', bx + bw * 0.5, by + bh * 0.5, bw, bh, 40)) {
+      ctx.fillStyle = 'rgba(14, 34, 62, 0.96)';
+      ctx.strokeStyle = '#ffe047';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 18) : ctx.rect(bx, by, bw, bh);
+      ctx.fill();
+      ctx.stroke();
+    }
 
-    window.Atlas.draw(ctx, iconFrame || 'emblem_victory', W * 0.5, by + 64, 112, 112);
+    window.Atlas.draw(ctx, iconFrame || 'emblem_offer_v2', W * 0.5, by + 64, 112, 112);
     this.drawTextFitted(ctx, title, W * 0.5, by + 138, 25, 390, '#ffe047', 6);
     if (subtitle) {
       this.drawTextFitted(ctx, subtitle, W * 0.5, by + 174, 18, 390, subColor, 4.5);
@@ -888,7 +899,7 @@ window.UIManager = class UIManager {
     );
 
     const adLabel = off.adType === 'quick' ? window.I18N.t('QUICK_AD_BTN') : window.I18N.t('WATCH_AD_BTN');
-    this.drawIconActionButton(ctx, this.btnPrimary, 'btn_green', 'icon_video_ad', adLabel, '#ffffff', 18);
+    this.drawIconActionButton(ctx, this.btnPrimary, 'btn_green', off.adType === 'quick' ? 'icon_quick_ad' : 'icon_video_ad', adLabel, '#ffffff', 18);
     this.drawIconActionButton(ctx, this.btnSecondary, 'btn_blue', null, window.I18N.t('DECLINE_BTN'), '#ffffff', 17);
     ctx.restore();
   }
@@ -953,7 +964,7 @@ window.UIManager = class UIManager {
 
     this.drawModalCard(
       ctx,
-      'emblem_victory',
+      'emblem_prestige_v2',
       `${window.I18N.t('PRESTIGE_TITLE')} (${window.I18N.t('STAGE')} ${this.game.waveDirector.stage})`,
       isTr ? `${baseM}x ÜCRETSİZ  ·  ${adM}x REKLAMLA` : `${baseM}x FREE  ·  ${adM}x WITH AD`,
       window.I18N.t('PRESTIGE_DESC'),
@@ -1010,19 +1021,25 @@ window.UIManager = class UIManager {
       const curLvl = (this.game.player.skills && this.game.player.skills[sk.id]) || 0;
       const maxLvl = sk.max || 1;
 
-      window.Atlas.draw(ctx, 'ui_skill_card', card.x, card.y, card.w, card.h);
-      this.drawTextOutlined(ctx, info.tag, card.x, card.y - 114, 10, sk.color || '#ffe047', 'center', 3);
+      // Yeni kart çerçevesi: üstte başlık bandı (etiket), altında yeşil kurdele (seviye)
+      const top = card.y - card.h * 0.5;
+      if (!window.Atlas.draw(ctx, 'ui_card_v2', card.x, card.y, card.w, card.h)) {
+        window.Atlas.draw(ctx, 'ui_skill_card', card.x, card.y, card.w, card.h);
+      }
+      this.drawTextFitted(ctx, info.tag, card.x, top + card.h * 0.11, 10, card.w - 26, sk.color || '#ffe047', 3);
 
-      // Tekil Ispanak Konservesi (İçinden direkt o özelliğin gücü çıkan tek görsel, yanında ikinci görsel yok)
-      const canY = card.y - 44;
-      window.Atlas.draw(ctx, sk.can || 'can_heal', card.x, canY, 102, 102);
+      // Yeşil kurdele: seviyeli yeteneklerde "N. SEVİYE", tek seferliklerde "ÖZEL GÜÇ"
+      const lvlLabel = maxLvl > 1
+        ? (isTr ? `${curLvl + 1}. SEVİYE` : `LEVEL ${curLvl + 1}`)
+        : (isTr ? 'ÖZEL GÜÇ' : 'UNIQUE PERK');
+      this.drawTextFitted(ctx, lvlLabel, card.x, top + card.h * 0.235, 12.5, card.w - 40, '#ffffff', 3.5);
 
-      const perkLabel = maxLvl > 1
-        ? `★ ${curLvl + 1} / ${maxLvl} ★`
-        : (isTr ? '★ ÖZEL GÜÇ ★' : '★ UNIQUE PERK ★');
-      this.drawTextOutlined(ctx, perkLabel, card.x, card.y + 18, 10.5, '#ffe047', 'center', 3);
-      this.drawWrappedText(ctx, info.name, card.x, card.y + 42, card.w - 20, 16, 12, '#ffffff', true);
-      let descText = info.desc;
+      // Tekil Ispanak Konservesi (İçinden direkt o özelliğin gücü çıkan tek görsel)
+      const canY = card.y - 10;
+      window.Atlas.draw(ctx, sk.can || 'can_heal', card.x, canY, 84, 84);
+
+      this.drawWrappedText(ctx, info.name, card.x, card.y + 48, card.w - 20, 16, 12, '#ffffff', true);
+      let descText = window.SkillSystem.describe(this.game.player, sk, info.desc);
       if (sk.id === 'max_hp_boost') {
         const curMax = Math.max(1, Math.round(this.game.player.maxHp || 100));
         const addMax = Math.max(10, Math.round(curMax * 0.10));
@@ -1031,7 +1048,7 @@ window.UIManager = class UIManager {
           ? `Maksimum Canı +%10 (+${addMax}) artırır ve +%15 (+${healAmt}) iyileştirir!`
           : `Increases Max HP by +10% (+${addMax}) and heals +15% (+${healAmt})!`;
       }
-      this.drawWrappedText(ctx, descText, card.x, card.y + 78, card.w - 22, 14, 10.5, '#bfe3ff', false);
+      this.drawWrappedText(ctx, descText, card.x, card.y + 80, card.w - 22, 14, 10.5, '#bfe3ff', false);
     }
 
     this.drawTextFitted(
@@ -1066,7 +1083,7 @@ window.UIManager = class UIManager {
     ctx.translate(0, this.midOff);
 
     window.Atlas.draw(ctx, 'boss_dreadnought', W * 0.5, 210, 210, 175);
-    window.Atlas.draw(ctx, 'emblem_victory', W * 0.5 + 145, 345, 70, 70, { rotation: 0.14 });
+    window.Atlas.draw(ctx, 'emblem_title_v2', W * 0.5 + 145, 345, 70, 70, { rotation: 0.14 });
 
     this.drawTextOutlined(ctx, 'POPEYE 1929', W * 0.5, 345, 36, '#ffe047', 'center', 7);
     this.drawTextFitted(ctx, window.I18N.t('SUBTITLE'), W * 0.5, 386, 15, 480, '#68e4ff', 4);
@@ -1104,7 +1121,7 @@ window.UIManager = class UIManager {
     ctx.save();
     ctx.translate(0, this.midOff);
 
-    window.Atlas.draw(ctx, 'emblem_victory', W * 0.5, 320, 118, 118);
+    window.Atlas.draw(ctx, 'emblem_pause_v2', W * 0.5, 320, 118, 118);
     this.drawTextFitted(ctx, window.I18N.t('PAUSED'), W * 0.5, 430, 30, 460, '#ffe047', 6);
     ctx.restore();
 

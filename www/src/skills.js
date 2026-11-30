@@ -34,25 +34,25 @@ window.SkillSystem = {
     },
     {
       id: 'double_caliber_step', can: 'can_double_cal', color: '#ff4d6d', max: 1,
-      tr: { name: 'ÇİFTE NAMLU EVRİMİ', tag: 'SİLAH EVRİMİ', desc: 'Ana silah merdivenini tek seferde +2 kademe yükseltir ve +%10 hasar verir!' },
-      en: { name: 'TWIN BARREL EVOLUTION', tag: 'EVOLUTION', desc: 'Advances main weapon ladder by +2 tiers and +10% damage!' }
+      tr: { name: 'ÇİFTE NAMLU EVRİMİ', tag: 'SİLAH EVRİMİ', desc: 'Her mermi ikiye bölünür (ikiz yarım hasarlı mermi) ve saldırı gücü +%10 artar!' },
+      en: { name: 'TWIN BARREL EVOLUTION', tag: 'EVOLUTION', desc: 'Every bullet splits into twin half-damage shots and attack power rises +10%!' }
     },
 
     // --- 8..15: MERMİ FİZİĞİ (DELİCİ, SEKEN, GÜDÜMLÜ, ŞARAPNEL) ---
     {
       id: 'piercing_shot', can: 'can_pierce', color: '#d580ff', max: 1,
-      tr: { name: 'İÇİNDEN GEÇEN ATIŞ', tag: 'DELİCİ FİZİK', desc: 'Mermiler düşmanların içinden delip geçer ve arkadakileri de vurur!' },
-      en: { name: 'PIERCING SHOTS', tag: 'PIERCE', desc: 'Bullets pierce directly through enemies to hit targets behind!' }
+      tr: { name: 'İÇİNDEN GEÇEN ATIŞ', tag: 'DELİCİ FİZİK', desc: 'Mermiler {v} düşmanın içinden delip geçer!' },
+      en: { name: 'PIERCING SHOTS', tag: 'PIERCE', desc: 'Bullets pierce through {v} enemies!' }
     },
     {
       id: 'bouncy_walls', can: 'can_bouncy', color: '#70f0ff', max: 1,
-      tr: { name: 'DUVARDAN SEKEN MERMİ', tag: 'SEKME FİZİĞİ', desc: 'Mermiler ekranın sağ ve sol duvarlarından sekerek geri döner!' },
-      en: { name: 'BOUNCY WALLS', tag: 'BOUNCE', desc: 'Projectiles bounce off the left and right screen edges!' }
+      tr: { name: 'DUVARDAN SEKEN MERMİ', tag: 'SEKME FİZİĞİ', desc: 'Mermiler ekran kenarlarından {v} kez sekerek geri döner!' },
+      en: { name: 'BOUNCY WALLS', tag: 'BOUNCE', desc: 'Projectiles bounce off the screen edges {v} times!' }
     },
     {
       id: 'ricochet_shot', can: 'can_ricochet', color: '#ffe047', max: 1,
-      tr: { name: 'ZİNCİRLEME SEKME', tag: 'RICOCHET', desc: 'Düşmana çarpan mermi yakındaki başka bir düşmana doğru seker!' },
-      en: { name: 'RICOCHET ROUNDS', tag: 'RICOCHET', desc: 'Bullets bounce from hit enemies directly toward nearby foes!' }
+      tr: { name: 'ZİNCİRLEME SEKME', tag: 'RICOCHET', desc: 'Düşmana çarpan mermi {v} kez yakındaki düşmanlara seker!' },
+      en: { name: 'RICOCHET ROUNDS', tag: 'RICOCHET', desc: 'Bullets ricochet to nearby foes {v} times!' }
     },
     {
       id: 'homing_bullets', can: 'can_homing', color: '#ff70a6', max: 1,
@@ -66,8 +66,8 @@ window.SkillSystem = {
     },
     {
       id: 'giant_bullets', can: 'can_giant', color: '#ff6b5b', max: 1,
-      tr: { name: 'DEV KALİBRE MERMİ', tag: 'AĞIR MÜHİMMAT', desc: 'Mermi boyutunu %35 ve vuruş hasarını +%12 büyütür.' },
-      en: { name: 'GIANT CALIBER', tag: 'HEAVY AMMO', desc: 'Increases projectile size by 35% and impact damage by +12%.' }
+      tr: { name: 'DEV KALİBRE MERMİ', tag: 'AĞIR MÜHİMMAT', desc: 'Mermi boyutunu %35 ve vuruş hasarını +%10 büyütür.' },
+      en: { name: 'GIANT CALIBER', tag: 'HEAVY AMMO', desc: 'Increases projectile size by 35% and impact damage by +10%.' }
     },
     {
       id: 'bullet_speed_up', can: 'can_supersonic', color: '#57e2ff', max: 1,
@@ -130,18 +130,18 @@ window.SkillSystem = {
     // --- 25..32: ELEMENTLER VE VURUŞ ETKİLERİ ---
     {
       id: 'fire_rounds', can: 'can_fire', color: '#ff6333', max: 1,
-      tr: { name: 'EJDER ATEŞİ (NAPALM)', tag: 'ATEŞ ELEMENTİ', desc: 'Mermileri alev topuna çevirir; düşmanı 2 sn boyunca saldırı gücünün %50\'si/sn yakar!' },
-      en: { name: 'DRAGON NAPALM SHOTS', tag: 'FIRE ELEMENT', desc: 'Ignites enemies, burning 50% of your attack power per second for 2s!' }
+      tr: { name: 'EJDER ATEŞİ (NAPALM)', tag: 'ATEŞ ELEMENTİ', desc: 'Mermileri alev topuna çevirir; düşmanı 2 sn boyunca saldırı gücünün {v}\'si/sn yakar!' },
+      en: { name: 'DRAGON NAPALM SHOTS', tag: 'FIRE ELEMENT', desc: 'Ignites enemies, burning {v} of your attack power per second for 2s!' }
     },
     {
       id: 'ice_rounds', can: 'can_ice', color: '#5ce1ff', max: 1,
-      tr: { name: 'BUZUL DONDURUCU ATIŞ', tag: 'BUZ ELEMENTİ', desc: 'Mermileri buz kristaline çevirir; düşmanları ve ateşlerini %25 yavaşlatır!' },
-      en: { name: 'FROST CRYO SHARDS', tag: 'ICE ELEMENT', desc: 'Chills enemies on hit, slowing their movement and fire rate by 25%!' }
+      tr: { name: 'BUZUL DONDURUCU ATIŞ', tag: 'BUZ ELEMENTİ', desc: 'Mermileri buz kristaline çevirir; düşmanları ve ateşlerini {v} yavaşlatır!' },
+      en: { name: 'FROST CRYO SHARDS', tag: 'ICE ELEMENT', desc: 'Chills enemies on hit, slowing their movement and fire rate by {v}!' }
     },
     {
       id: 'acid_rounds', can: 'can_acid', color: '#7dff4d', max: 1,
-      tr: { name: 'KOROZİF ASİT MERMİSİ', tag: 'ASİT ELEMENTİ', desc: 'Zehirli ıspanak asidi +%15 ekstra hasar verir ve 4 sn boyunca saldırı gücünün %25\'i/sn zehirler!' },
-      en: { name: 'VENOM ACID ROUNDS', tag: 'ACID ELEMENT', desc: 'Corrosive spinach acid deals +15% bonus damage and poisons for 25% of attack power per second over 4s!' }
+      tr: { name: 'KOROZİF ASİT MERMİSİ', tag: 'ASİT ELEMENTİ', desc: 'Zehirli ıspanak asidi düşmanı 4 sn boyunca saldırı gücünün {v}\'i/sn zehirler!' },
+      en: { name: 'VENOM ACID ROUNDS', tag: 'ACID ELEMENT', desc: 'Corrosive spinach acid poisons for {v} of attack power per second over 4s!' }
     },
     {
       id: 'chain_lightning', can: 'can_lightning', color: '#ffe84d', max: 1,
@@ -160,20 +160,20 @@ window.SkillSystem = {
     },
     {
       id: 'headshot_kill', can: 'can_headshot', color: '#ff4d6d', max: 1,
-      tr: { name: 'İNFAZCI (HEADSHOT)', tag: 'ANINDA İNFAZ', desc: 'Canı %20\'nin altına düşen normal düşmanları anında infaz eder!' },
-      en: { name: 'EXECUTIONER HEADSHOT', tag: 'INSTANT KILL', desc: 'Instantly executes non-boss enemies below 20% health!' }
+      tr: { name: 'İNFAZCI (HEADSHOT)', tag: 'ANINDA İNFAZ', desc: 'Normal düşmana değen ilk mermin {v} ihtimalle onu anında infaz eder!' },
+      en: { name: 'EXECUTIONER HEADSHOT', tag: 'INSTANT KILL', desc: 'Your first hit on a normal enemy has a {v} chance to execute it instantly!' }
     },
     {
       id: 'boss_hunter', can: 'can_boss_hunter', color: '#ff5252', max: 1,
-      tr: { name: 'DRETNOT AVCISI', tag: 'BOSS HASARI', desc: 'Dev Boss\'lara ve Elit kruvazörlere karşı +%20 ekstra hasar verir!' },
-      en: { name: 'DREADNOUGHT SLAYER', tag: 'BOSS DAMAGE', desc: 'Deals +20% bonus damage against Bosses and Elite Cruisers!' }
+      tr: { name: 'DRETNOT AVCISI', tag: 'BOSS HASARI', desc: 'Boss\'lara ve Elit kruvazörlere karşı +{v} ekstra hasar verir!' },
+      en: { name: 'DREADNOUGHT SLAYER', tag: 'BOSS DAMAGE', desc: 'Deals +{v} bonus damage against Bosses and Elite Cruisers!' }
     },
 
     // --- 33..41: HIZ, HASAR, KRİTİK VE YÖRÜNGE BİRİMLERİ ---
     {
       id: 'rapid_fire_1', can: 'can_rapid1', color: '#ffa834', max: 1,
-      tr: { name: 'HIZLI ATIŞ: TURBO TETİK', tag: 'ATIŞ HIZI', desc: 'Tüm silahların ve yardımcı uçakların ateş etme hızını +%25 artırır!' },
-      en: { name: 'RAPID FIRE: TURBO', tag: 'ATTACK SPEED', desc: 'Increases fire rate of all weapons and wingmen by +25%!' }
+      tr: { name: 'HIZLI ATIŞ: TURBO TETİK', tag: 'ATIŞ HIZI', desc: 'Tüm silahların ve yardımcı uçakların ateş hızı toplam {v} artar!' },
+      en: { name: 'RAPID FIRE: TURBO', tag: 'ATTACK SPEED', desc: 'Total fire rate of all weapons and wingmen becomes +{v}!' }
     },
     {
       id: 'rapid_fire_2', can: 'can_rapid2', color: '#ff6333', max: 1,
@@ -187,23 +187,23 @@ window.SkillSystem = {
     },
     {
       id: 'crit_chance', can: 'can_crit', color: '#ffe047', max: 1,
-      tr: { name: 'KRİTİK NİŞANGÂH', tag: 'KRİTİK ŞANS', desc: '+%12 Kritik Vuruş şansı kazandırır (Kritik vuruşlar 2x hasar verir)!' },
-      en: { name: 'CRITICAL TARGETING', tag: 'CRIT CHANCE', desc: 'Grants +12% Critical Hit chance (Crits deal 2x damage)!' }
+      tr: { name: 'KRİTİK NİŞANGÂH', tag: 'KRİTİK ŞANS', desc: 'Toplam {v} Kritik Vuruş şansı (Kritik vuruşlar 2x hasar verir)!' },
+      en: { name: 'CRITICAL TARGETING', tag: 'CRIT CHANCE', desc: 'Total {v} Critical Hit chance (Crits deal 2x damage)!' }
     },
     {
       id: 'crit_damage', can: 'can_crit_dmg', color: '#ffb833', max: 1,
-      tr: { name: 'YIKICI KRİTİK DARBE', tag: 'KRİTİK HASAR', desc: 'Kritik hasar çarpanını +0.4x artırır ve +%6 kritik şans ekler!' },
-      en: { name: 'DEVASTATING CRITS', tag: 'CRIT DAMAGE', desc: 'Increases Critical Damage multiplier by +0.4x and Crit Chance by +6%!' }
+      tr: { name: 'YIKICI KRİTİK DARBE', tag: 'KRİTİK HASAR', desc: 'Kritik hasar çarpanı toplam +{v}x artar (ilk alışta +%6 kritik şans)!' },
+      en: { name: 'DEVASTATING CRITS', tag: 'CRIT DAMAGE', desc: 'Critical Damage multiplier +{v}x in total (first pick also +6% crit chance)!' }
     },
     {
       id: 'berserker_rage', can: 'can_berserker', color: '#ff3b3b', max: 1,
-      tr: { name: 'TEMEL REİS ÖFKESİ', tag: 'ÖFKE MODU', desc: 'Eksik can oranına göre hasarını ve ateş hızını +%32\'ye kadar artırır!' },
-      en: { name: 'SAILOR BERSERK FURY', tag: 'BERSERKER', desc: 'Increases damage and fire rate up to +32% based on missing HP!' }
+      tr: { name: 'TEMEL REİS ÖFKESİ', tag: 'ÖFKE MODU', desc: 'Eksik can oranına göre hasarını ve ateş hızını {v}\'ye kadar artırır!' },
+      en: { name: 'SAILOR BERSERK FURY', tag: 'BERSERKER', desc: 'Increases damage and fire rate up to +{v} based on missing HP!' }
     },
     {
       id: 'wingman_add', can: 'can_wingman', color: '#70f0ff', max: 1,
-      tr: { name: 'YARDIMCI UÇAK FİLOSU', tag: 'YARDIMCI BİRİM', desc: '+2 Wingman yardımcı uçak ekler ve yardımcı uçak hasarını +%15 artırır!' },
-      en: { name: 'WINGMAN SQUADRON', tag: 'COMPANION', desc: 'Adds +2 Wingman drones and boosts wingman damage by +15%!' }
+      tr: { name: 'YARDIMCI UÇAK FİLOSU', tag: 'YARDIMCI BİRİM', desc: '+1 yardımcı uçak ekler (en fazla 6), ana silahının ortadaki mermisini atar!' },
+      en: { name: 'WINGMAN SQUADRON', tag: 'COMPANION', desc: 'Adds +1 wingman (max 6) that fires your main center bullet!' }
     },
     {
       id: 'orbital_orbs', can: 'can_orbital_orbs', color: '#57ffda', max: 1,
@@ -229,18 +229,18 @@ window.SkillSystem = {
     },
     {
       id: 'vampiric_leech', can: 'can_vampiric', color: '#ff5277', max: 1,
-      tr: { name: 'VAMPİRİK GÖVDE ONARIMI', tag: 'CAN ÇALMA', desc: 'Yok ettiğin her düşman uçağının canını otomatik olarak yeniler!' },
-      en: { name: 'VAMPIRIC LEECH REPAIR', tag: 'LIFESTEAL', desc: 'Every enemy destroyed restores HP to your fighter!' }
+      tr: { name: 'VAMPİRİK GÖVDE ONARIMI', tag: 'CAN ÇALMA', desc: 'Yok ettiğin her düşman +{v} can yeniler!' },
+      en: { name: 'VAMPIRIC LEECH REPAIR', tag: 'LIFESTEAL', desc: 'Every enemy destroyed restores +{v} HP!' }
     },
     {
       id: 'hull_regen', can: 'can_regen', color: '#7dff4d', max: 1,
-      tr: { name: 'OTOMATİK TAMİR BOTLARI', tag: 'SÜREKLİ ONARIM', desc: 'Uçak gövdesini saniyede +3 HP sürekli olarak kendiliğinden onarır!' },
-      en: { name: 'NANO REPAIR DRONES', tag: 'HP REGEN', desc: 'Continuously regenerates +3 fighter hull HP every second!' }
+      tr: { name: 'OTOMATİK TAMİR BOTLARI', tag: 'SÜREKLİ ONARIM', desc: 'Uçak gövdesini saniyede +{v} HP kendiliğinden onarır!' },
+      en: { name: 'NANO REPAIR DRONES', tag: 'HP REGEN', desc: 'Regenerates +{v} hull HP every second!' }
     },
     {
       id: 'dodge_cloak', can: 'can_phantom', color: '#70f0ff', max: 1,
-      tr: { name: 'HAYALET MANEVRA (DODGE)', tag: 'SIYRILMA', desc: 'Gelen mermilerden %22 ihtimalle "SIYRILDI!" diyerek hiç hasar almaz!' },
-      en: { name: 'PHANTOM EVASION', tag: 'DODGE MATRIX', desc: 'Grants 22% Dodge chance to completely evade incoming hits!' }
+      tr: { name: 'HAYALET MANEVRA (DODGE)', tag: 'SIYRILMA', desc: 'Gelen mermilerden {v} ihtimalle "SIYRILDI!" diyerek hiç hasar almaz!' },
+      en: { name: 'PHANTOM EVASION', tag: 'DODGE MATRIX', desc: 'Grants {v} Dodge chance to completely evade hits!' }
     },
     {
       id: 'periodic_shield', can: 'can_dodge', color: '#57ffda', max: 1,
@@ -249,10 +249,111 @@ window.SkillSystem = {
     },
     {
       id: 'xp_overdrive', can: 'can_xp_overdrive', color: '#57ffda', max: 1,
-      tr: { name: 'KOMUTAN BİLGELİĞİ (XP+)', tag: 'HIZLI SEVİYE', desc: 'Kazanılan tüm XP miktarını +%40 artırır!' },
-      en: { name: 'COMMANDER WISDOM (XP+)', tag: 'FAST LEVEL', desc: 'Boosts all XP gained by +40%!' }
+      tr: { name: 'KOMUTAN BİLGELİĞİ (XP+)', tag: 'HIZLI SEVİYE', desc: 'Kazanılan tüm XP miktarını toplam +{v} artırır!' },
+      en: { name: 'COMMANDER WISDOM (XP+)', tag: 'FAST LEVEL', desc: 'Boosts all XP gained by +{v} in total!' }
     }
   ],
+
+  // Seviyeli yetenekler: değer = base + (seviye-1) * step (max seviyeye kadar)
+  // Nadirlik: seviye atlama kartlarında çıkma ağırlığı (RARITY_WEIGHT)
+  RARITY_WEIGHT: { common: 10, uncommon: 6, rare: 3, epic: 1.5 },
+  TUNING: {
+    // Sık (common)
+    piercing_shot:      { rarity: 'common',   max: 10, base: 2,    step: 1 },     // içinden geçtiği düşman sayısı
+    bouncy_walls:       { rarity: 'common',   max: 10, base: 2,    step: 1 },     // ekran kenarından sekme sayısı
+    bullet_speed_up:    { rarity: 'common' },
+    knockback_impact:   { rarity: 'common' },
+    max_hp_boost:       { rarity: 'common',   max: 10 },                          // her alışta maks can +%10
+    full_feast_heal:    { rarity: 'common' },
+    hull_regen:         { rarity: 'common',   max: 10, base: 1,    step: 0.5 },   // can / sn
+    xp_overdrive:       { rarity: 'common',   max: 10, base: 0.15, step: 0.05 },  // XP çarpanı bonusu
+    // Orta (uncommon)
+    rapid_fire_1:       { rarity: 'uncommon', max: 10, base: 0.10, step: 0.10 },  // atış hızı bonusu
+    double_caliber_step:{ rarity: 'uncommon' },
+    diagonal_shot:      { rarity: 'uncommon' },
+    multishot_burst:    { rarity: 'uncommon' },
+    ricochet_shot:      { rarity: 'uncommon', max: 10, base: 2,    step: 1 },     // düşmandan düşmana sekme sayısı
+    homing_bullets:     { rarity: 'uncommon' },
+    giant_bullets:      { rarity: 'uncommon' },
+    sawblade_disc:      { rarity: 'uncommon' },
+    sonic_wave:         { rarity: 'uncommon' },
+    fire_rounds:        { rarity: 'uncommon', max: 10, base: 0.50, step: 0.05 },  // yakma: saldırı gücünün oranı / sn
+    ice_rounds:         { rarity: 'uncommon', max: 10, base: 0.25, step: 0.02 },  // yavaşlatma oranı
+    acid_rounds:        { rarity: 'uncommon', max: 10, base: 0.25, step: 0.03 },  // zehir: saldırı gücünün oranı / sn
+    rapid_fire_2:       { rarity: 'uncommon' },
+    damage_up_1:        { rarity: 'uncommon' },
+    crit_chance:        { rarity: 'uncommon', max: 10, base: 0.08, step: 0.04 },  // kritik şans
+    orbital_orbs:       { rarity: 'uncommon' },
+    orbital_anchors:    { rarity: 'uncommon', max: 8 },
+    periodic_shield:    { rarity: 'uncommon' },
+    // Nadir (rare)
+    front_shot:         { rarity: 'rare' },
+    side_shot:          { rarity: 'rare' },
+    fan_spread:         { rarity: 'rare' },
+    laser_beam:         { rarity: 'rare' },
+    twin_laser:         { rarity: 'rare' },
+    homing_missiles:    { rarity: 'rare' },
+    spinach_barrage:    { rarity: 'rare' },
+    auto_shoulder_cannon:{ rarity: 'rare' },
+    chain_lightning:    { rarity: 'rare' },
+    explosive_shots:    { rarity: 'rare' },
+    split_shrapnel:     { rarity: 'rare' },
+    boss_hunter:        { rarity: 'rare',     max: 10, base: 0.15, step: 0.05 },  // boss/elit hasar bonusu
+    berserker_rage:     { rarity: 'rare',     max: 10, base: 0.16, step: 0.04 },  // eksik cana göre en fazla bonus
+    wingman_add:        { rarity: 'rare',     max: 6 },                           // her alışta +1 yardımcı uçak
+    vampiric_leech:     { rarity: 'rare',     max: 10, base: 1,    step: 0.25 },  // öldürme başına can
+    dodge_cloak:        { rarity: 'rare',     max: 10, base: 0.10, step: 0.02 },  // sıyrılma şansı
+    crit_damage:        { rarity: 'rare',     max: 10, base: 0.30, step: 0.30 },  // kritik çarpanı bonusu
+    // Çok nadir (epic)
+    headshot_kill:      { rarity: 'epic',     max: 9,  base: 0.02, step: 0.01 },  // ilk isabette anında infaz şansı (%2 → %10)
+    laser_overcharge:   { rarity: 'epic' },
+    plasma_nuke_cannon: { rarity: 'epic' },
+    lightning_storm:    { rarity: 'epic' },
+    omni_nova_ring:     { rarity: 'epic' }
+  },
+
+  // Açıklamadaki {v}: alınacak seviyenin değeri (fmt: pct = yüzde, num = sayı, x = çarpan)
+  VALUE_FMT: {
+    acid_rounds: 'pct', fire_rounds: 'pct', ice_rounds: 'pct', rapid_fire_1: 'pct', crit_chance: 'pct',
+    crit_damage: 'x', piercing_shot: 'num', bouncy_walls: 'num', ricochet_shot: 'num', hull_regen: 'num',
+    vampiric_leech: 'num', dodge_cloak: 'pct', berserker_rage: 'pct', boss_hunter: 'pct', xp_overdrive: 'pct',
+    headshot_kill: 'pct'
+  },
+
+  // Kartta gösterilecek açıklama: {v} = bir sonraki seviyenin toplam değeri
+  describe(player, sk, desc) {
+    if (desc.indexOf('{v}') === -1) return desc;
+    const t = this.TUNING[sk.id] || {};
+    const cur = (player.skills && player.skills[sk.id]) || 0;
+    let v = (t.base || 0) + cur * (t.step || 0);
+    const f = this.VALUE_FMT[sk.id];
+    let txt;
+    if (f === 'pct') txt = (window.I18N && window.I18N.lang === 'TR') ? '%' + Math.round(v * 100) : Math.round(v * 100) + '%';
+    else if (f === 'x') txt = (Math.round(v * 10) / 10).toString();
+    else txt = (Math.round(v * 100) / 100).toString();
+    return desc.replace('{v}', txt);
+  },
+
+  // Tuning verisini yetenek tanımlarına uygula (max seviye + nadirlik)
+  initTuning() {
+    if (this._tuned) return;
+    this._tuned = true;
+    for (let i = 0; i < this.SKILLS.length; i++) {
+      const sk = this.SKILLS[i];
+      const t = this.TUNING[sk.id] || {};
+      sk.max = t.max || 1;
+      sk.rarity = t.rarity || 'uncommon';
+    }
+  },
+
+  // Seviyeli yetenek değeri (alınmadıysa 0)
+  val(player, id) {
+    const lvl = (player && player.skills && player.skills[id]) || 0;
+    if (lvl <= 0) return 0;
+    const t = this.TUNING[id];
+    if (!t || t.base === undefined) return lvl;
+    return t.base + (lvl - 1) * (t.step || 0);
+  },
 
   getSkillById(id) {
     for (let i = 0; i < this.SKILLS.length; i++) {
@@ -261,28 +362,33 @@ window.SkillSystem = {
     return null;
   },
 
+  // Nadirlik ağırlıklı, tekrarsız 3 seçim
   rollThreeChoices(player) {
-    const available = [];
+    this.initTuning();
+    const pool = [];
     for (let i = 0; i < this.SKILLS.length; i++) {
       const sk = this.SKILLS[i];
       const cur = (player.skills && player.skills[sk.id]) || 0;
-      const maxLvl = sk.max || 1;
-      if (cur < maxLvl) {
-        available.push(sk);
+      if (cur < (sk.max || 1)) pool.push(sk);
+    }
+    const picks = [];
+    while (picks.length < 3 && pool.length > 0) {
+      let total = 0;
+      for (let i = 0; i < pool.length; i++) total += this.RARITY_WEIGHT[pool[i].rarity] || 6;
+      let r = Math.random() * total;
+      let idx = pool.length - 1;
+      for (let i = 0; i < pool.length; i++) {
+        r -= this.RARITY_WEIGHT[pool[i].rarity] || 6;
+        if (r <= 0) { idx = i; break; }
       }
+      picks.push(pool[idx]);
+      pool.splice(idx, 1);
     }
-
-    for (let i = available.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const tmp = available[i];
-      available[i] = available[j];
-      available[j] = tmp;
-    }
-
-    return available.slice(0, 3);
+    return picks;
   },
 
   applySkill(player, skillId) {
+    this.initTuning();
     if (!player.skills) player.skills = {};
     const sk = this.getSkillById(skillId);
     const maxLvl = (sk && sk.max) || 1;
@@ -295,12 +401,11 @@ window.SkillSystem = {
     switch (skillId) {
       case 'front_shot':
         if (player.weaponLevel < maxWep) player.weaponLevel++;
-        else player.powerBonus += 0.12;
+        else player.powerBonus += 0.10;
         break;
 
       case 'double_caliber_step':
-        player.weaponLevel = Math.min(maxWep, player.weaponLevel + 2);
-        player.powerBonus += 0.10;
+        // Her mermi yarım hasarlı ikiz mermiye bölünür; +%10 saldırı gücü getTotalDamageMult içinde
         break;
 
       case 'fan_spread':
@@ -308,33 +413,35 @@ window.SkillSystem = {
         if (player.weaponLevel < maxWep) player.weaponLevel++;
         break;
 
-      case 'rapid_fire_1':
-        player.bonusFireRate += 0.25;
+      case 'rapid_fire_1': {
+        const t = this.TUNING.rapid_fire_1;
+        player.bonusFireRate += (cur === 0 ? t.base : t.step);
         break;
+      }
 
       case 'rapid_fire_2':
         player.bonusFireRate += 0.30;
-        if (player.weaponLevel < maxWep) player.weaponLevel++;
         break;
 
       case 'damage_up_1':
         player.powerBonus += 0.15;
-        if (player.weaponLevel < maxWep) player.weaponLevel++;
         break;
 
-      case 'crit_chance':
-        player.critChance = Math.min(0.75, player.critChance + 0.12);
+      case 'crit_chance': {
+        const t = this.TUNING.crit_chance;
+        player.critChance = Math.min(0.75, player.critChance + (cur === 0 ? t.base : t.step));
         break;
+      }
 
-      case 'crit_damage':
-        player.critChance = Math.min(0.75, player.critChance + 0.06);
-        player.critMult += 0.40;
+      case 'crit_damage': {
+        const t = this.TUNING.crit_damage;
+        if (cur === 0) player.critChance = Math.min(0.75, player.critChance + 0.06);
+        player.critMult += (cur === 0 ? t.base : t.step);
         break;
+      }
 
       case 'wingman_add':
         player.addWingmen();
-        player.addWingmen();
-        player.wingBonus += 0.15;
         break;
 
       case 'max_hp_boost': {
@@ -367,3 +474,5 @@ window.SkillSystem = {
     return player.skills[skillId];
   }
 };
+
+window.SkillSystem.initTuning();

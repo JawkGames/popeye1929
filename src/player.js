@@ -25,6 +25,7 @@ window.PlayerController = class PlayerController {
     this.rateLvl = 0;     // 4X konservesi atış hızı kademesi
     this.bonusFireRate = 0; // Yeteneklerden gelen atış hızı bonusu
     this.wingBonus = 0;   // Yardımcı uçak hasar bonusu
+    this.wingExtra = 0;   // Ana silah full olunca yardımcı uçaklara eklenen küçük yan mermi kademesi
     this.critChance = 0.05;
     this.critMult = 2.0;
 
@@ -98,6 +99,7 @@ window.PlayerController = class PlayerController {
     this.rateLvl = 0;
     this.bonusFireRate = 0;
     this.wingBonus = 0;
+    this.wingExtra = 0;
     this.wingmen = [];
     this.critChance = 0.05;
     this.critMult = 2.0;
@@ -221,6 +223,42 @@ window.PlayerController = class PlayerController {
     return Math.max(110, Math.min(window.GAME_CONFIG.HEIGHT - 55, y));
   }
 
+  // Yardımcı uçak yuvalarının x konumları: kanat devamı gibi açılır; duvara yaklaşınca oyuncuya ve birbirine
+  // sıkışır, yer kalmayınca duvara değmeden üst üste yığılır, asla oyuncunun öbür tarafına geçmez.
+  getWingmanSlotXs() {
+    const wCfg = window.GAME_CONFIG.WINGMAN;
+    const W = window.GAME_CONFIG.WIDTH;
+    const half = wCfg.DRAW_H * 0.5;
+    const wallL = half + 6;
+    const wallR = W - half - 6;
+    const minGap = wCfg.DRAW_H * 0.55;   // sıkışınca bile birbirine/oyuncuya bu kadar yaklaşır
+    const xs = [];
+    for (const dir of [-1, 1]) {
+      const slots = [];
+      for (let s = 0; s < wCfg.OFFSETS.length; s++) {
+        if (Math.sign(wCfg.OFFSETS[s].x) === dir) slots.push(s);
+      }
+      slots.sort((a, b) => Math.abs(wCfg.OFFSETS[a].x) - Math.abs(wCfg.OFFSETS[b].x));
+      const wall = dir < 0 ? wallL : wallR;
+      const span = Math.abs(this.x - wall);
+      const maxOff = Math.abs(wCfg.OFFSETS[slots[slots.length - 1]].x);
+      // Sıkıştırma katsayısı: en dıştaki duvara değmeyecek kadar
+      const k = maxOff > 0 ? Math.min(1, span / maxOff) : 1;
+      let prev = this.x;
+      for (let j = 0; j < slots.length; j++) {
+        const off = Math.abs(wCfg.OFFSETS[slots[j]].x);
+        let x = this.x + dir * Math.max(off * k, minGap * (j + 1));
+        // duvarı geçmesin (geçecekse duvar kenarında üst üste yığılır)
+        x = dir < 0 ? Math.max(wall, x) : Math.min(wall, x);
+        // oyuncunun öbür tarafına geçmesin
+        x = dir < 0 ? Math.min(prev, x) : Math.max(prev, x);
+        prev = x;
+        xs[slots[j]] = x;
+      }
+    }
+    return xs;
+  }
+
   addWingmen() {
     const wCfg = window.GAME_CONFIG.WINGMAN;
     if (this.wingmen.length >= wCfg.MAX_COUNT) {
@@ -233,7 +271,8 @@ window.PlayerController = class PlayerController {
       x: this.x + offset.x,
       y: this.y + offset.y,
       vx: 0,
-      bobPhase: slotIdx * 1.4
+      bobPhase: slotIdx * 1.4,
+      bobAmp: 1
     });
     return true;
   }
@@ -252,17 +291,28 @@ window.PlayerController = class PlayerController {
     else if (kind === '6x') { stepUp(); rateUp(); if (this.powerBonus < cfg.DAMAGE_STEP * 4) dmgUp(); }
 
     if (changed) return 'up';
-    if (this.wingmen.length > 0) { this.wingBonus += cfg.WINGMAN_BOOST; return 'wing'; }
+    if (this.wingmen.length > 0) {
+      // Ana silah dolunca gelişme yardımcı uçaklarda devam eder: önce +2 küçük yan mermi, sonra hasar bonusu
+      if (this.wingExtra < 1) this.wingExtra = 1;
+      else this.wingBonus += cfg.WINGMAN_BOOST;
+      return 'wing';
+    }
     return 'score';
+  }
+
+  // Seviyeli yetenek değeri (SkillSystem.TUNING: base + (seviye-1) * step)
+  skillVal(id) {
+    return window.SkillSystem.val(this, id);
   }
 
   getTotalDamageMult() {
     let mult = 1 + this.powerBonus;
-    if (this.hasSkill('giant_bullets') > 0) mult += this.hasSkill('giant_bullets') * 0.12;
-    if (this.hasSkill('acid_rounds') > 0) mult += this.hasSkill('acid_rounds') * 0.15;
-    if (this.hasSkill('berserker_rage') > 0) {
+    if (this.hasSkill('giant_bullets') > 0) mult += 0.10;
+    if (this.hasSkill('double_caliber_step') > 0) mult += 0.10;
+    const rage = this.skillVal('berserker_rage');
+    if (rage > 0) {
       const missingRatio = Math.max(0, 1 - this.hp / Math.max(1, this.maxHp));
-      mult += missingRatio * 0.32 * this.hasSkill('berserker_rage');
+      mult += missingRatio * rage;
     }
     const adDmgMult = (this.game.buffs && this.game.buffs.dmg2x > 0) ? 2 : 1;
     return mult * (this.prestigeDmgMult || 1) * adDmgMult;
@@ -270,9 +320,10 @@ window.PlayerController = class PlayerController {
 
   getTotalFireRateMult() {
     let mult = 1 + this.rateLvl * window.GAME_CONFIG.FIRE_RATE_STEP + this.bonusFireRate;
-    if (this.hasSkill('berserker_rage') > 0) {
+    const rage = this.skillVal('berserker_rage');
+    if (rage > 0) {
       const missingRatio = Math.max(0, 1 - this.hp / Math.max(1, this.maxHp));
-      mult += missingRatio * 0.32 * this.hasSkill('berserker_rage');
+      mult += missingRatio * rage;
     }
     if (this.game.buffs && this.game.buffs.hyperFire > 0) mult *= 2;
     return mult;
@@ -309,9 +360,9 @@ window.PlayerController = class PlayerController {
 
   buildBulletOpts(extra = null) {
     return {
-      pierce: (extra && extra.pierce !== undefined) ? extra.pierce : (this.hasSkill('piercing_shot') ? 2 : 0),
-      wallBounces: (extra && extra.wallBounces !== undefined) ? extra.wallBounces : (this.hasSkill('bouncy_walls') ? 2 : 0),
-      ricochets: (extra && extra.ricochets !== undefined) ? extra.ricochets : (this.hasSkill('ricochet_shot') ? 2 : 0),
+      pierce: (extra && extra.pierce !== undefined) ? extra.pierce : this.skillVal('piercing_shot'),
+      wallBounces: (extra && extra.wallBounces !== undefined) ? extra.wallBounces : this.skillVal('bouncy_walls'),
+      ricochets: (extra && extra.ricochets !== undefined) ? extra.ricochets : this.skillVal('ricochet_shot'),
       homing: (extra && extra.homing !== undefined) ? extra.homing : (this.hasSkill('homing_bullets') ? 3.2 : 0),
       split: (extra && extra.split !== undefined) ? extra.split : (this.hasSkill('split_shrapnel') > 0),
       explosive: (extra && extra.explosive !== undefined) ? extra.explosive : (this.hasSkill('explosive_shots') > 0),
@@ -344,10 +395,10 @@ window.PlayerController = class PlayerController {
     }
     if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt * 5);
 
-    // Otomatik Gövde Onarımı (hull_regen: saniyede +3 HP)
-    const regenLvl = this.hasSkill('hull_regen');
-    if (regenLvl > 0 && this.hp < this.maxHp) {
-      this.hp = Math.min(this.maxHp, this.hp + regenLvl * 3.0 * dt);
+    // Otomatik Gövde Onarımı (hull_regen: seviyeye göre can/sn)
+    const regenPerSec = this.skillVal('hull_regen');
+    if (regenPerSec > 0 && this.hp < this.maxHp) {
+      this.hp = Math.min(this.maxHp, this.hp + regenPerSec * dt);
     }
 
     // Periyodik Otomatik Enerji Kalkanı (periodic_shield)
@@ -440,11 +491,12 @@ window.PlayerController = class PlayerController {
       const wCfg = window.GAME_CONFIG.WINGMAN;
       const lerpFactor = 1 - Math.exp(-wCfg.FOLLOW_LERP * dt);
 
+      const slotX = this.getWingmanSlotXs();
       for (let i = 0; i < this.wingmen.length; i++) {
         const wm = this.wingmen[i];
         const offset = wCfg.OFFSETS[wm.slotIdx];
         wm.bobPhase += dt * 4.2;
-        const targetX = this.x + offset.x + Math.sin(wm.bobPhase) * 5;
+        const targetX = slotX[wm.slotIdx] + Math.sin(wm.bobPhase) * 5 * wm.bobAmp;
         const targetY = this.y + offset.y + Math.cos(wm.bobPhase * 0.8) * 4;
         const oldX = wm.x;
         wm.x += (targetX - wm.x) * lerpFactor;
@@ -457,20 +509,19 @@ window.PlayerController = class PlayerController {
         this.wingmanFireTimer = wCfg.FIRE_INTERVAL / rateMult;
         const shot = this.getSupportShot();
         const bOpts = this.buildBulletOpts();
+        const S = window.GAME_CONFIG.ENTITY_SCALE;
+        const dmg = wCfg.DAMAGE * (shot.thick ? 1.7 : 1) * (this.getTotalDamageMult() + this.wingBonus);
         for (let i = 0; i < this.wingmen.length; i++) {
           const wm = this.wingmen[i];
-          this.game.spawnPlayerBullet(
-            wm.x,
-            wm.y - 20 * window.GAME_CONFIG.ENTITY_SCALE,
-            0,
-            -shot.speed,
-            wCfg.DAMAGE * (shot.thick ? 1.7 : 1) * (this.getTotalDamageMult() + this.wingBonus),
-            shot.frame,
-            shot.w,
-            shot.h,
-            0,
-            bOpts
-          );
+          this.game.spawnPlayerBullet(wm.x, wm.y - 20 * S, 0, -shot.speed, dmg, shot.frame, shot.w, shot.h, 0, bOpts);
+          // Ana silah full olunca: uçağın boyunu geçmeyen 2 küçük yan mermi
+          if (this.wingExtra > 0) {
+            const sx = wCfg.DRAW_H * 0.32;
+            for (const side of [-1, 1]) {
+              this.game.spawnPlayerBullet(wm.x + side * sx, wm.y - 12 * S, side * 40, -shot.speed, dmg * 0.35,
+                'bullet_player', window.GAME_CONFIG.WEAPON_THIN.w * 0.55, window.GAME_CONFIG.WEAPON_THIN.h * 0.55, 0, bOpts);
+            }
+          }
         }
       }
     }
@@ -489,6 +540,7 @@ window.PlayerController = class PlayerController {
     const sizeScale = 1 + this.hasSkill('giant_bullets') * 0.35;
     const spdScale = 1 + this.hasSkill('bullet_speed_up') * 0.40;
     const bOpts = this.buildBulletOpts();
+    const split = this.hasSkill('double_caliber_step') > 0;
     this.elemShotIdx = (this.elemShotIdx || 0) + 1;
     if (window.AudioManager) {
       window.AudioManager.playShoot(this.weaponLevel >= 3 || this.hasSkill('fire_rounds') > 0);
@@ -503,19 +555,20 @@ window.PlayerController = class PlayerController {
       const spd = w.speed * spdScale;
       const dmg = w.damage * dmgMult;
       const frame = this.getMainProjectileFrame(thick);
+      const lx = this.x + rel * gap;
+      const ly = baseY - (Math.abs(rel) < 1 ? 4 * PS : 0);
 
-      this.game.spawnPlayerBullet(
-        this.x + rel * gap,
-        baseY - (Math.abs(rel) < 1 ? 4 * PS : 0),
-        Math.sin(rad) * spd,
-        -Math.cos(rad) * spd,
-        dmg,
-        frame,
-        w.w * sizeScale,
-        w.h * sizeScale,
-        rad,
-        bOpts
-      );
+      if (split) {
+        // Çifte Namlu Evrimi: her mermi yarım hasarlı ikiz mermiye bölünür (+%10 güç getTotalDamageMult'ta)
+        const off = w.w * sizeScale * 0.28 * PS;
+        for (const side of [-1, 1]) {
+          this.game.spawnPlayerBullet(lx + side * off, ly, Math.sin(rad) * spd, -Math.cos(rad) * spd,
+            dmg * 0.5, frame, w.w * sizeScale * 0.72, w.h * sizeScale * 0.9, rad, bOpts);
+        }
+      } else {
+        this.game.spawnPlayerBullet(lx, ly, Math.sin(rad) * spd, -Math.cos(rad) * spd,
+          dmg, frame, w.w * sizeScale, w.h * sizeScale, rad, bOpts);
+      }
     }
 
     const baseSpd = cfg.WEAPON_THIN.speed * spdScale;
@@ -786,8 +839,8 @@ window.PlayerController = class PlayerController {
     }
 
     // Hayalet Manevra (dodge_cloak: %22 sıyrılma şansı)
-    const dodgeLvl = this.hasSkill('dodge_cloak');
-    if (dodgeLvl > 0 && Math.random() < Math.min(0.48, dodgeLvl * 0.22)) {
+    const dodgeChance = this.skillVal('dodge_cloak');
+    if (dodgeChance > 0 && Math.random() < Math.min(0.48, dodgeChance)) {
       this.invulnTimer = 0.45;
       this.game.addFloatText(window.I18N.t('DODGE_TXT'), this.x, this.y - 40, '#70f0ff', 20);
       return false;
@@ -850,46 +903,19 @@ window.PlayerController = class PlayerController {
 
     const flScale = 0.88 + Math.sin(this.thrusterPulse) * 0.16;
 
-    // 2) Yardımcı Uçaklar (Wingman) + 32 Uçak Karesinin İşaretlenmiş Birebir Egzoz Noktaları & Renkli Puslu Alev Motoru
-    const tier = Math.min(7, this.prestigeCount || 0);
-    const wingFrame = `wingman_t${tier}`;
+    // 2) Yardımcı Uçaklar (Wingman) + Puslu Alev Motoru
+    // Yardımcı uçaklar: oyuncunun prestij uçağıyla aynı modelin drone hali (wingman_pr0..15)
+    const wingIdx = Math.min(window.PRESTIGE_PLANES.length - 1, this.prestigeCount || 0);
+    const wingFrame = `wingman_pr${wingIdx}`;
+    const wingPlane = window.PRESTIGE_PLANES[wingIdx];
 
-    // Her 8 kademenin kendi egzoz rengine birebir uyumlu puslu alev paletleri
-    const TIER_FLAME_COLORS = [
-      { core: '255,245,200', mid: '255,145,35',  outer: '255,65,10'  }, // T0: Turuncu-sarı
-      { core: '255,240,185', mid: '255,130,20',  outer: '220,55,10'  }, // T1: Dizel turuncu
-      { core: '235,255,255', mid: '45,235,255',  outer: '0,130,255'  }, // T2: Turkuaz cyan
-      { core: '255,245,195', mid: '255,120,25',  outer: '240,35,10'  }, // T3: Turbo kızıl-turuncu
-      { core: '235,255,210', mid: '75,255,60',   outer: '0,185,40'   }, // T4: Zümrüt neon yeşil
-      { core: '240,255,255', mid: '85,225,255',  outer: '15,120,245' }, // T5: Buz mavisi
-      { core: '255,235,160', mid: '255,105,15',  outer: '205,25,5'   }, // T6: Lav magma turuncu
-      { core: '255,255,255', mid: '70,245,255',  outer: '25,115,255' }  // T7: Elektrik cyan-mavi
-    ];
-
-    // 32 karenin (8 kademe x center/left/right/wing) işaretli pembe egzoz noktalarından piksel piksel çıkarılmış tam koordinatları
-    const EXACT_NOZZLES = {
-      wingman_t0:       [{x:-0.015,y:0.324,w:0.085}],
-
-      wingman_t1:       [{x:-0.004,y:0.338,w:0.085}],
-
-      wingman_t2:       [{x:-0.206,y:0.275,w:0.074}, {x:0.188,y:0.275,w:0.074}],
-
-      wingman_t3:       [{x:-0.007,y:0.264,w:0.064}],
-
-      wingman_t4:       [{x:-0.006,y:0.321,w:0.074}],
-
-      wingman_t5:       [{x:-0.008,y:0.310,w:0.085}],
-
-      wingman_t6:       [{x:-0.008,y:0.207,w:0.074}],
-
-      wingman_t7:       [{x:-0.193,y:0.159,w:0.074}, {x:0.169,y:0.159,w:0.074}, {x:-0.008,y:0.254,w:0.064}]
-    };
+    const DEFAULT_FLAME = { core: '255,245,200', mid: '255,145,35', outer: '255,65,10' };
 
     // Kodla yumuşak, puslu, titreşen çok katmanlı alev + akan duman/kıvılcım parçacıkları
-    // list: egzoz ağızları, pal: alev rengi (wingman'ler EXACT_NOZZLES, prestij uçakları PRESTIGE_PLANES verisini kullanır)
+    // list: egzoz ağızları, pal: alev rengi (oyuncu ve yardımcı uçaklar PRESTIGE_PLANES verisini kullanır)
     const drawMistyNozzleFlames = (cx, cy, modelW, modelH, list, pal, lenMult = 1, rot = 0) => {
       if (!list || list.length === 0) return;
-      pal = pal || TIER_FLAME_COLORS[0];
+      pal = pal || DEFAULT_FLAME;
       const t = this.thrusterPulse;
 
       ctx.save();
@@ -975,10 +1001,11 @@ window.PlayerController = class PlayerController {
       const wh = window.GAME_CONFIG.WINGMAN.DRAW_H;
       const ww = wfInfo ? Math.round(wh * (wfInfo.w / Math.max(1, wfInfo.h))) : 48;
       window.Atlas.draw(ctx, wingFrame, wm.x, wm.y, ww, wh, { rotation: wRot });
-      drawMistyNozzleFlames(wm.x, wm.y, ww, wh, EXACT_NOZZLES[wingFrame], TIER_FLAME_COLORS[tier], 0.92, wRot);
+      drawMistyNozzleFlames(wm.x, wm.y, ww, wh, wingPlane.nozzles ? wingPlane.nozzles.center : null, wingPlane.flame, 0.92, wRot);
     }
-    const tempTier = Math.min(7, tier + 1);
-    const tempWFrame = `wingman_t${tempTier}`;
+    const tempIdx = Math.min(window.PRESTIGE_PLANES.length - 1, wingIdx + 1);
+    const tempWFrame = `wingman_pr${tempIdx}`;
+    const tempPlane = window.PRESTIGE_PLANES[tempIdx];
     for (let i = 0; i < this.tempWingmen.length; i++) {
       const tw = this.tempWingmen[i];
       const wRot = Math.max(-0.22, Math.min(0.22, tw.vx * 0.0008));
@@ -986,7 +1013,7 @@ window.PlayerController = class PlayerController {
       const wh = window.GAME_CONFIG.WINGMAN.DRAW_H;
       const ww = wfInfo ? Math.round(wh * (wfInfo.w / Math.max(1, wfInfo.h))) : 48;
       window.Atlas.draw(ctx, tempWFrame, tw.x, tw.y, ww, wh, { rotation: wRot });
-      drawMistyNozzleFlames(tw.x, tw.y, ww, wh, EXACT_NOZZLES[tempWFrame], TIER_FLAME_COLORS[tempTier], 0.92, wRot);
+      drawMistyNozzleFlames(tw.x, tw.y, ww, wh, tempPlane.nozzles ? tempPlane.nozzles.center : null, tempPlane.flame, 0.92, wRot);
     }
 
     // 3) Motor Alevleri ve Bölüm Sonu Kesintisiz Ateşli Fişek İzi (Sadece Arkada, Geçtiği Yerde, Sıfır Aralık!)

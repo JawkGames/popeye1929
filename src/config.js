@@ -1,6 +1,6 @@
 // Popeye 1929: Vertical Arcade SHMUP — Yapılandırma ve Sürüm Bilgisi
 window.GAME_CONFIG = {
-  VERSION: 'v0.050',
+  VERSION: 'v0.051',
   TITLE: 'POPEYE 1929: IRON ARMADA',
 
   // 9:16 Dikey Mobil Referans Çözünürlük (Tüm ekranlara responsive ölçeklenir)
@@ -40,6 +40,8 @@ window.GAME_CONFIG = {
 
   // Düşük can uyarısı (kırmızı kenar nabzı) eşiği
   LOW_HP_WARN: 0.25,
+  // Can bu oranın altına inince can reklamı teklifi bekleme süresini atlar (aynı teklif en erken 25 sn'de bir)
+  LOW_HP_OFFER: 0.30,
 
   // Sağ kenar teklif barı: toplam süre aynı, görsel azalma 3 kademeli [bar oranı, zaman oranı]
   OFFER_BAR_CURVE: [[0, 0], [0.5, 1 / 6], [0.9, 0.5], [1, 1]],
@@ -77,7 +79,7 @@ window.GAME_CONFIG = {
 
   // Yardımcı Uçak (Wingman / Companion) Ayarları
   WINGMAN: {
-    MAX_COUNT: 4,
+    MAX_COUNT: 6,
     FOLLOW_LERP: 9.5,
     FIRE_INTERVAL: 0.28,
     DAMAGE: 11,
@@ -86,7 +88,9 @@ window.GAME_CONFIG = {
       { x: -40, y: 15 },
       { x: 40, y: 15 },
       { x: -68, y: 33 },
-      { x: 68, y: 33 }
+      { x: 68, y: 33 },
+      { x: -96, y: 52 },
+      { x: 96, y: 52 }
     ]
   },
 
@@ -103,7 +107,7 @@ window.GAME_CONFIG = {
     'KKKKK'       // 8
   ],
   WEAPON_THIN:  { damage: 40, w: 20, h: 44, speed: 900 },
-  WEAPON_THICK: { damage: 72, w: 34, h: 50, speed: 940 },
+  WEAPON_THICK: { damage: 80, w: 34, h: 50, speed: 940 },
   WINGMAN_THICK_LEVEL: 6,
   FIRE_RATE_STEP: 0.15,
   FIRE_RATE_MAX: 3,
