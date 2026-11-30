@@ -1,6 +1,6 @@
 // Popeye 1929: Vertical Arcade SHMUP — Yapılandırma ve Sürüm Bilgisi
 window.GAME_CONFIG = {
-  VERSION: 'v0.051',
+  VERSION: 'v0.052',
   TITLE: 'POPEYE 1929: IRON ARMADA',
 
   // 9:16 Dikey Mobil Referans Çözünürlük (Tüm ekranlara responsive ölçeklenir)
@@ -12,6 +12,8 @@ window.GAME_CONFIG = {
 
   // Genel boyut ölçeği (oyuncu, yardımcı uçak, düşman, boss başlangıcı, oyuncu mermileri, efektler, kalkan, yörünge, XP kristali, çarpışma yarıçapları)
   ENTITY_SCALE: 0.625,
+  // Normal düşman ve Boss gövde boyutu ek çarpanı (ENTITY_SCALE üstüne)
+  ENEMY_SCALE: 1.5,
   // Düşman/Boss mermilerinden KÜÇÜLTÜLMEYEN ince kıymık/ok tipleri (diğer iri küre/ağır mermiler ENTITY_SCALE ile küçülür)
   THIN_ENEMY_BULLETS: ['bullet_enemy_dart', 'ebul_1', 'ebul_3', 'ebul_6', 'ebul_7', 'ebul_11'],
 

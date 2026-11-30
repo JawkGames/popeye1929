@@ -2,10 +2,13 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.051`
+- **Güncel Sürüm:** `v0.052`
 - **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ) sıfırlanacak.
 - **Aktif Düşman Sayısı:** Toplam **93** aktif düşman (**42 normal düşman**, **51 benzersiz Boss**).
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## v0.052 — Düşman ve Boss %50 Büyük
+- `ENEMY_SCALE: 1.5` (ENTITY_SCALE üstüne): normal düşman ve Boss gövdeleri ile çarpışma yarıçapları %50 büyüdü; boss namlu/patlama/dron ofsetleri boss boyuna göre. Düşman mermileri değişmedi.
 
 ## v0.051 — Yetenek Dengesi, Seviyeli Yetenekler, Nadirlik, Yeni Arayüz Görselleri, 16 Yardımcı Uçak
 - **Kalın mermi** hasarı 72 → 80 (birleşmede güç düşmesin).
