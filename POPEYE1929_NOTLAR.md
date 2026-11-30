@@ -2,10 +2,13 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.046`
+- **Güncel Sürüm:** `v0.047`
 - **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ) sıfırlanacak.
 - **Aktif Düşman Sayısı:** Toplam **93** aktif düşman (**42 normal düşman**, **51 benzersiz Boss**).
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## v0.047 — Herkes %25 Büyütüldü
+- `ENTITY_SCALE` 0.5 → 0.625; oyuncu (`WIDTH 48, HEIGHT 54, HITBOX 11`), yardımcı uçak (`DRAW_H 30`, ofsetler), geçici jetler, XP toplama yarıçapı (`35`), düşmanlar, Boss, oyuncu mermileri, iri düşman mermileri, efektler, kalkan, yörünge, lazer %25 büyüdü. İnce düşman mermileri değişmedi.
 
 ## v0.046 — %50 Ölçek, 16 Prestij Uçağı, Her 5 Boss'ta Prestij, Silah/Yetenek Dengesi ve Arayüz Uyarıları
 - **Genel %50 ölçek (`ENTITY_SCALE: 0.5`):** Oyuncu uçağı (`PLAYER.WIDTH/HEIGHT/HITBOX`), yardımcı uçaklar (`WINGMAN.DRAW_H`, `OFFSETS`), normal düşmanlar, Boss başlangıç boyutu (namlu/patlama/dron ofsetleri boss boyuna göre), oyuncu mermileri (`spawnPlayerBullet`), efekt/patlamalar (`spawnVfx`, `spawnExplosion`), kalkan, yörünge küre/çapaları, lazer genişlikleri, XP kristali ve çarpışma yarıçapları. Namlu çıkış noktaları küçük uçağa oturacak şekilde ölçeklendi.

@@ -79,8 +79,8 @@ window.PlayerController = class PlayerController {
 
   activateTempWingmen() {
     this.tempWingmen = [
-      { ox: -43, oy: 17, x: this.x - 43, y: this.y + 17, vx: 0, bobPhase: 0.7 },
-      { ox:  43, oy: 17, x: this.x + 43, y: this.y + 17, vx: 0, bobPhase: 2.3 }
+      { ox: -54, oy: 21, x: this.x - 54, y: this.y + 21, vx: 0, bobPhase: 0.7 },
+      { ox:  54, oy: 21, x: this.x + 54, y: this.y + 21, vx: 0, bobPhase: 2.3 }
     ];
     this.tempWingFireTimer = 0.1;
   }

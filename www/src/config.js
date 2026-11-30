@@ -1,6 +1,6 @@
 // Popeye 1929: Vertical Arcade SHMUP — Yapılandırma ve Sürüm Bilgisi
 window.GAME_CONFIG = {
-  VERSION: 'v0.046',
+  VERSION: 'v0.047',
   TITLE: 'POPEYE 1929: IRON ARMADA',
 
   // 9:16 Dikey Mobil Referans Çözünürlük (Tüm ekranlara responsive ölçeklenir)
@@ -11,7 +11,7 @@ window.GAME_CONFIG = {
   MAX_HEIGHT: 1400,
 
   // Genel boyut ölçeği (oyuncu, yardımcı uçak, düşman, boss başlangıcı, oyuncu mermileri, efektler, kalkan, yörünge, XP kristali, çarpışma yarıçapları)
-  ENTITY_SCALE: 0.5,
+  ENTITY_SCALE: 0.625,
   // Düşman/Boss mermilerinden KÜÇÜLTÜLMEYEN ince kıymık/ok tipleri (diğer iri küre/ağır mermiler ENTITY_SCALE ile küçülür)
   THIN_ENEMY_BULLETS: ['bullet_enemy_dart', 'ebul_1', 'ebul_3', 'ebul_6', 'ebul_7', 'ebul_11'],
 
@@ -56,9 +56,9 @@ window.GAME_CONFIG = {
   PLAYER: {
     START_X: 270,
     START_Y: 815,
-    WIDTH: 38,
-    HEIGHT: 43,
-    HITBOX_RADIUS: 9,
+    WIDTH: 48,
+    HEIGHT: 54,
+    HITBOX_RADIUS: 11,
     MAX_HP: 100,
     DRAG_SENSITIVITY: 1.08,
     KEYBOARD_SPEED: 440,
@@ -74,12 +74,12 @@ window.GAME_CONFIG = {
     FOLLOW_LERP: 9.5,
     FIRE_INTERVAL: 0.28,
     DAMAGE: 11,
-    DRAW_H: 24,
+    DRAW_H: 30,
     OFFSETS: [
-      { x: -32, y: 12 },
-      { x: 32, y: 12 },
-      { x: -54, y: 26 },
-      { x: 54, y: 26 }
+      { x: -40, y: 15 },
+      { x: 40, y: 15 },
+      { x: -68, y: 33 },
+      { x: 68, y: 33 }
     ]
   },
 
@@ -106,7 +106,7 @@ window.GAME_CONFIG = {
   // Konserve & Güçlendirme Ayarları
   PICKUPS: {
     FALL_SPEED: 140,
-    TOUCH_RADIUS: 28,
+    TOUCH_RADIUS: 35,
     SPINACH_HEAL: 35,
     BOMB_DAMAGE: 420,
     SCORE_BONUS: 250,
