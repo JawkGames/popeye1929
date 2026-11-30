@@ -128,7 +128,9 @@ window.PlayerController = class PlayerController {
         return;
       }
       if (this.game.state === 'MENU') {
-        this.game.startGame();
+        if (this.game.requestNewRun) this.game.requestNewRun(false);
+        else this.game.startGame();
+        return;
       }
       if (this.game.state !== 'PLAYING') return;
 

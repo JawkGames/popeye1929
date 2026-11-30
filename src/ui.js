@@ -74,6 +74,21 @@ window.UIManager = class UIManager {
   }
 
   handlePointerDown(px, py) {
+    // 0) Oyun Başında Kaldığın Prestijden Başla / En Baştan Başla Seçimi
+    if (this.game.state === 'START_PRESTIGE_CHOICE') {
+      if (this.hitRect(px, py, this.btnPrimary)) {
+        this.runAdAction('video', () => {
+          if (this.game.state === 'START_PRESTIGE_CHOICE') this.game.startFromSavedPrestige();
+        }, this.btnPrimary.y - 48);
+        return true;
+      }
+      if (this.hitRect(px, py, this.btnSecondary)) {
+        this.game.startFromScratch();
+        return true;
+      }
+      return true;
+    }
+
     // 1) Prestij Kutusu AÇIKKEN (Ücretsiz veya Reklamla +1x)
     if (this.game.state === 'PRESTIGE') {
       if (this.hitRect(px, py, this.btnPrimary)) {
@@ -193,7 +208,7 @@ window.UIManager = class UIManager {
     // 6) Menü / Pause / Game Over Modal Butonları
     if (this.game.state === 'MENU') {
       if (this.hitRect(px, py, this.btnPrimary)) {
-        this.game.startGame();
+        this.game.requestNewRun(false);
         return true;
       }
       if (this.hitRect(px, py, this.btnSecondary)) {
@@ -208,7 +223,7 @@ window.UIManager = class UIManager {
         return true;
       }
       if (this.hitRect(px, py, this.btnSecondary)) {
-        this.game.startGame();
+        this.game.requestNewRun(false);
         return true;
       }
     } else if (this.game.state === 'GAMEOVER') {
@@ -228,7 +243,7 @@ window.UIManager = class UIManager {
       }
       if (this.hitRect(px, py, this.btnSecondary)) {
         window.Ads.showInterstitial();
-        this.game.startGame();
+        this.game.requestNewRun(false);
         return true;
       }
     }
@@ -639,6 +654,8 @@ window.UIManager = class UIManager {
     // =========================================================================
     if (this.game.state === 'MENU') {
       this.drawMenuOverlay(ctx);
+    } else if (this.game.state === 'START_PRESTIGE_CHOICE') {
+      this.drawStartPrestigeChoiceOverlay(ctx);
     } else if (this.game.state === 'PRESTIGE') {
       this.drawPrestigeOverlay(ctx);
     } else if (this.game.state === 'PRESTIGE_EXTRA') {
@@ -742,6 +759,44 @@ window.UIManager = class UIManager {
     if (desc) {
       this.drawWrappedText(ctx, desc, W * 0.5, by + (subtitle ? 208 : 184), 376, 20, 13.5, '#dbeeff', false);
     }
+  }
+
+  // Oyun Başında Kaldığın Prestijden Başla (Reklam) / En Baştan Başla (Ücretsiz) Ekranı
+  drawStartPrestigeChoiceOverlay(ctx) {
+    const best = this.game.savedPrestigeOffer || (this.game.loadBestPrestige && this.game.loadBestPrestige());
+    if (!best) return;
+    const W = window.GAME_CONFIG.WIDTH;
+    const H = window.GAME_CONFIG.HEIGHT;
+    const isTr = window.I18N.lang === 'TR';
+    const tierIdx = Math.min(7, best.prestigeCount || 1);
+    const shipIcon = `player_t${tierIdx}_center`;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(4, 12, 24, 0.88)';
+    ctx.fillRect(0, 0, W, H);
+
+    const sub = isTr
+      ? `PRESTİJ ${best.prestigeCount} · BÖLÜM ${best.stage} (${best.mult}x GÜÇ)`
+      : `PRESTIGE ${best.prestigeCount} · STAGE ${best.stage} (${best.mult}x POWER)`;
+    const desc = isTr
+      ? `Reklam izle, doğrudan Bölüm ${best.stage}'den ${best.mult}x can & saldırı + 3 yetenekle başla!`
+      : `Watch an ad to jump straight to Stage ${best.stage} with ${best.mult}x HP & Attack + 3 skills!`;
+
+    this.drawModalCard(
+      ctx,
+      shipIcon,
+      window.I18N.t('PRESTIGE_RESUME_TITLE'),
+      sub,
+      desc,
+      '#6dff5c'
+    );
+
+    const adBtnTxt = isTr
+      ? `🎬 PRESTİJ ${best.prestigeCount} (BÖLÜM ${best.stage})`
+      : `🎬 PRESTIGE ${best.prestigeCount} (STAGE ${best.stage})`;
+    this.drawIconActionButton(ctx, this.btnPrimary, 'btn_green', 'icon_video_ad', adBtnTxt, '#ffffff', 16.5);
+    this.drawIconActionButton(ctx, this.btnSecondary, 'btn_blue', null, window.I18N.t('PRESTIGE_RESUME_FREE'), '#ffffff', 16);
+    ctx.restore();
   }
 
   // Sağ Kenar Teklif Kutusu (Oyun Durmuş)

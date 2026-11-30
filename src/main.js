@@ -401,6 +401,80 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     this.state = 'PLAYING';
   }
 
+  loadBestPrestige() {
+    try {
+      const raw = localStorage.getItem('popeye1929_best_prestige');
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (obj && obj.prestigeCount > 0 && obj.stage >= 11 && obj.mult >= 2) {
+        return obj;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  saveBestPrestige(stage, prestigeCount, mult) {
+    if (!prestigeCount || prestigeCount < 1 || stage < 11) return;
+    try {
+      const prev = this.loadBestPrestige();
+      if (!prev || stage > prev.stage || (stage === prev.stage && mult > prev.mult)) {
+        localStorage.setItem('popeye1929_best_prestige', JSON.stringify({
+          stage: Math.floor(stage),
+          prestigeCount: Math.floor(prestigeCount),
+          mult: Math.floor(mult)
+        }));
+      }
+    } catch (e) {}
+  }
+
+  requestNewRun(strongStart = false) {
+    const best = this.loadBestPrestige();
+    if (best && best.prestigeCount > 0) {
+      this.savedPrestigeOffer = best;
+      this.pendingStartStrong = Boolean(strongStart);
+      this.player.dragging = false;
+      this.shakeTime = 0;
+      this.shakeIntensity = 0;
+      this.state = 'START_PRESTIGE_CHOICE';
+      return;
+    }
+    if (strongStart) this.startGameWithStrongStart();
+    else this.startGame();
+  }
+
+  startFromScratch() {
+    const strong = Boolean(this.pendingStartStrong);
+    this.savedPrestigeOffer = null;
+    this.pendingStartStrong = false;
+    if (strong) this.startGameWithStrongStart();
+    else this.startGame();
+  }
+
+  startFromSavedPrestige() {
+    const best = this.savedPrestigeOffer || this.loadBestPrestige();
+    this.savedPrestigeOffer = null;
+    this.pendingStartStrong = false;
+    if (!best) {
+      this.startGame();
+      return;
+    }
+    this.startGame();
+    this.waveDirector.stage = best.stage;
+    this.waveDirector.stageTime = 0;
+    this.waveDirector.waveIndex = 0;
+    this.waveDirector.bossSpawned = false;
+    this.waveDirector.bossActive = null;
+    this.applyStageEnvironment(best.stage);
+
+    // Kayıtlı prestij uçağı, can/saldırı çarpanı + 3 başlangıç yeteneği (+2 opsiyonel reklam yeteneği)
+    this.player.prestigeCount = Math.max(0, best.prestigeCount - 1);
+    this.player.applyPrestige(best.mult);
+    this.prestigeSelecting = true;
+    this.prestigeOfferExtraPending = true;
+    this.pendingLevelUps = 3;
+    this.openLevelUpModal();
+  }
+
   startGameWithStrongStart() {
     this.startGame();
     this.player.shieldTimer = 15;
@@ -419,6 +493,8 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     const baseM = this.getPrestigeBaseMult();
     const finalM = withAd ? (baseM + 1) : baseM;
     this.player.applyPrestige(finalM);
+    // Ulaşılan en yüksek prestiji kalıcı kaydet (sonraki oyun başında kaldığı prestijden başlama seçeneği için)
+    this.saveBestPrestige(this.waveDirector.stage, this.player.prestigeCount, baseM);
     this.prestigeSelecting = true;
     this.prestigeOfferExtraPending = true;
     this.pendingLevelUps = 3;
@@ -1510,6 +1586,10 @@ window.geriTus = () => {
   if (g.state === 'OFFER_MODAL') {
     g.declineActiveOffer();
     return 'devam';
+  }
+  if (g.state === 'START_PRESTIGE_CHOICE') {
+    g.state = 'MENU';
+    return 'menu';
   }
   if (g.state === 'LEVELUP' || g.state === 'PRESTIGE' || g.state === 'PRESTIGE_EXTRA' || g.state === 'BOSS_LOOT') {
     return 'bekle';

@@ -71,7 +71,9 @@ window.I18N = {
       OFFER_BOSSARMOR_T: 'BOSS ZIRHI & SABOTAJ',
       OFFER_BOSSARMOR_D: 'Kısa reklam izle: 20 sn kalkan kazan ve boss canını %20 azalt!',
       OFFER_SKILL_T: 'NADİR +1 YETENEK',
-      OFFER_SKILL_D: 'Kısa reklam izle, hemen fazladan 1 yetenek seç!'
+      OFFER_SKILL_D: 'Kısa reklam izle, hemen fazladan 1 yetenek seç!',
+      PRESTIGE_RESUME_TITLE: 'PRESTİJDEN BAŞLA!',
+      PRESTIGE_RESUME_FREE: 'EN BAŞTAN BAŞLA (BÖLÜM 1)'
     },
     EN: {
       XP_LABEL: 'LV',
@@ -134,7 +136,9 @@ window.I18N = {
       OFFER_BOSSARMOR_T: 'BOSS SHIELD & SABOTAGE',
       OFFER_BOSSARMOR_D: 'Watch a quick ad: 20s shield & reduce Boss HP by 20%!',
       OFFER_SKILL_T: 'RARE +1 BONUS SKILL',
-      OFFER_SKILL_D: 'Watch a quick ad to pick 1 extra skill right now!'
+      OFFER_SKILL_D: 'Watch a quick ad to pick 1 extra skill right now!',
+      PRESTIGE_RESUME_TITLE: 'RESUME FROM PRESTIGE!',
+      PRESTIGE_RESUME_FREE: 'START FROM STAGE 1 (FREE)'
     },
     ES: {
       XP_LABEL: 'NV', STAGE: 'FASE', SUBTITLE: 'COMBATE AÉREO Y ESPACIAL ARCADE',

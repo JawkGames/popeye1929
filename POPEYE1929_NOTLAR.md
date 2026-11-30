@@ -2,10 +2,14 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.044`
+- **Güncel Sürüm:** `v0.045`
 - **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ) sıfırlanacak.
 - **Aktif Düşman Sayısı:** Toplam **93** aktif düşman (**42 normal düşman**, **51 benzersiz Boss**).
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## v0.045 — Kalıcı Prestij Kaydı & Oyun Başında Kaldığı Prestijden Reklamla Başlama
+- **Kalıcı Prestij Kaydı (`src/main.js`, `src/ui.js`):** Oyuncunun ulaştığı en yüksek Prestij (`stage`, `prestigeCount`, `mult`) `localStorage` (`popeye1929_best_prestige`) içinde saklanır ve oyun bitince silinmez.
+- **Oyun Başı Seçim Ekranı (`START_PRESTIGE_CHOICE`):** Kayıtlı Prestij'i olan oyuncu her yeni oyuna başlarken (Menü / Pause / Game Over → Başla/Yeniden Başla) ekrana seçim kutusu gelir: **Ödüllü Video ile kaldığı Prestij seviyesinden (`PRESTİJ X · BÖLÜM Y`, o prestij uçağı + çarpanı + 3 başlangıç yeteneği)** başla veya **Ücretsiz olarak En Baştan (Bölüm 1)** başla.
 
 ## v0.041 — 8 Kademeli Popeye Pilotlu Uçak Evrimi (3D Kanat Yatışı), 8 Eşleşen Wingman ve 8 Özel Motor Alevi
 - **Yeni 8 Kademe Oyuncu Uçak & Alev Atlasları (`assets/player_tiers_atlas.png`, `assets/player_thrusters_atlas.png`):** Kullanıcının şeffaf PNG olarak gönderdiği 8 kademeli Popeye pilotlu uçak serisi (Düz, Sola 3D Yatış, Sağa 3D Yatış, Wingman) ve 8 özel motor alevi (`thruster_t0..t7`) her prestijde kademe atlayacak şekilde (`t0..t7`) `src/player.js` ve `src/atlas.js`'ye bağlandı.
