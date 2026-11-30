@@ -823,24 +823,58 @@ window.PlayerController = class PlayerController {
 
     const flScale = 0.88 + Math.sin(this.thrusterPulse) * 0.16;
 
-    // 2) Yardımcı Uçaklar (Wingman — 8 Kademeli Prestij Evrimi) + Geçici Reklam Filosu
+    // 2) Yardımcı Uçaklar (Wingman — 8 Kademeli Prestij Evrimi) + Her Modelin Kendi Egzoz Ağzına Üstten Oturan Alevler
     const tier = Math.min(7, this.prestigeCount || 0);
     const wingFrame = `wingman_t${tier}`;
     const thrusterFrame = `thruster_t${tier}`;
+
+    // Her 8 kademe için gerçek egzoz noktaları (dx, dy: model genişlik/yüksekliğine oranlı, alev ucu egzoz ağzına üstten biner)
+    const SHIP_NOZZLES = [
+      [{ dx: -0.11, dy: 0.43, s: 0.92 }, { dx: 0.11, dy: 0.43, s: 0.92 }],                                   // T0: 2 egzoz
+      [{ dx: -0.21, dy: 0.36, s: 0.95 }, { dx: 0.21, dy: 0.36, s: 0.95 }],                                   // T1: 2 yan dizel egzoz
+      [{ dx: -0.17, dy: 0.42, s: 0.95 }, { dx: 0.17, dy: 0.42, s: 0.95 }],                                   // T2: 2 altın cyan egzoz
+      [{ dx: 0, dy: 0.46, s: 1.05 }, { dx: -0.18, dy: 0.38, s: 0.80 }, { dx: 0.18, dy: 0.38, s: 0.80 }],     // T3: 3 turbo egzoz
+      [{ dx: -0.25, dy: 0.38, s: 1.05 }, { dx: 0.25, dy: 0.38, s: 1.05 }],                                   // T4: 2 yeşil plazma egzoz
+      [{ dx: 0, dy: 0.45, s: 1.25 }],                                                                         // T5: 1 merkez kristal egzoz
+      [{ dx: 0, dy: 0.46, s: 1.05 }, { dx: -0.18, dy: 0.36, s: 0.82 }, { dx: 0.18, dy: 0.36, s: 0.82 }],     // T6: 3 lav egzoz
+      [{ dx: 0, dy: 0.47, s: 1.12 }, { dx: -0.17, dy: 0.40, s: 0.88 }, { dx: 0.17, dy: 0.40, s: 0.88 }]      // T7: 3 kozmik egzoz
+    ];
+    const WING_NOZZLES = [
+      [{ dx: 0, dy: 0.44, s: 0.95 }],                                                                         // T0 wing
+      [{ dx: 0, dy: 0.44, s: 0.88 }, { dx: -0.23, dy: 0.36, s: 0.72 }, { dx: 0.23, dy: 0.36, s: 0.72 }],     // T1 wing
+      [{ dx: -0.17, dy: 0.42, s: 0.85 }, { dx: 0.17, dy: 0.42, s: 0.85 }],                                   // T2 wing
+      [{ dx: 0, dy: 0.45, s: 0.90 }, { dx: -0.18, dy: 0.36, s: 0.72 }, { dx: 0.18, dy: 0.36, s: 0.72 }],     // T3 wing
+      [{ dx: 0, dy: 0.45, s: 0.92 }, { dx: -0.24, dy: 0.36, s: 0.78 }, { dx: 0.24, dy: 0.36, s: 0.78 }],     // T4 wing
+      [{ dx: 0, dy: 0.45, s: 1.05 }],                                                                         // T5 wing
+      [{ dx: 0, dy: 0.45, s: 0.92 }, { dx: -0.18, dy: 0.35, s: 0.74 }, { dx: 0.18, dy: 0.35, s: 0.74 }],     // T6 wing
+      [{ dx: 0, dy: 0.46, s: 0.98 }, { dx: -0.17, dy: 0.38, s: 0.78 }, { dx: 0.17, dy: 0.38, s: 0.78 }]      // T7 wing
+    ];
+
+    const drawNozzleFlames = (cx, cy, modelW, modelH, nozzles, tFrame, baseFW, baseFH, bankDir = 0) => {
+      for (let k = 0; k < nozzles.length; k++) {
+        const nz = nozzles[k];
+        const nx = cx + (bankDir !== 0 ? (nz.dx * 0.76 + bankDir * 0.03) : nz.dx) * modelW;
+        const nozzleY = cy + nz.dy * modelH;
+        const fw = baseFW * nz.s;
+        const fh = baseFH * nz.s * flScale;
+        // Alevin üst kökü egzoz ucunun ~6px üstüne (içine) oturarak üstten bağlanır
+        const flameCy = nozzleY + fh * 0.5 - 6;
+        window.Atlas.draw(ctx, tFrame, nx, flameCy, fw, fh, { alpha: 0.94 });
+      }
+    };
+
     for (let i = 0; i < this.wingmen.length; i++) {
       const wm = this.wingmen[i];
-      window.Atlas.draw(ctx, thrusterFrame, wm.x, wm.y + 22, 16, 26 * flScale);
-      window.Atlas.draw(ctx, wingFrame, wm.x, wm.y, 48, 48, {
-        rotation: Math.max(-0.22, Math.min(0.22, wm.vx * 0.0008))
-      });
+      const wRot = Math.max(-0.22, Math.min(0.22, wm.vx * 0.0008));
+      window.Atlas.draw(ctx, wingFrame, wm.x, wm.y, 48, 48, { rotation: wRot });
+      drawNozzleFlames(wm.x, wm.y, 48, 48, WING_NOZZLES[tier], thrusterFrame, 15, 24, 0);
     }
     const tempTier = Math.min(7, tier + 1);
     for (let i = 0; i < this.tempWingmen.length; i++) {
       const tw = this.tempWingmen[i];
-      window.Atlas.draw(ctx, `thruster_t${tempTier}`, tw.x, tw.y + 22, 16, 26 * flScale);
-      window.Atlas.draw(ctx, `wingman_t${tempTier}`, tw.x, tw.y, 48, 48, {
-        rotation: Math.max(-0.22, Math.min(0.22, tw.vx * 0.0008))
-      });
+      const wRot = Math.max(-0.22, Math.min(0.22, tw.vx * 0.0008));
+      window.Atlas.draw(ctx, `wingman_t${tempTier}`, tw.x, tw.y, 48, 48, { rotation: wRot });
+      drawNozzleFlames(tw.x, tw.y, 48, 48, WING_NOZZLES[tempTier], `thruster_t${tempTier}`, 15, 24, 0);
     }
 
     // 3) Motor Alevleri ve Bölüm Sonu Kesintisiz Ateşli Fişek İzi (Sadece Arkada, Geçtiği Yerde, Sıfır Aralık!)
@@ -874,17 +908,22 @@ window.PlayerController = class PlayerController {
         ctx.restore();
       }
     }
-    window.Atlas.draw(ctx, thrusterFrame, this.x - 8, this.y + 40, 18, 30 * flScale);
-    window.Atlas.draw(ctx, thrusterFrame, this.x + 8, this.y + 40, 18, 30 * flScale);
-
     const shipPrefix = `player_t${tier}_`;
     let frameKey = shipPrefix + 'center';
-    if (this.vx < -this.cfg.BANK_THRESHOLD) frameKey = shipPrefix + 'left';
-    else if (this.vx > this.cfg.BANK_THRESHOLD) frameKey = shipPrefix + 'right';
+    let bankDir = 0;
+    if (this.vx < -this.cfg.BANK_THRESHOLD) { frameKey = shipPrefix + 'left'; bankDir = -1; }
+    else if (this.vx > this.cfg.BANK_THRESHOLD) { frameKey = shipPrefix + 'right'; bankDir = 1; }
 
-    window.Atlas.draw(ctx, frameKey, this.x, this.y, this.cfg.WIDTH + 8, this.cfg.HEIGHT + 8, {
+    // 3D yatışta görselin dar en/boy oranını koruyarak bozulmadan çiz
+    const fInfo = window.Atlas.FRAMES[frameKey];
+    const shipH = this.cfg.HEIGHT + 8;
+    const shipW = fInfo ? Math.round(shipH * (fInfo.w / Math.max(1, fInfo.h))) : (this.cfg.WIDTH + 8);
+
+    window.Atlas.draw(ctx, frameKey, this.x, this.y, shipW, shipH, {
       hitFlash: this.hitFlash
     });
+    // Alev efektleri her modelin kendi roket egzoz ağzına üstten hafif bindirilerek çizilir
+    drawNozzleFlames(this.x, this.y, shipW, shipH, SHIP_NOZZLES[tier], thrusterFrame, 21, 34, bankDir);
 
     // 4) Yörünge Küreleri ve Döner Çapalar (orbital_orbs & orbital_anchors)
     const orbitals = this.getOrbitalPositions();
