@@ -1111,6 +1111,55 @@ window.UIManager = class UIManager {
   }
 
   // Ölüm (Game Over) Ekranı: Çerçevesiz Klasik Koyu Arka Plan + Kırılmış Uçak/Şapka/Çapa Rozeti + Yeni Reklam İkonlu Butonlar
+  // Sıradaki prestij: kaçıncı prestij, hangi bölümde, kaç bölüm kaldı ve açılacak uçak görseli
+  getNextPrestigeInfo() {
+    const every = window.GAME_CONFIG.PRESTIGE_EVERY;
+    const stage = (this.game.waveDirector && this.game.waveDirector.stage) || 1;
+    const nextStage = stage + (every - ((stage - 1) % every));
+    const nextCount = ((this.game.player && this.game.player.prestigeCount) || 0) + 1;
+    const planeIdx = Math.min(window.PRESTIGE_PLANES.length - 1, nextCount);
+    return { nextStage, nextCount, left: nextStage - stage, planeIdx };
+  }
+
+  drawNextPrestigeGoal(ctx, cx, cy) {
+    const info = this.getNextPrestigeInfo();
+    const pw = 420;
+    const ph = 168;
+    ctx.save();
+    ctx.fillStyle = 'rgba(10, 22, 40, 0.88)';
+    ctx.strokeStyle = 'rgba(255, 210, 74, 0.85)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(cx - pw * 0.5, cy - ph * 0.5, pw, ph, 16);
+    else ctx.rect(cx - pw * 0.5, cy - ph * 0.5, pw, ph);
+    ctx.fill();
+    ctx.stroke();
+
+    // Uçak (koyu silüet + altın parıltı: henüz açılmadı)
+    const frame = `player_pr${info.planeIdx}_center`;
+    const fi = window.Atlas.FRAMES[frame];
+    const sh = 108;
+    const sw = fi ? Math.round(sh * fi.w / Math.max(1, fi.h)) : sh;
+    const px = cx - pw * 0.5 + 18 + sw * 0.5;
+    const t = performance.now() / 1000;
+    ctx.save();
+    ctx.globalAlpha = 0.35 + 0.15 * Math.sin(t * 3);
+    ctx.fillStyle = '#ffd24a';
+    ctx.beginPath();
+    ctx.arc(px, cy, sh * 0.55, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    window.Atlas.draw(ctx, frame, px, cy, sw, sh);
+
+    const tx = px + sw * 0.5 + 16;
+    const tw = cx + pw * 0.5 - tx - 14;
+    this.drawTextFitted(ctx, window.I18N.t('NEXT_PRESTIGE'), tx + tw * 0.5, cy - 46, 16, tw, '#9fd8ff', 4);
+    this.drawTextFitted(ctx, `P${info.nextCount}`, tx + tw * 0.5, cy - 8, 34, tw, '#ffd24a', 6);
+    this.drawTextFitted(ctx, `${window.I18N.t('STAGE')} ${info.nextStage}`, tx + tw * 0.5, cy + 28, 18, tw, '#ffffff', 4);
+    this.drawTextFitted(ctx, window.I18N.t('STAGES_LEFT').replace('{n}', info.left), tx + tw * 0.5, cy + 56, 15, tw, '#ff8a3d', 4);
+    ctx.restore();
+  }
+
   drawGameOverOverlay(ctx) {
     const W = window.GAME_CONFIG.WIDTH;
     const H = window.GAME_CONFIG.HEIGHT;
@@ -1121,18 +1170,21 @@ window.UIManager = class UIManager {
     ctx.translate(0, this.midOff);
 
     // Kırılmış Uçak, Denizci Şapkası ve Demir Çapa Rozeti
-    window.Atlas.draw(ctx, 'emblem_gameover', W * 0.5, 300, 156, 156);
-    this.drawTextFitted(ctx, window.I18N.t('GAME_OVER'), W * 0.5, 405, 32, 460, '#ff5c4d', 6);
+    window.Atlas.draw(ctx, 'emblem_gameover', W * 0.5, 150, 120, 120);
+    this.drawTextFitted(ctx, window.I18N.t('GAME_OVER'), W * 0.5, 238, 32, 460, '#ff5c4d', 6);
     this.drawTextFitted(
       ctx,
       `${window.I18N.t('XP_LABEL')} ${this.game.level}  ·  ${window.I18N.t('STAGE')} ${this.game.waveDirector.stage}`,
       W * 0.5,
-      455,
+      280,
       22,
       460,
       '#ffe047',
       5
     );
+
+    // Ulaşılamayan sıradaki Prestij hedefi + o prestijde açılacak uçak
+    this.drawNextPrestigeGoal(ctx, W * 0.5, 392);
     ctx.restore();
 
     // Yeni Reklam İkonlu Canlanma Butonu ve Yeniden Başla Butonu

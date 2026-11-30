@@ -196,7 +196,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
         fireRate: 2.0, fireTimer: 1.0, bulletSpeed: 300,
         bulletFrame: 'bullet_enemy_dart', attackStyle: 'single',
         hitFlash: 0, rotation: 0, isBoss: false,
-        burnTimer: 0, burnDps: 0, chillTimer: 0, acidTimer: 0, zapTimer: 0, critTextCd: 0
+        burnTimer: 0, burnDps: 0, chillTimer: 0, acidTimer: 0, acidDps: 0, zapTimer: 0, critTextCd: 0
       }),
       null,
       36
@@ -745,6 +745,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
 
   onPlayerDeath() {
     this.spawnExplosion(this.player.x, this.player.y, 130);
+    if (window.AudioManager) window.AudioManager.playDeath();
     this.shakeTime = 0;
     this.shakeIntensity = 0;
     this.state = 'GAMEOVER';
@@ -1010,7 +1011,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
 
     if (e.hp <= 0) {
       if (e.isBoss) {
-        if (window.AudioManager) window.AudioManager.playExplosion(true);
+        if (window.AudioManager) window.AudioManager.playBossKill();
         this.waveDirector.onBossKilled(e);
         return;
       }
@@ -1042,17 +1043,19 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
       e.y = Math.max(-40, e.y - 14);
     }
 
+    const EL = window.GAME_CONFIG.ELEMENTS;
     if (b.burn > 0) {
-      e.burnTimer = 3.0;
-      e.burnDps = b.dmg * 0.45;
+      e.burnTimer = EL.fire.duration;
+      e.burnDps = b.dmg * EL.fire.dpsMult;
     }
 
     if (b.chill > 0) {
-      e.chillTimer = 3.2;
+      e.chillTimer = EL.ice.duration;
     }
 
     if (b.acid > 0) {
-      e.acidTimer = 2.5;
+      e.acidTimer = EL.acid.duration;
+      e.acidDps = b.dmg * EL.acid.dpsMult;
     }
 
     if (b.explosive) {
@@ -1094,6 +1097,36 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     }
   }
 
+  // Bölüm sonu hiper-geçiş: ekrandaki tüm kristaller oyuncuya hızla çekilir ve dokununca toplanır
+  pullPickupsToPlayer(dt, speed) {
+    const touchR = window.GAME_CONFIG.PICKUPS.TOUCH_RADIUS || 56;
+    const px = this.player.x;
+    const py = this.player.y;
+    this.pickupPool.updateAll(dt, (p) => {
+      p.magnetized = true;
+      const dx = px - p.x;
+      const dy = py - p.y;
+      const dist = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+      if (dist <= touchR) {
+        this.applyPickup(p);
+        return false;
+      }
+      const step = Math.min(dist, speed * dt);
+      p.x += (dx / dist) * step;
+      p.y += (dy / dist) * step;
+      return true;
+    });
+  }
+
+  // Hiper-geçiş bitmeden yetişemeyen kalan kristallerin hepsini anında topla
+  collectAllPickups() {
+    this.pickupPool.updateAll(0, (p) => {
+      p.magnetized = true;
+      this.applyPickup(p);
+      return false;
+    });
+  }
+
   applyPickup(p) {
     let xpVal = p.xpVal || window.GAME_CONFIG.XP.GEM_VALUE;
     if (this.buffs && this.buffs.magnet20 > 0) {
@@ -1125,6 +1158,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
         const targetY = this.H * 0.74;
         this.player.x = tr.startX + (targetX - tr.startX) * ease;
         this.player.y = tr.startY + (targetY - tr.startY) * ease;
+        this.pullPickupsToPlayer(dt, 1500);
         if (t >= 1) {
           tr.phase = 'warp_boost';
           tr.timer = 0;
@@ -1135,7 +1169,9 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
         this.player.x = this.W * 0.5;
         this.player.y -= 2300 * dt;
         tr.alpha = Math.min(1, tr.timer / 0.62);
+        this.pullPickupsToPlayer(dt, 2600);
         if (tr.timer >= 0.68) {
+          this.collectAllPickups();
           tr.alpha = 1;
           tr.timer = 0;
           this.waveDirector.stage = tr.nextStage;
@@ -1168,6 +1204,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     }
 
     // Oyun durduğunda (LEVELUP skill seçim ekranı, PRESTIGE, PAUSED, GAMEOVER) arka akan plan ve müzik tamamen durur
+    if (window.AudioManager) window.AudioManager.setMusicActive(this.state === 'PLAYING');
     if (this.state !== 'PLAYING') return;
 
     if (this.bossPhaseNotice && this.bossPhaseNotice.timer > 0) {
@@ -1334,8 +1371,12 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
         this.damageEnemy(e, e.burnDps * dt, true);
         if (!e._active) return false;
       }
+      if (e.acidTimer > 0 && e.acidDps > 0) {
+        this.damageEnemy(e, e.acidDps * dt, true);
+        if (!e._active) return false;
+      }
 
-      const moveDt = e.chillTimer > 0 ? dt * 0.58 : dt;
+      const moveDt = e.chillTimer > 0 ? dt * (1 - window.GAME_CONFIG.ELEMENTS.ice.slow) : dt;
       if (e.chillTimer > 0) e.chillTimer -= dt;
       if (e.acidTimer > 0) e.acidTimer -= dt;
       if (e.zapTimer > 0) e.zapTimer -= dt;
@@ -1407,7 +1448,8 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
 
     // XP Elmasları: En alta ulaştığında yok olmaz, mıknatısla oyuncuya çekilir ve otomatik yapışır!
     const touchR = window.GAME_CONFIG.PICKUPS.TOUCH_RADIUS || 56;
-    const bottomMagnetY = this.H - 115;
+    // Mıknatıs: kristalin alt kenarı ekranın en alt görünen kenarına değdiği an (erken çekip +%10 bonusu kaçırmasın)
+    const bottomMagnetY = this.H - (34 * window.GAME_CONFIG.ENTITY_SCALE) * 0.5;
 
     this.pickupPool.updateAll(dt, (p) => {
       p.age += dt;

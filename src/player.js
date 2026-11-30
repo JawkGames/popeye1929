@@ -290,6 +290,23 @@ window.PlayerController = class PlayerController {
     return thick ? 'bullet_super' : 'bullet_player';
   }
 
+  // Destek uçakları (Wingman + geçici filo) için oyuncunun o anki en gelişmiş ana mermisi
+  getSupportShot() {
+    const cfg = window.GAME_CONFIG;
+    const lanes = cfg.WEAPON_LADDER[this.weaponLevel] || 'T';
+    const thick = lanes.indexOf('K') !== -1;
+    const w = thick ? cfg.WEAPON_THICK : cfg.WEAPON_THIN;
+    const sizeScale = 1 + this.hasSkill('giant_bullets') * 0.35;
+    const spdScale = 1 + this.hasSkill('bullet_speed_up') * 0.40;
+    return {
+      thick,
+      frame: this.getMainProjectileFrame(thick),
+      w: w.w * sizeScale,
+      h: w.h * sizeScale,
+      speed: w.speed * spdScale
+    };
+  }
+
   buildBulletOpts(extra = null) {
     return {
       pierce: (extra && extra.pierce !== undefined) ? extra.pierce : (this.hasSkill('piercing_shot') ? 2 : 0),
@@ -407,10 +424,12 @@ window.PlayerController = class PlayerController {
         this.tempWingFireTimer -= dt;
         if (this.tempWingFireTimer <= 0) {
           this.tempWingFireTimer = wCfg.FIRE_INTERVAL / Math.max(1, rateMult * 0.85);
+          const shot = this.getSupportShot();
           const tdmg = wCfg.DAMAGE * 1.45 * this.getTotalDamageMult();
+          const tOpts = this.buildBulletOpts();
           for (let i = 0; i < this.tempWingmen.length; i++) {
             const tw = this.tempWingmen[i];
-            this.game.spawnPlayerBullet(tw.x, tw.y - 22, 0, -900, tdmg, 'bullet_super', 22, 42, 0, this.buildBulletOpts());
+            this.game.spawnPlayerBullet(tw.x, tw.y - 22 * window.GAME_CONFIG.ENTITY_SCALE, 0, -shot.speed, tdmg, shot.frame, shot.w, shot.h, 0, tOpts);
           }
         }
       }
@@ -436,19 +455,19 @@ window.PlayerController = class PlayerController {
       this.wingmanFireTimer -= dt;
       if (this.wingmanFireTimer <= 0) {
         this.wingmanFireTimer = wCfg.FIRE_INTERVAL / rateMult;
-        const thick = this.weaponLevel >= window.GAME_CONFIG.WINGMAN_THICK_LEVEL;
+        const shot = this.getSupportShot();
         const bOpts = this.buildBulletOpts();
         for (let i = 0; i < this.wingmen.length; i++) {
           const wm = this.wingmen[i];
           this.game.spawnPlayerBullet(
             wm.x,
-            wm.y - 20,
+            wm.y - 20 * window.GAME_CONFIG.ENTITY_SCALE,
             0,
-            -860,
-            wCfg.DAMAGE * (thick ? 1.7 : 1) * (this.getTotalDamageMult() + this.wingBonus),
-            thick ? 'bullet_super' : 'bullet_player',
-            thick ? 28 : 18,
-            thick ? 28 : 34,
+            -shot.speed,
+            wCfg.DAMAGE * (shot.thick ? 1.7 : 1) * (this.getTotalDamageMult() + this.wingBonus),
+            shot.frame,
+            shot.w,
+            shot.h,
             0,
             bOpts
           );

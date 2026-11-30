@@ -19,7 +19,29 @@ window.AudioManager = {
     bossShoot: { all: [0.90, 0.97, 1.03, 1.10], pool: [] }
   },
 
-  // Müzik Sequencer Durumu
+  // Dosya tabanlı müzik ve özel efektler (CC0 — assets/audio/CREDITS.md). Yüklenene kadar sentez müzik çalar.
+  SAMPLES: {
+    stage1: 'assets/audio/music_stage1.ogg',
+    stage2: 'assets/audio/music_stage2.ogg',
+    stage3: 'assets/audio/music_stage3.ogg',
+    stage4: 'assets/audio/music_stage4.ogg',
+    stage5: 'assets/audio/music_stage5.ogg',
+    boss: 'assets/audio/music_boss.ogg',
+    win: 'assets/audio/sfx_win.ogg',
+    lose: 'assets/audio/sfx_lose.ogg',
+    bossKill: 'assets/audio/sfx_boss_kill.ogg',
+    death: 'assets/audio/sfx_death.ogg'
+  },
+  STAGE_MUSIC: ['stage1', 'stage2', 'stage3', 'stage4', 'stage5'],
+  MUSIC_VOLUME: 0.42,
+  SFX_SAMPLE_VOLUME: { win: 0.7, lose: 0.7, bossKill: 0.85, death: 0.8 },
+  buffers: {},
+  samplesRequested: false,
+  music: null,          // { key, src, gain, startedAt, offset }
+  musicOffsets: {},     // parça başına kaldığı yer (duraklat/devam)
+  musicGain: null,
+
+  // Müzik Sequencer Durumu (dosya müzik yüklenmeden önce yedek sentez müzik)
   musicStep: 0,
   musicTimer: 0,
   currentStageThemes: [
@@ -58,7 +80,89 @@ window.AudioManager = {
       for (let i = 0; i < sr; i++) {
         data[i] = Math.random() * 2 - 1;
       }
+      this.loadSamples();
     } catch (e) {}
+  },
+
+  // Tüm müzik/efekt dosyalarını arka planda indir ve çöz (oyunu bekletmez)
+  loadSamples() {
+    if (this.samplesRequested || !this.ctx) return;
+    this.samplesRequested = true;
+    Object.keys(this.SAMPLES).forEach((key) => {
+      fetch(this.SAMPLES[key])
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+        .then((ab) => new Promise((res, rej) => this.ctx.decodeAudioData(ab, res, rej)))
+        .then((buf) => { this.buffers[key] = buf; })
+        .catch((e) => console.warn('[Audio] yüklenemedi', key, e));
+    });
+  },
+
+  // Tek seferlik dosya efekti (kazandı / kaybetti / boss kesme / ölüm)
+  playSample(key, delay = 0) {
+    if (this.isSfxMuted()) return false;
+    this.init();
+    const buf = this.buffers[key];
+    if (!this.ctx || !buf) return false;
+    const src = this.ctx.createBufferSource();
+    const g = this.ctx.createGain();
+    g.gain.value = this.SFX_SAMPLE_VOLUME[key] || 0.7;
+    src.buffer = buf;
+    src.connect(g);
+    g.connect(this.ctx.destination);
+    src.start(this.ctx.currentTime + delay);
+    return true;
+  },
+
+  playBossKill() {
+    if (!this.playSample('bossKill')) this.playExplosion(true);
+    this.playSample('win', 0.9);
+  },
+
+  playDeath() {
+    if (!this.playSample('death')) this.playExplosion(true);
+    this.playSample('lose', 1.1);
+  },
+
+  // Dosya müziğini durdur (kaldığı yeri saklar)
+  stopFileMusic(fade = 0.25) {
+    const m = this.music;
+    if (!m || !this.ctx) return;
+    const dur = m.src.buffer.duration;
+    this.musicOffsets[m.key] = (m.offset + (this.ctx.currentTime - m.startedAt)) % dur;
+    const now = this.ctx.currentTime;
+    try {
+      m.gain.gain.cancelScheduledValues(now);
+      m.gain.gain.setValueAtTime(m.gain.gain.value, now);
+      m.gain.gain.linearRampToValueAtTime(0.0001, now + fade);
+      m.src.stop(now + fade + 0.02);
+    } catch (e) {}
+    this.music = null;
+  },
+
+  // Dosya müziğini başlat / parçayı değiştir (yumuşak geçiş, kaldığı yerden devam)
+  playFileMusic(key) {
+    if (this.music && this.music.key === key) return true;
+    const buf = this.buffers[key];
+    if (!buf || !this.ctx) return false;
+    this.stopFileMusic(0.6);
+    const src = this.ctx.createBufferSource();
+    const g = this.ctx.createGain();
+    src.buffer = buf;
+    src.loop = true;
+    src.connect(g);
+    g.connect(this.ctx.destination);
+    const now = this.ctx.currentTime;
+    const offset = key === 'boss' ? 0 : (this.musicOffsets[key] || 0);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(this.MUSIC_VOLUME, now + 0.8);
+    src.start(now, offset);
+    this.music = { key, src, gain: g, startedAt: now, offset };
+    return true;
+  },
+
+  // Oyun PLAYING değilse (duraklat, seviye seçimi, game over, reklam) dosya müziği durur
+  setMusicActive(active) {
+    if ((!active || this.isMusicMuted()) && this.music) this.stopFileMusic();
   },
 
   pullBag(bagKey) {
@@ -332,7 +436,15 @@ window.AudioManager = {
 
   // 10) Dinamik Bölüm ve Boss Arka Plan Müziği (Oyun PLAYING durumundayken akar, durunca durur)
   updateMusic(dt, stageNum, isBossActive) {
-    if (this.isMusicMuted() || !this.ctx || this.ctx.state !== 'running') return;
+    if (this.isMusicMuted() || !this.ctx || this.ctx.state !== 'running') {
+      this.setMusicActive(false);
+      return;
+    }
+
+    // Dosya müziği hazırsa onu çal (bölüme göre 5 parça döner, boss'ta boss parçası)
+    const fileKey = isBossActive ? 'boss' : this.STAGE_MUSIC[(Math.max(1, stageNum) - 1) % this.STAGE_MUSIC.length];
+    if (this.playFileMusic(fileKey)) return;
+    if (this.music) this.stopFileMusic(); // yeni parça henüz yüklenmediyse eskisini sustur, sentez çalsın
 
     const theme = isBossActive
       ? this.bossTheme

@@ -130,18 +130,18 @@ window.SkillSystem = {
     // --- 25..32: ELEMENTLER VE VURUŞ ETKİLERİ ---
     {
       id: 'fire_rounds', can: 'can_fire', color: '#ff6333', max: 1,
-      tr: { name: 'EJDER ATEŞİ (NAPALM)', tag: 'ATEŞ ELEMENTİ', desc: 'Mermileri alev topuna çevirir; düşmanları tutuşturup 3 sn boyunca yakar!' },
-      en: { name: 'DRAGON NAPALM SHOTS', tag: 'FIRE ELEMENT', desc: 'Ignites enemies on hit, burning them for heavy damage over 3s!' }
+      tr: { name: 'EJDER ATEŞİ (NAPALM)', tag: 'ATEŞ ELEMENTİ', desc: 'Mermileri alev topuna çevirir; düşmanı 2 sn boyunca saldırı gücünün %50\'si/sn yakar!' },
+      en: { name: 'DRAGON NAPALM SHOTS', tag: 'FIRE ELEMENT', desc: 'Ignites enemies, burning 50% of your attack power per second for 2s!' }
     },
     {
       id: 'ice_rounds', can: 'can_ice', color: '#5ce1ff', max: 1,
-      tr: { name: 'BUZUL DONDURUCU ATIŞ', tag: 'BUZ ELEMENTİ', desc: 'Mermileri buz kristaline çevirir; düşmanları ve ateşlerini %40 yavaşlatır!' },
-      en: { name: 'FROST CRYO SHARDS', tag: 'ICE ELEMENT', desc: 'Chills enemies on hit, slowing their movement and fire rate by 40%!' }
+      tr: { name: 'BUZUL DONDURUCU ATIŞ', tag: 'BUZ ELEMENTİ', desc: 'Mermileri buz kristaline çevirir; düşmanları ve ateşlerini %25 yavaşlatır!' },
+      en: { name: 'FROST CRYO SHARDS', tag: 'ICE ELEMENT', desc: 'Chills enemies on hit, slowing their movement and fire rate by 25%!' }
     },
     {
       id: 'acid_rounds', can: 'can_acid', color: '#7dff4d', max: 1,
-      tr: { name: 'KOROZİF ASİT MERMİSİ', tag: 'ASİT ELEMENTİ', desc: 'Zehirli ıspanak asidi düşman zırhını eritir ve +%15 ekstra hasar verir!' },
-      en: { name: 'VENOM ACID ROUNDS', tag: 'ACID ELEMENT', desc: 'Corrosive spinach acid melts enemy armor for +15% bonus damage!' }
+      tr: { name: 'KOROZİF ASİT MERMİSİ', tag: 'ASİT ELEMENTİ', desc: 'Zehirli ıspanak asidi +%15 ekstra hasar verir ve 4 sn boyunca saldırı gücünün %25\'i/sn zehirler!' },
+      en: { name: 'VENOM ACID ROUNDS', tag: 'ACID ELEMENT', desc: 'Corrosive spinach acid deals +15% bonus damage and poisons for 25% of attack power per second over 4s!' }
     },
     {
       id: 'chain_lightning', can: 'can_lightning', color: '#ffe84d', max: 1,

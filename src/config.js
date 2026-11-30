@@ -1,6 +1,6 @@
 // Popeye 1929: Vertical Arcade SHMUP — Yapılandırma ve Sürüm Bilgisi
 window.GAME_CONFIG = {
-  VERSION: 'v0.047',
+  VERSION: 'v0.048',
   TITLE: 'POPEYE 1929: IRON ARMADA',
 
   // 9:16 Dikey Mobil Referans Çözünürlük (Tüm ekranlara responsive ölçeklenir)
@@ -22,6 +22,13 @@ window.GAME_CONFIG = {
 
   // Boss faz eşikleri (can oranı): Faz 2 ve Faz 3 (Öfke)
   BOSS_PHASES: [0.65, 0.30],
+
+  // Element etkileri (saldırı gücü = isabet eden merminin hasarı)
+  ELEMENTS: {
+    fire: { dpsMult: 0.50, duration: 2.0 },  // Ateş: saldırı gücünün %50'si/sn, 2 sn yakar
+    ice:  { slow: 0.25,    duration: 3.2 },  // Buz: hareket ve atış hızını %25 kırar
+    acid: { dpsMult: 0.25, duration: 4.0 }   // Zehir/Asit: saldırı gücünün %25'i/sn, 4 sn
+  },
 
   // Element ışık/çerçeve parlaması renkleri (öncelik sırasıyla; ilk aktif olan çizilir)
   ELEMENT_GLOW: [

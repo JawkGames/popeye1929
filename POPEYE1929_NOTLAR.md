@@ -2,10 +2,18 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.047`
+- **Güncel Sürüm:** `v0.048`
 - **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ) sıfırlanacak.
 - **Aktif Düşman Sayısı:** Toplam **93** aktif düşman (**42 normal düşman**, **51 benzersiz Boss**).
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## v0.048 — Mıknatıs, Müzik/Ses, Destek Uçağı Mermisi, Element Değerleri, Game Over Prestij Hedefi, Hiper-Geçiş Toplama
+- **XP mıknatısı:** Kaçan kristal, alt kenarı ekranın en alt görünen kenarına değince mıknatıslanır (eskiden `H - 115`'te erken başlıyordu; elle toplama +%10 bonusu artık kaçmıyor).
+- **Müzik & ses (`src/audio.js`, `assets/audio/`, kaynaklar `assets/audio/CREDITS.md`, hepsi CC0):** Bölüm müzikleri 5 parça döner (Juhani Junkala Level 1–3, Stage 1–2), boss'ta Boss Fight parçası; duraklat/seviye seçimi/game over/reklamda müzik durur, parça kaldığı yerden devam eder, geçişler yumuşak. Özel efektler: boss kesme (uzun patlama + kazandı jingle'ı), ölüm (patlama + kaybetti jingle'ı). Dosyalar yüklenene kadar eski sentez müzik/efekt yedek olarak çalar.
+- **Destek uçakları:** Wingman ve geçici filo oyuncunun o anki en gelişmiş ana mermisini atar (`getSupportShot`: merdivende kalın varsa kalın, element mermisi görseli, dev mermi/mermi hızı yetenekleri dahil).
+- **Elementler (`ELEMENTS`):** Buz hareket+atış hızını %25 kırar; Ateş saldırı gücünün %50'si/sn, 2 sn; Zehir/Asit saldırı gücünün %25'i/sn, 4 sn (asidin mevcut +%15 ekstra hasarı korunuyor). Yetenek açıklamaları güncellendi.
+- **Game Over:** Sıradaki ulaşılamayan prestij (P numarası, bölümü, kaç bölüm kaldığı) ve o prestijde açılacak uçak görseli gösterilir.
+- **Hiper-geçiş:** Bölüm sonu fişek uçuşunda ekrandaki tüm XP kristalleri oyuncuya çekilir; yetişemeyenler geçiş bitince anında toplanır.
 
 ## v0.047 — Herkes %25 Büyütüldü
 - `ENTITY_SCALE` 0.5 → 0.625; oyuncu (`WIDTH 48, HEIGHT 54, HITBOX 11`), yardımcı uçak (`DRAW_H 30`, ofsetler), geçici jetler, XP toplama yarıçapı (`35`), düşmanlar, Boss, oyuncu mermileri, iri düşman mermileri, efektler, kalkan, yörünge, lazer %25 büyüdü. İnce düşman mermileri değişmedi.
