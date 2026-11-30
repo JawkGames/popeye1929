@@ -2,10 +2,18 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.049`
+- **Güncel Sürüm:** `v0.050`
 - **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ) sıfırlanacak.
 - **Aktif Düşman Sayısı:** Toplam **93** aktif düşman (**42 normal düşman**, **51 benzersiz Boss**).
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## v0.050 — AdMob Google Kurallarına Uygun Düzen (src/ads.js = www/src/ads.js)
+- **AB İzin Penceresi (UMP/GDPR):** `ad.initialize()` sonrası, hiçbir reklam yüklenmeden önce `requestConsentInfo()`; `isConsentFormAvailable && status === 'REQUIRED'` ise `showConsentForm()`. Kendi try/catch'inde; hata olursa reklam yüklemeye devam.
+- **Ortak sistem:** 3 reklam türü (`rewarded` Ödüllü Video, `rewardedInterstitial` Ödüllü Geçiş, `interstitial` Geçiş) `Ads.TYPES` verisinden tek `load` / `showType` / `finish` fonksiyonlarını kullanır.
+- **Yükleme:** Tür başına `loading` bayrağı (aynı anda tek istek), zaten yüklüyse yeni istek yok. Hata olursa 30 sn → 60 → 120 … en fazla 5 dk ikiye katlanarak tekrar; başarıda sıfırlanır.
+- **Kapanış olayları:** Ses geri açma + yeni yükleme `...Dismissed` / `...FailedToShow` olaylarında (ayrıca 150 sn güvenlik zaman aşımı). Ödül sadece `onRewardedVideoAdReward` / `onRewardedInterstitialAdReward` geldiyse verilir.
+- **Geçiş reklamı yeri:** Boss ölürken (oyun akarken) gösterilmiyor artık; bölüm geçişinin karanlık bekleme anında (`hold`, prestij geçişlerinde değil) ve Game Over'da "Yeniden Başla"da gösterilir, kapanınca devam edilir. 90 sn aralık kuralı sürüyor. Oyuncunun ömür boyu ilk 2 bölümünde (`popeye1929_stages_cleared` < 2) geçiş reklamı yok. Molada reklam hazır değilse beklemeden atlanır.
+- `ADMOB.IS_TEST: false`, gerçek kimlikler. Tarayıcıda (Capacitor yok) reklamsız simülasyon aynen çalışır (ödüllüler direkt ödül verir, geçiş reklamı atlanır).
 
 ## v0.049 — Kullanılmayan Buton Görselleri Silindi
 - `ui_icons_atlas.png` içindeki hiç kullanılmayan sarı/altın çerçeveli butonlar (`icon_pause`, `icon_sound_on/off`, `icon_fullscreen`, `icon_lang`, `icon_play`) ve `btn_gold` görselden silindi, atlas kayıtları kaldırıldı (dosya 1,59 MB → 0,64 MB). Oyundaki asıl butonlar lacivert `ui_button`.

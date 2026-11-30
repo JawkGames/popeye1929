@@ -694,7 +694,7 @@ window.WaveDirector = class WaveDirector {
     }
 
     this.game.addScore(b.score, bx, by);
-    if (window.Ads) window.Ads.showInterstitial();
+    if (window.Ads) window.Ads.noteStageCleared();
     this.game.addFloatText(window.I18N.t('STAGE_CLEAR'), bx, by - 40, '#ffe047', 26);
 
     // Sonsuz Bölüm Sayacı + Her PRESTIGE_EVERY Boss'ta (6, 11, 16...) Prestij + Her Boss Sonrası Ganimet Teklifi

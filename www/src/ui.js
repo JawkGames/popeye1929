@@ -242,8 +242,13 @@ window.UIManager = class UIManager {
         return true;
       }
       if (this.hitRect(px, py, this.btnSecondary)) {
-        window.Ads.showInterstitial();
-        this.game.requestNewRun(false);
+        // Ölüp yeniden başlarken doğal mola: geçiş reklamı kapanınca yeni oyun başlar
+        if (this.adBusy) return true;
+        this.adBusy = true;
+        window.Ads.showInterstitial().catch(() => {}).then(() => {
+          this.adBusy = false;
+          if (this.game.state === 'GAMEOVER') this.game.requestNewRun(false);
+        });
         return true;
       }
     }

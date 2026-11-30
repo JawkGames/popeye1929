@@ -1188,10 +1188,15 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
             return;
           }
           tr.phase = 'hold';
+          // Doğal mola: ekran kararmışken geçiş reklamı (kurallar Ads.showInterstitial içinde); kapanana kadar bekle
+          if (window.Ads) {
+            tr.adWait = true;
+            window.Ads.showInterstitial().catch(() => {}).then(() => { tr.adWait = false; tr.timer = Math.min(tr.timer, 0.6); });
+          }
         }
       } else if (tr.phase === 'hold') {
         tr.alpha = 1;
-        if (tr.timer >= 1.35) {
+        if (!tr.adWait && tr.timer >= 1.35) {
           tr.phase = 'in';
           tr.timer = 0;
         }
