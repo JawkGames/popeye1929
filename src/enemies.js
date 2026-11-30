@@ -104,9 +104,15 @@ window.WaveDirector = class WaveDirector {
     return 1 + (this.stage - 1) * 0.28;
   }
 
-  // Her yeni bölüm bir öncekinden %10 daha uzun (2x temel uzunluğun üstüne)
+  // Her yeni bölüm bir öncekinden STAGE_LENGTH_STEP (%5) daha uzun (2x temel uzunluğun üstüne)
   getStageTimeScale() {
-    return 1 + (this.stage - 1) * 0.10;
+    return 1 + (this.stage - 1) * window.GAME_CONFIG.STAGE_LENGTH_STEP;
+  }
+
+  // Boss can oranına göre faz (1, 2, 3=Öfke) — eşikler GAME_CONFIG.BOSS_PHASES
+  static getBossPhase(hpRatio) {
+    const ph = window.GAME_CONFIG.BOSS_PHASES;
+    return hpRatio > ph[0] ? 1 : (hpRatio > ph[1] ? 2 : 3);
   }
 
   // Her yeni bölümde düşman/Boss XP ödülü +%5 artar
@@ -357,7 +363,7 @@ window.WaveDirector = class WaveDirector {
     if (!base) return null;
     const mult = this.getDifficultyMult();
     // Düşman boyutları 1'den 50+'ya kadar çok hafif oranlı büyür
-    const sizeMult = Math.min(1.85, 1 + (this.stage - 1) * 0.008);
+    const sizeMult = Math.min(1.85, 1 + (this.stage - 1) * 0.008) * window.GAME_CONFIG.ENTITY_SCALE;
 
     const e = this.game.enemyPool.acquire();
     e.type = type;
@@ -384,6 +390,9 @@ window.WaveDirector = class WaveDirector {
     e.burnTimer = 0;
     e.burnDps = 0;
     e.chillTimer = 0;
+    e.acidTimer = 0;
+    e.zapTimer = 0;
+    e.critTextCd = 0;
 
     e.pattern = opts.pattern || 'v_formation';
     e.age = opts.age || 0;
@@ -501,7 +510,8 @@ window.WaveDirector = class WaveDirector {
     boss.y = -130;
     // Boss boyutu ve canı tamamen bölüme göre monoton artar (15'te 1'e dönerken asla küçülmez/zayıflamaz)
     const maxBossW = window.GAME_CONFIG.WIDTH;
-    boss.w = Math.min(maxBossW, Math.round(206 + (this.stage - 1) * 4.5));
+    const S = window.GAME_CONFIG.ENTITY_SCALE;
+    boss.w = Math.min(maxBossW * S, Math.round((206 + (this.stage - 1) * 4.5) * S));
     const aspectH = (base.h || 182) / Math.max(1, base.w || 206);
     const aspectR = (base.radius || 82) / Math.max(1, base.w || 206);
     boss.h = Math.round(boss.w * aspectH);
@@ -520,6 +530,9 @@ window.WaveDirector = class WaveDirector {
     boss.burnTimer = 0;
     boss.burnDps = 0;
     boss.chillTimer = 0;
+    boss.acidTimer = 0;
+    boss.zapTimer = 0;
+    boss.critTextCd = 0;
 
     boss.age = 0;
     boss.phase = 1;
@@ -553,15 +566,18 @@ window.WaveDirector = class WaveDirector {
       return;
     }
 
+    // Boss gövdesine göre ölçekli ofsetler (boss küçülünce namlu/patlama noktaları da orantılı)
+    const k = b.w / 206;
     const hpRatio = b.hp / b.maxHp;
-    const newPhase = hpRatio > 0.65 ? 1 : (hpRatio > 0.30 ? 2 : 3);
+    const newPhase = WaveDirector.getBossPhase(hpRatio);
     if (newPhase !== b.phase) {
       b.phase = newPhase;
       this.game.addScreenShake(14, 0.55);
-      this.game.spawnExplosion(b.x - 55, b.y + 20, 95);
-      this.game.spawnExplosion(b.x + 55, b.y + 20, 95);
+      this.game.spawnExplosion(b.x - 55 * k, b.y + 20 * k, 95);
+      this.game.spawnExplosion(b.x + 55 * k, b.y + 20 * k, 95);
       const phaseXp = Math.round((b.xpReward || 360) * 0.22);
-      this.game.spawnPickup(b.x, b.y + 60, 'xp_gem', phaseXp);
+      this.game.spawnPickup(b.x, b.y + 60 * k, 'xp_gem', phaseXp);
+      if (this.game.showBossPhaseNotice) this.game.showBossPhaseNotice(newPhase);
     }
 
     const moveSpeed = b.phase === 1 ? 1.15 : (b.phase === 2 ? 1.65 : 2.25);
@@ -571,9 +587,9 @@ window.WaveDirector = class WaveDirector {
     b.attackTimer -= dt;
     if (b.attackTimer <= 0) {
       if (window.AudioManager) window.AudioManager.playBossShoot();
-      const leftBarrelX = b.x - 52;
-      const rightBarrelX = b.x + 52;
-      const barrelY = b.y + 76;
+      const leftBarrelX = b.x - 52 * k;
+      const rightBarrelX = b.x + 52 * k;
+      const barrelY = b.y + 76 * k;
       const b1 = b.bullet1 || 'bullet_enemy_dart';
       const b2 = b.bullet2 || 'bullet_enemy_orb';
 
@@ -631,12 +647,12 @@ window.WaveDirector = class WaveDirector {
       if (b.droneTimer <= 0) {
         b.droneTimer = b.phase === 2 ? 6.5 : 4.8;
         const roster = this.getStageRoster();
-        this.spawnEnemy(roster.diver, b.x - 105, b.y + 30, {
+        this.spawnEnemy(roster.diver, b.x - 105 * k, b.y + 30 * k, {
           pattern: 'kamikaze_dive',
           lockedAngle: Math.PI * 0.5,
           speed: 220
         });
-        this.spawnEnemy(roster.diver, b.x + 105, b.y + 30, {
+        this.spawnEnemy(roster.diver, b.x + 105 * k, b.y + 30 * k, {
           pattern: 'kamikaze_dive',
           lockedAngle: Math.PI * 0.5,
           speed: 220
@@ -679,9 +695,10 @@ window.WaveDirector = class WaveDirector {
     if (window.Ads) window.Ads.showInterstitial();
     this.game.addFloatText(window.I18N.t('STAGE_CLEAR'), bx, by - 40, '#ffe047', 26);
 
-    // Sonsuz Bölüm Sayacı + Her 10 Boss'ta (11, 21, 31...) Prestij + Her Boss Sonrası Ganimet Teklifi
+    // Sonsuz Bölüm Sayacı + Her PRESTIGE_EVERY Boss'ta (6, 11, 16...) Prestij + Her Boss Sonrası Ganimet Teklifi
     const nextStage = this.stage + 1;
-    const isPrestige = (nextStage > 1 && (nextStage - 1) % 10 === 0);
+    const pEvery = window.GAME_CONFIG.PRESTIGE_EVERY;
+    const isPrestige = (nextStage > 1 && (nextStage - 1) % pEvery === 0);
     this.stageTime = 0;
     this.bossSpawned = false;
     this.waveTimer = 2.8;

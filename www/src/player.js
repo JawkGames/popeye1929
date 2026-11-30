@@ -79,13 +79,13 @@ window.PlayerController = class PlayerController {
 
   activateTempWingmen() {
     this.tempWingmen = [
-      { ox: -86, oy: 34, x: this.x - 86, y: this.y + 34, vx: 0, bobPhase: 0.7 },
-      { ox:  86, oy: 34, x: this.x + 86, y: this.y + 34, vx: 0, bobPhase: 2.3 }
+      { ox: -43, oy: 17, x: this.x - 43, y: this.y + 17, vx: 0, bobPhase: 0.7 },
+      { ox:  43, oy: 17, x: this.x + 43, y: this.y + 17, vx: 0, bobPhase: 2.3 }
     ];
     this.tempWingFireTimer = 0.1;
   }
 
-  // Her 10 Boss'ta Bir (11, 21, 31...) Prestij: Düşman çarpanına göre (veya reklamla +1x) Can & Saldırı + Yetenekler Sıfırlanır
+  // Her PRESTIGE_EVERY (5) Boss'ta Bir (6, 11, 16...) Prestij: Düşman çarpanına göre (veya reklamla +1x) Can & Saldırı + Yetenekler Sıfırlanır
   applyPrestige(targetMult) {
     this.prestigeCount = (this.prestigeCount || 0) + 1;
     const m = Math.max(2, Number(targetMult) || 4);
@@ -184,16 +184,17 @@ window.PlayerController = class PlayerController {
       if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') this.keys.right = true;
       if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') this.keys.up = true;
       if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') this.keys.down = true;
-      // Deneme Kısayolları: P = Sonraki Bölüm, O = Önceki Bölüm, L = O Bölümün Boss'u Gelsin
-      if (e.key === 'p' || e.key === 'P') {
+      // Deneme Kısayolları (sadece tarayıcıda, Android uygulamasında kapalı): P = Sonraki Bölüm, O = Önceki Bölüm, L = Boss
+      const debugKeys = !(this.game.ui && this.game.ui.isNativeAndroid);
+      if (debugKeys && (e.key === 'p' || e.key === 'P')) {
         if (this.game.debugStepStage) this.game.debugStepStage(1);
         return;
       }
-      if (e.key === 'o' || e.key === 'O') {
+      if (debugKeys && (e.key === 'o' || e.key === 'O')) {
         if (this.game.debugStepStage) this.game.debugStepStage(-1);
         return;
       }
-      if (e.key === 'l' || e.key === 'L') {
+      if (debugKeys && (e.key === 'l' || e.key === 'L')) {
         if (this.game.debugSpawnCurrentBoss) this.game.debugSpawnCurrentBoss();
         return;
       }
@@ -301,6 +302,7 @@ window.PlayerController = class PlayerController {
       burn: this.hasSkill('fire_rounds'),
       chill: this.hasSkill('ice_rounds'),
       lightning: this.hasSkill('chain_lightning'),
+      acid: this.hasSkill('acid_rounds'),
       boomerang: Boolean(extra && extra.boomerang),
       spinSpeed: (extra && extra.spinSpeed) || 0,
       growRate: (extra && extra.growRate) || 0
@@ -458,10 +460,11 @@ window.PlayerController = class PlayerController {
   fireMainWeapon() {
     const cfg = window.GAME_CONFIG;
     const lanes = cfg.WEAPON_LADDER[this.weaponLevel] || 'T';
-    const baseY = this.y - 36;
+    const PS = cfg.ENTITY_SCALE; // namlu konumları küçülen uçağın kanatlarına oturur
+    const baseY = this.y - 36 * PS;
     const n = lanes.length;
     const half = (n - 1) * 0.5;
-    const gap = n <= 2 ? 14 : 15;
+    const gap = (n <= 2 ? 14 : 15) * PS;
 
     const dmgMult = this.getTotalDamageMult();
     const sizeScale = 1 + this.hasSkill('giant_bullets') * 0.35;
@@ -484,7 +487,7 @@ window.PlayerController = class PlayerController {
 
       this.game.spawnPlayerBullet(
         this.x + rel * gap,
-        baseY - (Math.abs(rel) < 1 ? 4 : 0),
+        baseY - (Math.abs(rel) < 1 ? 4 * PS : 0),
         Math.sin(rad) * spd,
         -Math.cos(rad) * spd,
         dmg,
@@ -507,8 +510,8 @@ window.PlayerController = class PlayerController {
     for (let d = 1; d <= diagLvl; d++) {
       const deg = 14 + d * 8;
       const rad = (deg * Math.PI) / 180;
-      this.game.spawnPlayerBullet(this.x - 16, baseY, -Math.sin(rad) * baseSpd, -Math.cos(rad) * baseSpd, baseDmg, baseFrame, bw, bh, -rad, bOpts);
-      this.game.spawnPlayerBullet(this.x + 16, baseY, Math.sin(rad) * baseSpd, -Math.cos(rad) * baseSpd, baseDmg, baseFrame, bw, bh, rad, bOpts);
+      this.game.spawnPlayerBullet(this.x - 16 * PS, baseY, -Math.sin(rad) * baseSpd, -Math.cos(rad) * baseSpd, baseDmg, baseFrame, bw, bh, -rad, bOpts);
+      this.game.spawnPlayerBullet(this.x + 16 * PS, baseY, Math.sin(rad) * baseSpd, -Math.cos(rad) * baseSpd, baseDmg, baseFrame, bw, bh, rad, bOpts);
     }
 
     // 3) Geniş Yelpaze Barajı (fan_spread)
@@ -516,8 +519,8 @@ window.PlayerController = class PlayerController {
     for (let f = 1; f <= fanLvl; f++) {
       const deg = 18 + f * 9;
       const rad = (deg * Math.PI) / 180;
-      this.game.spawnPlayerBullet(this.x - 20, baseY + 4, -Math.sin(rad) * baseSpd, -Math.cos(rad) * baseSpd, baseDmg, baseFrame, bw, bh, -rad, bOpts);
-      this.game.spawnPlayerBullet(this.x + 20, baseY + 4, Math.sin(rad) * baseSpd, -Math.cos(rad) * baseSpd, baseDmg, baseFrame, bw, bh, rad, bOpts);
+      this.game.spawnPlayerBullet(this.x - 20 * PS, baseY + 4 * PS, -Math.sin(rad) * baseSpd, -Math.cos(rad) * baseSpd, baseDmg, baseFrame, bw, bh, -rad, bOpts);
+      this.game.spawnPlayerBullet(this.x + 20 * PS, baseY + 4 * PS, Math.sin(rad) * baseSpd, -Math.cos(rad) * baseSpd, baseDmg, baseFrame, bw, bh, rad, bOpts);
     }
 
     // 4) Yan Kanat Topları (side_shot)
@@ -525,8 +528,8 @@ window.PlayerController = class PlayerController {
     if (sideLvl > 0) {
       const rad = (62 * Math.PI) / 180;
       const sDmg = baseDmg * (0.8 + sideLvl * 0.25);
-      this.game.spawnPlayerBullet(this.x - 28, this.y - 6, -Math.sin(rad) * baseSpd, -Math.cos(rad) * baseSpd, sDmg, baseFrame, bw, bh, -rad, bOpts);
-      this.game.spawnPlayerBullet(this.x + 28, this.y - 6, Math.sin(rad) * baseSpd, -Math.cos(rad) * baseSpd, sDmg, baseFrame, bw, bh, rad, bOpts);
+      this.game.spawnPlayerBullet(this.x - 28 * PS, this.y - 6 * PS, -Math.sin(rad) * baseSpd, -Math.cos(rad) * baseSpd, sDmg, baseFrame, bw, bh, -rad, bOpts);
+      this.game.spawnPlayerBullet(this.x + 28 * PS, this.y - 6 * PS, Math.sin(rad) * baseSpd, -Math.cos(rad) * baseSpd, sDmg, baseFrame, bw, bh, rad, bOpts);
     }
   }
 
@@ -545,12 +548,13 @@ window.PlayerController = class PlayerController {
         const tickDmg = (9 + (centerLaser + twinLaser + overLaser) * 4.5) * dmgMult;
         const beams = [];
         if (centerLaser > 0) {
-          beams.push({ x: this.x, halfW: (18 + centerLaser * 4) * beamScale });
+          beams.push({ x: this.x, halfW: (18 + centerLaser * 4) * beamScale * window.GAME_CONFIG.ENTITY_SCALE });
         }
         if (twinLaser > 0) {
-          const hw = (13 + twinLaser * 3) * beamScale;
-          beams.push({ x: this.x - 32, halfW: hw });
-          beams.push({ x: this.x + 32, halfW: hw });
+          const LS = window.GAME_CONFIG.ENTITY_SCALE;
+          const hw = (13 + twinLaser * 3) * beamScale * LS;
+          beams.push({ x: this.x - 32 * LS, halfW: hw });
+          beams.push({ x: this.x + 32 * LS, halfW: hw });
         }
         const enemies = this.game.enemyPool.activeList;
         for (let i = enemies.length - 1; i >= 0; i--) {
@@ -592,10 +596,10 @@ window.PlayerController = class PlayerController {
     if (sawLvl > 0) {
       this.sawTimer -= dt * rateMult;
       if (this.sawTimer <= 0) {
-        this.sawTimer = 0.82;
+        this.sawTimer = 0.41;
         this.game.spawnPlayerBullet(
-          this.x, this.y - 34, 0, -560,
-          28 * dmgMult * (1 + sawLvl * 0.2),
+          this.x, this.y - 17, 0, -1120,
+          14 * dmgMult * (1 + sawLvl * 0.2),
           'proj_sawblade', 46, 46, 0,
           this.buildBulletOpts({ pierce: 99, spinSpeed: 15, wallBounces: 2 + sawLvl })
         );
@@ -607,10 +611,10 @@ window.PlayerController = class PlayerController {
     if (waveLvl > 0) {
       this.waveTimer -= dt * rateMult;
       if (this.waveTimer <= 0) {
-        this.waveTimer = 0.90;
+        this.waveTimer = 0.45;
         this.game.spawnPlayerBullet(
-          this.x, this.y - 38, 0, -680,
-          30 * dmgMult * (1 + waveLvl * 0.2),
+          this.x, this.y - 19, 0, -1360,
+          15 * dmgMult * (1 + waveLvl * 0.2),
           'proj_wave', 68, 46, 0,
           this.buildBulletOpts({ pierce: 99, growRate: 52 })
         );
@@ -710,17 +714,18 @@ window.PlayerController = class PlayerController {
 
   getOrbitalPositions() {
     const res = [];
+    const S = window.GAME_CONFIG.ENTITY_SCALE;
     const orbLvl = this.hasSkill('orbital_orbs');
     if (orbLvl > 0) {
       const count = 3;
       for (let i = 0; i < count; i++) {
         const ang = this.orbitAngle + (i / count) * Math.PI * 2;
         res.push({
-          x: this.x + Math.cos(ang) * 66,
-          y: this.y + Math.sin(ang) * 66,
-          r: 20,
+          x: this.x + Math.cos(ang) * 66 * S,
+          y: this.y + Math.sin(ang) * 66 * S,
+          r: 20 * S,
           frame: 'orb_drone',
-          size: 32,
+          size: 32 * S,
           rot: ang,
           blocksBullets: true,
           dmg: 22 * this.getTotalDamageMult()
@@ -734,17 +739,17 @@ window.PlayerController = class PlayerController {
     if (ancLvl > 0) {
       const ANCHOR_ANGLES_DEG = [90, -90, 0, 180, 45, -135, -45, 135];
       const count = Math.min(ANCHOR_ANGLES_DEG.length, ancLvl);
-      const orbitDist = 128; // Uçaktan biraz daha uzakta geniş koruma yörüngesi
+      const orbitDist = 128 * S; // Uçaktan biraz daha uzakta geniş koruma yörüngesi
       for (let i = 0; i < count; i++) {
         const offsetRad = (ANCHOR_ANGLES_DEG[i] - 90) * (Math.PI / 180);
         const ang = this.orbitAngle * 1.35 + offsetRad;
         res.push({
           x: this.x + Math.cos(ang) * orbitDist,
           y: this.y + Math.sin(ang) * orbitDist,
-          r: 28,
+          r: 28 * S,
           frame: 'proj_anchor_new',
-          size: 54,
-          rot: ang + Math.PI * 0.5,
+          size: 54 * S,
+          rot: ang - Math.PI * 0.5, // 180° çevrildi: kancalı uç dışarı bakar
           blocksBullets: false,
           dmg: 34 * this.getTotalDamageMult()
         });
@@ -810,11 +815,12 @@ window.PlayerController = class PlayerController {
         window.Atlas.draw(ctx, 'proj_laser', bx, beamCy, bw, beamH, { alpha: 0.94 });
       };
       // Merkez lazer gövde/burun altından, yan lazerler tam kanat altından çıkar (uçak üstte çizilir)
-      if (centerLaser > 0) drawBeam(this.x, (30 + centerLaser * 5) * bScale, this.y - 16);
+      const LS = window.GAME_CONFIG.ENTITY_SCALE;
+      if (centerLaser > 0) drawBeam(this.x, (30 + centerLaser * 5) * bScale * LS, this.y - 16 * LS);
       if (twinLaser > 0) {
-        const tw = (20 + twinLaser * 4) * bScale;
-        drawBeam(this.x - 24, tw, this.y + 4);
-        drawBeam(this.x + 24, tw, this.y + 4);
+        const tw = (20 + twinLaser * 4) * bScale * LS;
+        drawBeam(this.x - 24 * LS, tw, this.y + 4 * LS);
+        drawBeam(this.x + 24 * LS, tw, this.y + 4 * LS);
       }
     }
 
@@ -843,52 +849,28 @@ window.PlayerController = class PlayerController {
 
     // 32 karenin (8 kademe x center/left/right/wing) işaretli pembe egzoz noktalarından piksel piksel çıkarılmış tam koordinatları
     const EXACT_NOZZLES = {
-      player_t0_center: [{x:-0.113,y:0.353,w:0.059}, {x:0.109,y:0.353,w:0.059}],
-      player_t0_left:   [{x:-0.005,y:0.314,w:0.076}, {x:-0.231,y:0.333,w:0.076}],
-      player_t0_right:  [{x:-0.024,y:0.294,w:0.078}, {x:0.202,y:0.333,w:0.089}],
       wingman_t0:       [{x:-0.015,y:0.324,w:0.085}],
 
-      player_t1_center: [{x:0.187,y:0.310,w:0.059}, {x:-0.209,y:0.319,w:0.067}],
-      player_t1_left:   [{x:0.055,y:0.281,w:0.076}, {x:-0.283,y:0.357,w:0.087}],
-      player_t1_right:  [{x:-0.095,y:0.271,w:0.078}, {x:0.254,y:0.357,w:0.089}],
       wingman_t1:       [{x:-0.004,y:0.338,w:0.085}],
 
-      player_t2_center: [{x:0.183,y:0.314,w:0.059}, {x:-0.205,y:0.324,w:0.059}],
-      player_t2_left:   [{x:0.070,y:0.245,w:0.076}, {x:-0.256,y:0.363,w:0.076}],
-      player_t2_right:  [{x:-0.120,y:0.225,w:0.078}, {x:0.229,y:0.343,w:0.078}],
       wingman_t2:       [{x:-0.206,y:0.275,w:0.074}, {x:0.188,y:0.275,w:0.074}],
 
-      player_t3_center: [{x:-0.160,y:0.274,w:0.059}, {x:0.144,y:0.283,w:0.050}, {x:-0.008,y:0.302,w:0.050}],
-      player_t3_left:   [{x:0.027,y:0.217,w:0.065}, {x:-0.157,y:0.302,w:0.065}, {x:-0.280,y:0.330,w:0.076}],
-      player_t3_right:  [{x:-0.074,y:0.217,w:0.078}, {x:0.252,y:0.321,w:0.089}, {x:0.126,y:0.330,w:0.067}],
       wingman_t3:       [{x:-0.007,y:0.264,w:0.064}],
 
-      player_t4_center: [{x:0.270,y:0.255,w:0.050}, {x:-0.294,y:0.264,w:0.059}],
-      player_t4_left:   [{x:0.106,y:0.170,w:0.065}, {x:-0.396,y:0.292,w:0.065}],
-      player_t4_right:  [{x:-0.143,y:0.170,w:0.078}, {x:0.383,y:0.302,w:0.078}],
       wingman_t4:       [{x:-0.006,y:0.321,w:0.074}],
 
-      player_t5_center: [{x:-0.005,y:0.350,w:0.059}],
-      player_t5_left:   [{x:-0.171,y:0.350,w:0.087}],
-      player_t5_right:  [{x:0.146,y:0.360,w:0.089}],
       wingman_t5:       [{x:-0.008,y:0.310,w:0.085}],
 
-      player_t6_center: [{x:0.176,y:0.276,w:0.059}, {x:-0.202,y:0.302,w:0.059}, {x:-0.004,y:0.397,w:0.059}],
-      player_t6_left:   [{x:0.059,y:0.224,w:0.065}, {x:-0.238,y:0.319,w:0.076}, {x:-0.126,y:0.371,w:0.076}],
-      player_t6_right:  [{x:-0.133,y:0.198,w:0.067}, {x:0.214,y:0.310,w:0.078}, {x:0.081,y:0.345,w:0.078}],
       wingman_t6:       [{x:-0.008,y:0.207,w:0.074}],
 
-      player_t7_center: [{x:-0.136,y:0.232,w:0.050}, {x:0.117,y:0.232,w:0.059}, {x:-0.007,y:0.297,w:0.050}],
-      player_t7_left:   [{x:-0.008,y:0.181,w:0.065}, {x:-0.252,y:0.261,w:0.087}, {x:-0.155,y:0.304,w:0.065}],
-      player_t7_right:  [{x:-0.008,y:0.152,w:0.067}, {x:0.259,y:0.210,w:0.078}, {x:0.159,y:0.261,w:0.078}],
       wingman_t7:       [{x:-0.193,y:0.159,w:0.074}, {x:0.169,y:0.159,w:0.074}, {x:-0.008,y:0.254,w:0.064}]
     };
 
     // Kodla yumuşak, puslu, titreşen çok katmanlı alev + akan duman/kıvılcım parçacıkları
-    const drawMistyNozzleFlames = (cx, cy, modelW, modelH, fKey, colorIdx, lenMult = 1, rot = 0) => {
-      const list = EXACT_NOZZLES[fKey];
+    // list: egzoz ağızları, pal: alev rengi (wingman'ler EXACT_NOZZLES, prestij uçakları PRESTIGE_PLANES verisini kullanır)
+    const drawMistyNozzleFlames = (cx, cy, modelW, modelH, list, pal, lenMult = 1, rot = 0) => {
       if (!list || list.length === 0) return;
-      const pal = TIER_FLAME_COLORS[colorIdx] || TIER_FLAME_COLORS[0];
+      pal = pal || TIER_FLAME_COLORS[0];
       const t = this.thrusterPulse;
 
       ctx.save();
@@ -901,8 +883,8 @@ window.PlayerController = class PlayerController {
         const nx = nz.x * modelW;
         const ny = nz.y * modelH;
         const flick = 0.86 + Math.sin(t * 1.9 + k * 2.1) * 0.14 + Math.cos(t * 3.7 + k) * 0.06;
-        const radX = Math.max(3.6, nz.w * modelW * 0.82);
-        const len = Math.max(18, modelH * 0.30 * lenMult) * flick;
+        const radX = Math.max(3.6 * window.GAME_CONFIG.ENTITY_SCALE, nz.w * modelW * 0.82);
+        const len = Math.max(18 * window.GAME_CONFIG.ENTITY_SCALE, modelH * 0.30 * lenMult) * flick;
         const sway = Math.sin(t * 2.6 + k * 1.7) * 1.6;
 
         // 1) Geniş yumuşak puslu dış hale (Misty outer glow)
@@ -971,10 +953,10 @@ window.PlayerController = class PlayerController {
       const wm = this.wingmen[i];
       const wRot = Math.max(-0.22, Math.min(0.22, wm.vx * 0.0008));
       const wfInfo = window.Atlas.FRAMES[wingFrame];
-      const wh = 48;
+      const wh = window.GAME_CONFIG.WINGMAN.DRAW_H;
       const ww = wfInfo ? Math.round(wh * (wfInfo.w / Math.max(1, wfInfo.h))) : 48;
       window.Atlas.draw(ctx, wingFrame, wm.x, wm.y, ww, wh, { rotation: wRot });
-      drawMistyNozzleFlames(wm.x, wm.y, ww, wh, wingFrame, tier, 0.92, wRot);
+      drawMistyNozzleFlames(wm.x, wm.y, ww, wh, EXACT_NOZZLES[wingFrame], TIER_FLAME_COLORS[tier], 0.92, wRot);
     }
     const tempTier = Math.min(7, tier + 1);
     const tempWFrame = `wingman_t${tempTier}`;
@@ -982,10 +964,10 @@ window.PlayerController = class PlayerController {
       const tw = this.tempWingmen[i];
       const wRot = Math.max(-0.22, Math.min(0.22, tw.vx * 0.0008));
       const wfInfo = window.Atlas.FRAMES[tempWFrame];
-      const wh = 48;
+      const wh = window.GAME_CONFIG.WINGMAN.DRAW_H;
       const ww = wfInfo ? Math.round(wh * (wfInfo.w / Math.max(1, wfInfo.h))) : 48;
       window.Atlas.draw(ctx, tempWFrame, tw.x, tw.y, ww, wh, { rotation: wRot });
-      drawMistyNozzleFlames(tw.x, tw.y, ww, wh, tempWFrame, tempTier, 0.92, wRot);
+      drawMistyNozzleFlames(tw.x, tw.y, ww, wh, EXACT_NOZZLES[tempWFrame], TIER_FLAME_COLORS[tempTier], 0.92, wRot);
     }
 
     // 3) Motor Alevleri ve Bölüm Sonu Kesintisiz Ateşli Fişek İzi (Sadece Arkada, Geçtiği Yerde, Sıfır Aralık!)
@@ -1019,22 +1001,27 @@ window.PlayerController = class PlayerController {
         ctx.restore();
       }
     }
-    const shipPrefix = `player_t${tier}_`;
-    let frameKey = shipPrefix + 'center';
+    // 16 Prestij Uçağı: her prestijde sıradaki uçak (P0..P15)
+    const planes = window.PRESTIGE_PLANES;
+    const planeIdx = Math.min(planes.length - 1, this.prestigeCount || 0);
+    const plane = planes[planeIdx];
+    const shipPrefix = `player_pr${planeIdx}_`;
+    let bankKey = 'center';
     let bankDir = 0;
-    if (this.vx < -this.cfg.BANK_THRESHOLD) { frameKey = shipPrefix + 'left'; bankDir = -1; }
-    else if (this.vx > this.cfg.BANK_THRESHOLD) { frameKey = shipPrefix + 'right'; bankDir = 1; }
+    if (this.vx < -this.cfg.BANK_THRESHOLD) { bankKey = 'left'; bankDir = -1; }
+    else if (this.vx > this.cfg.BANK_THRESHOLD) { bankKey = 'right'; bankDir = 1; }
+    const frameKey = shipPrefix + bankKey;
 
     // 3D yatışta görselin dar en/boy oranını koruyarak bozulmadan çiz
     const fInfo = window.Atlas.FRAMES[frameKey];
-    const shipH = this.cfg.HEIGHT + 8;
-    const shipW = fInfo ? Math.round(shipH * (fInfo.w / Math.max(1, fInfo.h))) : (this.cfg.WIDTH + 8);
+    const shipH = this.cfg.HEIGHT + 4;
+    const shipW = fInfo ? Math.round(shipH * (fInfo.w / Math.max(1, fInfo.h))) : (this.cfg.WIDTH + 4);
 
     window.Atlas.draw(ctx, frameKey, this.x, this.y, shipW, shipH, {
       hitFlash: this.hitFlash
     });
     // İşaretlenmiş tam egzoz noktalarından o uçağın renginde puslu alev çıkar
-    drawMistyNozzleFlames(this.x, this.y, shipW, shipH, frameKey, tier, 1.0, 0);
+    drawMistyNozzleFlames(this.x, this.y, shipW, shipH, plane.nozzles ? plane.nozzles[bankKey] : null, plane.flame, 1.0, 0);
 
     // 4) Yörünge Küreleri ve Döner Çapalar (orbital_orbs & orbital_anchors)
     const orbitals = this.getOrbitalPositions();
@@ -1053,7 +1040,8 @@ window.PlayerController = class PlayerController {
       const shieldAlpha = this.shieldTimer < 1.5
         ? 0.45 + Math.sin(this.thrusterPulse * 1.5) * 0.35
         : 0.78;
-      window.Atlas.draw(ctx, 'shield_ring', this.x, this.y, 118, 118, {
+      const shS = 118 * window.GAME_CONFIG.ENTITY_SCALE;
+      window.Atlas.draw(ctx, 'shield_ring', this.x, this.y, shS, shS, {
         rotation: this.shieldAngle,
         alpha: shieldAlpha
       });

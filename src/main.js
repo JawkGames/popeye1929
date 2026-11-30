@@ -169,6 +169,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
         b.burn = (opts && opts.burn) || 0;
         b.chill = (opts && opts.chill) || 0;
         b.lightning = (opts && opts.lightning) || 0;
+        b.acid = (opts && opts.acid) || 0;
         b.boomerang = Boolean(opts && opts.boomerang);
         b.spinSpeed = (opts && opts.spinSpeed) || 0;
         b.growRate = (opts && opts.growRate) || 0;
@@ -195,7 +196,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
         fireRate: 2.0, fireTimer: 1.0, bulletSpeed: 300,
         bulletFrame: 'bullet_enemy_dart', attackStyle: 'single',
         hitFlash: 0, rotation: 0, isBoss: false,
-        burnTimer: 0, burnDps: 0, chillTimer: 0
+        burnTimer: 0, burnDps: 0, chillTimer: 0, acidTimer: 0, zapTimer: 0, critTextCd: 0
       }),
       null,
       36
@@ -371,7 +372,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     }
     const cur = (this.waveDirector && this.waveDirector.stage) || 1;
     const nextStage = Math.max(1, cur + dir);
-    const isPrestige = (dir > 0 && nextStage > 1 && (nextStage - 1) % 10 === 0);
+    const isPrestige = (dir > 0 && nextStage > 1 && (nextStage - 1) % window.GAME_CONFIG.PRESTIGE_EVERY === 0);
     this.enemyPool.clear();
     this.enemyBulletPool.clear();
     this.waveDirector.bossActive = null;
@@ -406,7 +407,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
       const raw = localStorage.getItem('popeye1929_best_prestige');
       if (!raw) return null;
       const obj = JSON.parse(raw);
-      if (obj && obj.prestigeCount > 0 && obj.stage >= 11 && obj.mult >= 2) {
+      if (obj && obj.prestigeCount > 0 && obj.stage >= window.GAME_CONFIG.PRESTIGE_EVERY + 1 && obj.mult >= 2) {
         return obj;
       }
     } catch (e) {}
@@ -414,7 +415,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
   }
 
   saveBestPrestige(stage, prestigeCount, mult) {
-    if (!prestigeCount || prestigeCount < 1 || stage < 11) return;
+    if (!prestigeCount || prestigeCount < 1 || stage < window.GAME_CONFIG.PRESTIGE_EVERY + 1) return;
     try {
       const prev = this.loadBestPrestige();
       if (!prev || stage > prev.stage || (stage === prev.stage && mult > prev.mult)) {
@@ -483,7 +484,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
   }
 
   getPrestigeBaseMult() {
-    const st = (this.waveDirector && this.waveDirector.stage) || 11;
+    const st = (this.waveDirector && this.waveDirector.stage) || (window.GAME_CONFIG.PRESTIGE_EVERY + 1);
     const enemyMult = 1 + (st - 1) * 0.28;
     return Math.max(2, Math.ceil(enemyMult));
   }
@@ -560,7 +561,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
       wingmen45:  { id: 'wingmen45',  icon: 'offer_wingmen',   titleKey: 'OFFER_WINGMEN_T',   descKey: 'OFFER_WINGMEN_D',   adType: 'quick', color: '#5ce1ff' },
       megabomb:   { id: 'megabomb',   icon: 'offer_bomb',      titleKey: 'OFFER_BOMB_T',      descKey: 'OFFER_BOMB_D',      adType: 'quick', color: '#ff5c4d' },
       boss_armor: { id: 'boss_armor', icon: 'offer_bossarmor', titleKey: 'OFFER_BOSSARMOR_T', descKey: 'OFFER_BOSSARMOR_D', adType: 'quick', color: '#54f0ff' },
-      free_skill: { id: 'free_skill', icon: 'offer_skill',     titleKey: 'OFFER_SKILL_T',     descKey: 'OFFER_SKILL_D',     adType: 'quick', color: '#ffe047' }
+      free_skill: { id: 'free_skill', icon: 'offer_skill',     titleKey: 'OFFER_SKILL_T',     descKey: 'OFFER_SKILL_D',     adType: 'video', color: '#ffe047' }
     };
     return defs[id] || null;
   }
@@ -870,12 +871,18 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     this.floatTextPool.acquire(text, x, y, color, size);
   }
 
+  // Oyuncu mermileri ENTITY_SCALE ile orantılı küçülür (çarpışma b.w'den hesaplandığı için hitbox da küçülür)
   spawnPlayerBullet(x, y, vx, vy, dmg, frame, w, h, rot = 0, opts = null) {
-    this.playerBulletPool.acquire(x, y, vx, vy, dmg, frame, w, h, rot, opts);
+    const S = window.GAME_CONFIG.ENTITY_SCALE;
+    this.playerBulletPool.acquire(x, y, vx, vy, dmg, frame, (w || 20) * S, (h || 42) * S, rot, opts);
   }
 
+  // Düşman/Boss mermileri: ince kıymık/ok tipleri aynı kalır, iri küre/ağır mermiler küçülür
   spawnEnemyBullet(x, y, vx, vy, dmg, frame, w, h, rot = 0) {
-    this.enemyBulletPool.acquire(x, y, vx, vy, dmg, frame, w, h, rot);
+    const cfg = window.GAME_CONFIG;
+    const thin = cfg.THIN_ENEMY_BULLETS.indexOf(frame || 'bullet_enemy_dart') !== -1;
+    const S = thin ? 1 : cfg.ENTITY_SCALE;
+    this.enemyBulletPool.acquire(x, y, vx, vy, dmg, frame, (w || 20) * S, (h || 32) * S, rot);
   }
 
   spawnPickup(x, y, type, xpVal) {
@@ -883,11 +890,40 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
   }
 
   spawnVfx(x, y, frame, size = 48, duration = 0.18) {
-    this.vfxPool.acquire(x, y, 'spark', frame, size, duration);
+    this.vfxPool.acquire(x, y, 'spark', frame, size * window.GAME_CONFIG.ENTITY_SCALE, duration);
   }
 
   spawnExplosion(x, y, size = 84) {
-    this.vfxPool.acquire(x, y, 'explosion', 'exp_1', size, 0.42);
+    this.vfxPool.acquire(x, y, 'explosion', 'exp_1', size * window.GAME_CONFIG.ENTITY_SCALE, 0.42);
+  }
+
+  // Element etkisindeki düşmanın çevresinde renkli ışık/çerçeve parlaması (hasar sayısı yazılmaz)
+  drawElementGlow(ctx, e) {
+    const EL = window.GAME_CONFIG.ELEMENT_GLOW;
+    let col = null;
+    for (let i = 0; i < EL.length; i++) {
+      if (e[EL[i].timer] > 0) { col = EL[i].rgb; break; }
+    }
+    if (!col) return;
+    const t = (performance.now() / 1000) + (e.x * 0.01);
+    const pulse = 0.55 + Math.sin(t * 9) * 0.25;
+    const r = Math.max(e.w, e.h) * 0.62;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(e.x, e.y, r * 0.45, e.x, e.y, r);
+    g.addColorStop(0, `rgba(${col}, 0)`);
+    g.addColorStop(0.72, `rgba(${col}, ${(0.55 * pulse).toFixed(3)})`);
+    g.addColorStop(1, `rgba(${col}, 0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Boss faz geçişi bildirimi (FAZ 2 / ÖFKE) — UI boss barının altında kısa süre gösterir
+  showBossPhaseNotice(phase) {
+    this.bossPhaseNotice = { phase, timer: 2.2, max: 2.2 };
   }
 
   findNearestEnemy(x, y, excludeEnemy = null, maxDist = 9999) {
@@ -953,6 +989,10 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
       finalDmg *= this.player.critMult;
       isCrit = true;
       this.spawnVfx(e.x, e.y, 'spark_crit', 52, 0.16);
+      if (!(e.critTextCd > 0)) {
+        e.critTextCd = 0.6;
+        this.addFloatText(window.I18N.t('CRIT_HIT'), e.x, e.y - e.h * 0.5 - 6, '#ffe047', 13);
+      }
     }
     if (!isDot && window.AudioManager) {
       window.AudioManager.playHit(isCrit);
@@ -979,7 +1019,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
       if (window.AudioManager) {
         window.AudioManager.playExplosion(e.w >= 95);
       }
-      this.spawnExplosion(e.x, e.y, Math.max(72, e.w * 1.1));
+      this.spawnExplosion(e.x, e.y, Math.max(72, e.w * 1.1 / window.GAME_CONFIG.ENTITY_SCALE));
       this.addScreenShake(5, 0.14);
       this.addScore(e.score, e.x, e.y);
 
@@ -1011,6 +1051,10 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
       e.chillTimer = 3.2;
     }
 
+    if (b.acid > 0) {
+      e.acidTimer = 2.5;
+    }
+
     if (b.explosive) {
       this.spawnExplosion(e.x, e.y, 76);
       const enemies = this.enemyPool.activeList;
@@ -1028,6 +1072,8 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     if (b.lightning > 0) {
       const nextTarget = this.findNearestEnemy(e.x, e.y, e, 240);
       if (nextTarget) {
+        nextTarget.zapTimer = 0.6;
+        e.zapTimer = 0.6;
         this.spawnVfx((e.x + nextTarget.x) * 0.5, (e.y + nextTarget.y) * 0.5, 'proj_lightning', 54, 0.18);
         this.damageEnemy(nextTarget, b.dmg * 0.65, true);
       }
@@ -1124,6 +1170,9 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     // Oyun durduğunda (LEVELUP skill seçim ekranı, PRESTIGE, PAUSED, GAMEOVER) arka akan plan ve müzik tamamen durur
     if (this.state !== 'PLAYING') return;
 
+    if (this.bossPhaseNotice && this.bossPhaseNotice.timer > 0) {
+      this.bossPhaseNotice.timer -= dt;
+    }
     if (this.xpHintTimer > 0) {
       this.xpHintTimer = Math.max(0, this.xpHintTimer - dt);
     }
@@ -1243,7 +1292,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
         if (!e._active || e === b.lastHitEnemy) continue;
         const dx = b.x - e.x;
         const dy = b.y - e.y;
-        const hitR = e.radius + Math.max(12, b.w * 0.35);
+        const hitR = e.radius + Math.max(12 * window.GAME_CONFIG.ENTITY_SCALE, b.w * 0.35);
         if (dx * dx + dy * dy <= hitR * hitR) {
           this.spawnVfx(b.x, b.y, 'spark_small', 40, 0.14);
           this.onBulletHitEnemy(b, e);
@@ -1288,6 +1337,9 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
 
       const moveDt = e.chillTimer > 0 ? dt * 0.58 : dt;
       if (e.chillTimer > 0) e.chillTimer -= dt;
+      if (e.acidTimer > 0) e.acidTimer -= dt;
+      if (e.zapTimer > 0) e.zapTimer -= dt;
+      if (e.critTextCd > 0) e.critTextCd -= dt;
 
       if (!e.isBoss) {
         window.Formations.updateEnemyPath(e, moveDt, this.player);
@@ -1335,7 +1387,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
         if (!ob.blocksBullets) continue;
         const odx = b.x - ob.x;
         const ody = b.y - ob.y;
-        if (odx * odx + ody * ody <= (ob.r + 10) * (ob.r + 10)) {
+        if (odx * odx + ody * ody <= (ob.r + 5) * (ob.r + 5)) {
           this.spawnVfx(b.x, b.y, 'spark_small', 28, 0.12);
           return false;
         }
@@ -1344,7 +1396,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
       if (!this.player.dead) {
         const dx = b.x - this.player.x;
         const dy = b.y - this.player.y;
-        const r = this.player.shieldTimer > 0 ? 48 : (this.player.cfg.HITBOX_RADIUS + 8);
+        const r = this.player.shieldTimer > 0 ? 48 * window.GAME_CONFIG.ENTITY_SCALE : (this.player.cfg.HITBOX_RADIUS + 4);
         if (dx * dx + dy * dy <= r * r) {
           this.player.takeDamage(b.dmg);
           return false;
@@ -1492,7 +1544,8 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     const pickups = this.pickupPool.activeList;
     for (let i = 0; i < pickups.length; i++) {
       const p = pickups[i];
-      window.Atlas.draw(ctx, p.type, p.x, p.y, 34, 34);
+      const gs = 34 * window.GAME_CONFIG.ENTITY_SCALE;
+      window.Atlas.draw(ctx, p.type, p.x, p.y, gs, gs);
     }
 
     // 7) Oyuncu Mermileri
@@ -1506,6 +1559,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     const enemies = this.enemyPool.activeList;
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
+      this.drawElementGlow(ctx, e);
       window.Atlas.draw(ctx, e.type, e.x, e.y, e.w, e.h, {
         rotation: e.rotation,
         filter: e.colorFilter || ''

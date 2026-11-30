@@ -1,6 +1,6 @@
 // Popeye 1929: Vertical Arcade SHMUP — Yapılandırma ve Sürüm Bilgisi
 window.GAME_CONFIG = {
-  VERSION: 'v0.045',
+  VERSION: 'v0.046',
   TITLE: 'POPEYE 1929: IRON ARMADA',
 
   // 9:16 Dikey Mobil Referans Çözünürlük (Tüm ekranlara responsive ölçeklenir)
@@ -9,6 +9,33 @@ window.GAME_CONFIG = {
   BASE_HEIGHT: 960,
   MIN_HEIGHT: 800,
   MAX_HEIGHT: 1400,
+
+  // Genel boyut ölçeği (oyuncu, yardımcı uçak, düşman, boss başlangıcı, oyuncu mermileri, efektler, kalkan, yörünge, XP kristali, çarpışma yarıçapları)
+  ENTITY_SCALE: 0.5,
+  // Düşman/Boss mermilerinden KÜÇÜLTÜLMEYEN ince kıymık/ok tipleri (diğer iri küre/ağır mermiler ENTITY_SCALE ile küçülür)
+  THIN_ENEMY_BULLETS: ['bullet_enemy_dart', 'ebul_1', 'ebul_3', 'ebul_6', 'ebul_7', 'ebul_11'],
+
+  // Prestij: her PRESTIGE_EVERY boss'ta bir (6, 11, 16, 21...)
+  PRESTIGE_EVERY: 5,
+  // Her yeni bölüm bir öncekinden bu oranda daha uzun
+  STAGE_LENGTH_STEP: 0.05,
+
+  // Boss faz eşikleri (can oranı): Faz 2 ve Faz 3 (Öfke)
+  BOSS_PHASES: [0.65, 0.30],
+
+  // Element ışık/çerçeve parlaması renkleri (öncelik sırasıyla; ilk aktif olan çizilir)
+  ELEMENT_GLOW: [
+    { timer: 'burnTimer',  rgb: '255,110,30' },  // Ateş: kırmızı-turuncu
+    { timer: 'chillTimer', rgb: '80,190,255' },  // Buz: mavi
+    { timer: 'acidTimer',  rgb: '110,255,70' },  // Zehir/Asit: yeşil
+    { timer: 'zapTimer',   rgb: '200,150,255' }  // Yıldırım: mor-beyaz
+  ],
+
+  // Düşük can uyarısı (kırmızı kenar nabzı) eşiği
+  LOW_HP_WARN: 0.25,
+
+  // Sağ kenar teklif barı: toplam süre aynı, görsel azalma 3 kademeli [bar oranı, zaman oranı]
+  OFFER_BAR_CURVE: [[0, 0], [0.5, 1 / 6], [0.9, 0.5], [1, 1]],
 
   // Normal düşmanların vuruş hasarı çarpanı
   ENEMY_DAMAGE_MULT: 1.5,
@@ -29,14 +56,14 @@ window.GAME_CONFIG = {
   PLAYER: {
     START_X: 270,
     START_Y: 815,
-    WIDTH: 76,
-    HEIGHT: 86,
-    HITBOX_RADIUS: 18,
+    WIDTH: 38,
+    HEIGHT: 43,
+    HITBOX_RADIUS: 9,
     MAX_HP: 100,
     DRAG_SENSITIVITY: 1.08,
     KEYBOARD_SPEED: 440,
     BANK_THRESHOLD: 35,
-    FIRE_INTERVAL: 0.145,
+    FIRE_INTERVAL: 0.290,
     INVULN_TIME: 1.1,
     SHIELD_DURATION: 8.5
   },
@@ -47,11 +74,12 @@ window.GAME_CONFIG = {
     FOLLOW_LERP: 9.5,
     FIRE_INTERVAL: 0.28,
     DAMAGE: 11,
+    DRAW_H: 24,
     OFFSETS: [
-      { x: -64, y: 24 },
-      { x: 64, y: 24 },
-      { x: -108, y: 52 },
-      { x: 108, y: 52 }
+      { x: -32, y: 12 },
+      { x: 32, y: 12 },
+      { x: -54, y: 26 },
+      { x: 54, y: 26 }
     ]
   },
 
@@ -67,8 +95,8 @@ window.GAME_CONFIG = {
     'TKKKT',      // 7
     'KKKKK'       // 8
   ],
-  WEAPON_THIN:  { damage: 20, w: 20, h: 44, speed: 900 },
-  WEAPON_THICK: { damage: 36, w: 34, h: 50, speed: 940 },
+  WEAPON_THIN:  { damage: 40, w: 20, h: 44, speed: 900 },
+  WEAPON_THICK: { damage: 72, w: 34, h: 50, speed: 940 },
   WINGMAN_THICK_LEVEL: 6,
   FIRE_RATE_STEP: 0.15,
   FIRE_RATE_MAX: 3,
@@ -78,14 +106,14 @@ window.GAME_CONFIG = {
   // Konserve & Güçlendirme Ayarları
   PICKUPS: {
     FALL_SPEED: 140,
-    TOUCH_RADIUS: 56,
+    TOUCH_RADIUS: 28,
     SPINACH_HEAL: 35,
     BOMB_DAMAGE: 420,
     SCORE_BONUS: 250,
     COIN_SCORE: 100
   },
 
-  // Bölüm Zaman Çizelgesi (2x uzunluk; ayrıca her bölüm bir öncekinden +%10 daha uzun)
+  // Bölüm Zaman Çizelgesi (2x uzunluk; ayrıca her bölüm bir öncekinden STAGE_LENGTH_STEP kadar daha uzun)
   TIMELINE: {
     PHASE_1_END: 50,
     PHASE_2_END: 120,

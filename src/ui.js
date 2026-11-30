@@ -417,6 +417,11 @@ window.UIManager = class UIManager {
     const hpRatio = Math.max(0, Math.min(1, p.hp / Math.max(1, p.maxHp)));
     const xpRatio = Math.max(0, Math.min(1, this.game.xp / Math.max(1, this.game.xpToNext)));
 
+    // Düşük Can: can LOW_HP_WARN altına inince ekran kenarlarında hafif kırmızı nabız
+    if (this.game.state === 'PLAYING' && !p.dead && hpRatio > 0 && hpRatio < window.GAME_CONFIG.LOW_HP_WARN) {
+      this.drawLowHpPulse(ctx, hpRatio);
+    }
+
     const hasNewHud = window.Atlas.draw(ctx, 'hud_bar_empty', hcx, hcy, hw, hh);
     if (hasNewHud) {
       if (hpRatio > 0) {
@@ -507,7 +512,7 @@ window.UIManager = class UIManager {
       }
     }
 
-    // Sağ Kenar Bonus Teklif İkonu (Çarpı yok, 30 sn maskeli geri sayım barı + ilk 6 sn "BONUS →")
+  // Sağ Kenar Bonus Teklif İkonu (Çarpı yok, 30 sn maskeli geri sayım barı + ilk 6 sn "BONUS →")
     if (this.game.state === 'PLAYING' && this.game.activeOffer) {
       this.drawRightOfferBadge(ctx, this.game.activeOffer);
     }
@@ -608,6 +613,34 @@ window.UIManager = class UIManager {
       const bw = 270;
       this.drawTextOutlined(ctx, window.I18N.t('BOSS_NAME'), 270, by - 11, 12, '#ff6b5b', 'center', 3.5);
       this.drawSlantedBar(ctx, bx, by, bw, 16, 6, 'rgba(25, 10, 16, 0.92)', '#e82c2c', bRatio, '#ffb8b0');
+      // Faz çentikleri (BOSS_PHASES: %65 ve %30)
+      const phs = window.GAME_CONFIG.BOSS_PHASES;
+      ctx.save();
+      for (let i = 0; i < phs.length; i++) {
+        const nx = bx + 6 + (bw - 6) * phs[i] - 3; // eğik barın orta hattı
+        ctx.fillStyle = '#ffd24a';
+        ctx.strokeStyle = 'rgba(40, 20, 0, 0.9)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(nx - 4, by - 4); ctx.lineTo(nx + 4, by - 4); ctx.lineTo(nx, by + 3); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillRect(nx - 1, by, 2, 16);
+      }
+      ctx.restore();
+    }
+
+    // Boss faz geçiş bildirimi (FAZ 2! / ÖFKE!)
+    const pn = this.game.bossPhaseNotice;
+    if (pn && pn.timer > 0) {
+      const k = pn.timer / pn.max;
+      const pop = 1 + Math.max(0, (k - 0.85) / 0.15) * 0.35;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, k * 2.5);
+      ctx.translate(270, 182);
+      ctx.scale(pop, pop);
+      this.drawTextOutlined(ctx, window.I18N.t(pn.phase >= 3 ? 'BOSS_PHASE3' : 'BOSS_PHASE2'), 0, 0, 22,
+        pn.phase >= 3 ? '#ff3b2e' : '#ffd24a', 'center', 5);
+      ctx.restore();
     }
 
     // =========================================================================
@@ -673,11 +706,42 @@ window.UIManager = class UIManager {
     }
   }
 
+  // Teklif barı görsel doluluk: toplam süre aynı, azalma 3 kademeli (OFFER_BAR_CURVE: ilk yarı hızlı, sonra yavaş, son %10 en yavaş)
+  offerBarRatio(timer, maxTimer) {
+    const tFrac = 1 - Math.max(0, Math.min(1, timer / Math.max(1, maxTimer))); // geçen süre oranı
+    const curve = window.GAME_CONFIG.OFFER_BAR_CURVE;
+    for (let i = 1; i < curve.length; i++) {
+      const [b0, t0] = curve[i - 1];
+      const [b1, t1] = curve[i];
+      if (tFrac <= t1) {
+        const u = (tFrac - t0) / Math.max(1e-6, t1 - t0);
+        return 1 - (b0 + (b1 - b0) * u);
+      }
+    }
+    return 0;
+  }
+
+  // Düşük can kırmızı kenar nabzı (hafif)
+  drawLowHpPulse(ctx, hpRatio) {
+    const W = window.GAME_CONFIG.WIDTH;
+    const H = window.GAME_CONFIG.HEIGHT;
+    const t = performance.now() / 1000;
+    const danger = 1 - hpRatio / window.GAME_CONFIG.LOW_HP_WARN; // 0..1
+    const a = (0.16 + danger * 0.14) * (0.55 + 0.45 * Math.sin(t * 6.5));
+    ctx.save();
+    const g = ctx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.38, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+    g.addColorStop(0, 'rgba(255, 0, 0, 0)');
+    g.addColorStop(1, `rgba(255, 20, 20, ${Math.max(0, a).toFixed(3)})`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
   // Sağ Kenar Bonus Teklif İkonu + Altında Maskeli 30 sn Geri Sayım Barı + İlk 6 sn "BONUS" & Sarı Ok
   drawRightOfferBadge(ctx, off) {
     const r = this.btnRightOffer;
     const pulse = 1 + Math.sin(off.age * 5.5) * 0.05;
-    const ratio = Math.max(0, Math.min(1, off.timer / Math.max(1, off.maxTimer)));
+    const ratio = this.offerBarRatio(off.timer, off.maxTimer);
 
     ctx.save();
     // İlk 6 saniyede solunda dikkat çekici "BONUS" + parlak sarı ok (offer_arrow)
@@ -768,8 +832,8 @@ window.UIManager = class UIManager {
     const W = window.GAME_CONFIG.WIDTH;
     const H = window.GAME_CONFIG.HEIGHT;
     const isTr = window.I18N.lang === 'TR';
-    const tierIdx = Math.min(7, best.prestigeCount || 1);
-    const shipIcon = `player_t${tierIdx}_center`;
+    const tierIdx = Math.min(window.PRESTIGE_PLANES.length - 1, best.prestigeCount || 1);
+    const shipIcon = `player_pr${tierIdx}_center`;
 
     ctx.save();
     ctx.fillStyle = 'rgba(4, 12, 24, 0.88)';
@@ -869,7 +933,7 @@ window.UIManager = class UIManager {
   }
 
   // =========================================================================
-  // HER 10 BOSS'TA (11, 21, 31...) PRESTİJ EKRANI (Ücretsiz BaseX veya Reklamla +1X)
+  // HER PRESTIGE_EVERY (5) BOSS'TA (6, 11, 16...) PRESTİJ EKRANI (Ücretsiz BaseX veya Reklamla +1X)
   // =========================================================================
   drawPrestigeOverlay(ctx) {
     const W = window.GAME_CONFIG.WIDTH;

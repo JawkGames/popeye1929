@@ -2,10 +2,26 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.045`
+- **Güncel Sürüm:** `v0.046`
 - **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ) sıfırlanacak.
 - **Aktif Düşman Sayısı:** Toplam **93** aktif düşman (**42 normal düşman**, **51 benzersiz Boss**).
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## v0.046 — %50 Ölçek, 16 Prestij Uçağı, Her 5 Boss'ta Prestij, Silah/Yetenek Dengesi ve Arayüz Uyarıları
+- **Genel %50 ölçek (`ENTITY_SCALE: 0.5`):** Oyuncu uçağı (`PLAYER.WIDTH/HEIGHT/HITBOX`), yardımcı uçaklar (`WINGMAN.DRAW_H`, `OFFSETS`), normal düşmanlar, Boss başlangıç boyutu (namlu/patlama/dron ofsetleri boss boyuna göre), oyuncu mermileri (`spawnPlayerBullet`), efekt/patlamalar (`spawnVfx`, `spawnExplosion`), kalkan, yörünge küre/çapaları, lazer genişlikleri, XP kristali ve çarpışma yarıçapları. Namlu çıkış noktaları küçük uçağa oturacak şekilde ölçeklendi.
+- **Düşman/Boss mermileri:** İnce kıymık/ok tipleri (`THIN_ENEMY_BULLETS`: dart, ebul_1/3/6/7/11) aynı boyutta; iri küre ve ağır mermiler %50 küçük.
+- **Döner Testere & Sonik Hilal:** Hasar yarıya, atış sıklığı ve mermi hızı 2 katına.
+- **Ana silah:** `FIRE_INTERVAL` 0.145 → 0.290, hasar ince 20 → 40, kalın 36 → 72 (toplam hasar aynı, ekran daha sakin).
+- **Reklam:** Ekstra yetenek veren sağ kenar teklifi (`free_skill`) artık Ödüllü Video (`adType: 'video'`). Diğer +yetenek reklamları zaten videoydu.
+- **Sağ kenar teklif barı:** Toplam süre aynı; görsel azalma 3 kademeli (`OFFER_BAR_CURVE`: barın ilk yarısı 5 sn, sonraki %40'ı 10 sn, son %10'u 15 sn).
+- **Düşük can nabzı:** Can `LOW_HP_WARN` (%25) altında ekran kenarlarında hafif kırmızı nabız.
+- **Boss faz çentikleri:** Boss barında `BOSS_PHASES` (%65, %30) altın çentikleri; faz geçişinde kısa `FAZ 2!` / `ÖFKE!` bildirimi.
+- **Element ışıkları:** Hasar sayısı yazılmaz; etkilenen düşmanın çevresinde renkli parlama (`ELEMENT_GLOW`: ateş kırmızı-turuncu, buz mavi, asit yeşil, yıldırım mor). Sadece kritik vuruşta kısa `KRİTİK!` yazısı (düşman başına 0.6 sn'de en fazla 1).
+- **P / O / L test kısayolları:** Sadece tarayıcıda; Android uygulamasında kapalı.
+- **Döner çapa:** 180° çevrildi, kancalı uç dışarı bakıyor.
+- **16 Prestij Uçağı (`assets/player_prestige16_atlas.png`, `src/planes.js`):** Kullanıcının gönderdiği düz / sağa yatık / sola yatık 16'lı sayfalardan `player_pr0..15_center/left/right`. Her prestijde sıradaki uçak açılır (P0 kahverengi çift kanatlı → P15 altın jet). Pervaneli P0–P7'de egzoz alevi yok; jetlerde (P8–P14) egzoz noktaları ve alev rengi `PRESTIGE_PLANES` verisinde; P15'in alevi görselde. Yardımcı uçaklar şimdilik eski `wingman_t0..7` (yenileri kullanıcıdan gelecek).
+- **Prestij her 5 Boss'ta (`PRESTIGE_EVERY: 5`):** 6, 11, 16, 21... bölümler. Çarpan yine o anki düşman çarpanına göre. Kalıcı prestij kaydı eşiği de buna bağlandı.
+- **Bölüm uzunluğu:** Her bölüm bir öncekinden %10 yerine %5 uzun (`STAGE_LENGTH_STEP: 0.05`).
 
 ## v0.045 — Kalıcı Prestij Kaydı & Oyun Başında Kaldığı Prestijden Reklamla Başlama
 - **Kalıcı Prestij Kaydı (`src/main.js`, `src/ui.js`):** Oyuncunun ulaştığı en yüksek Prestij (`stage`, `prestigeCount`, `mult`) `localStorage` (`popeye1929_best_prestige`) içinde saklanır ve oyun bitince silinmez.
