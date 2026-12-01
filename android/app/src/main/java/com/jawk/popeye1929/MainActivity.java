@@ -1,4 +1,4 @@
-﻿package com.jawk.popeye1929;
+package com.jawk.popeye1929;
 
 import android.os.Bundle;
 import androidx.core.view.WindowCompat;
