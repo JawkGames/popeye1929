@@ -20,6 +20,7 @@ window.UIManager = class UIManager {
     // Duraklatma ekranı butonları (yukarıda, kompakt; altta yetenek paneli)
     this.btnPauseResume  = { x: 270, y: 0, w: 296, h: 60 };
     this.btnPauseRestart = { x: 270, y: 0, w: 296, h: 54 };
+    this.btnPrivacy      = { x: 270, y: 0, w: 230, h: 42 }; // yalnızca izin gereken ülkelerde
 
     // Seviye atlama ekranı altı reklam butonları & sağ kenar teklif ikonu
     this.btnReroll     = { x: 270, y: 706, w: 300, h: 56 };
@@ -225,6 +226,10 @@ window.UIManager = class UIManager {
         return true;
       }
     } else if (this.game.state === 'PAUSED') {
+      if (this.showPrivacyBtn() && this.hitRect(px, py, this.btnPrivacy)) {
+        window.Ads.showPrivacyOptions();
+        return true;
+      }
       if (this.hitRect(px, py, this.btnPauseResume)) {
         this.game.togglePause();
         return true;
@@ -1146,10 +1151,20 @@ window.UIManager = class UIManager {
     this.drawSpriteButton(ctx, this.btnPauseRestart, window.I18N.t('RESTART_BTN'), '#ffffff', 17);
 
     const panelTop = this.btnPauseRestart.y + this.btnPauseRestart.h * 0.5 + 14;
-    this.drawPauseSkillsPanel(ctx, panelTop, H - 40);
+    if (this.showPrivacyBtn()) {
+      this.btnPrivacy.y = H - 66;
+      this.drawPauseSkillsPanel(ctx, panelTop, this.btnPrivacy.y - this.btnPrivacy.h * 0.5 - 10);
+      this.drawSpriteButton(ctx, this.btnPrivacy, window.I18N.t('PRIVACY_BTN'), '#bfe3ff', 13);
+    } else {
+      this.drawPauseSkillsPanel(ctx, panelTop, H - 40);
+    }
 
     this.drawTextOutlined(ctx, window.GAME_CONFIG.VERSION, W - 14, H - 16, 12, '#8fb8de', 'right', 3);
     ctx.restore();
+  }
+
+  showPrivacyBtn() {
+    return Boolean(window.Ads && window.Ads.needsPrivacyButton && window.Ads.needsPrivacyButton());
   }
 
   // Sahip olunan yetenekler: Devam butonu genişliğinde sarı kurdeleli panel; içinde kare kutucuklar.

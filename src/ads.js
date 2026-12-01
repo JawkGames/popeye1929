@@ -79,6 +79,7 @@ window.Ads = {
         if (info && info.isConsentFormAvailable && info.status === 'REQUIRED') {
           await ad.showConsentForm();
         }
+        await this.refreshPrivacyStatus(ad);
       } catch (e) {
         console.warn('[Ads] consent', e);
       }
@@ -88,6 +89,34 @@ window.Ads = {
       Object.keys(this.TYPES).forEach((type) => this.load(type));
     })();
     return this.initPromise;
+  },
+
+  // Gizlilik seçenekleri butonu yalnızca UMP "gerekli" dediği ülkelerde (AB/EEA, UK vb.) görünür
+  async refreshPrivacyStatus(ad) {
+    try {
+      const info = await ad.requestConsentInfo();
+      this.privacyRequired = Boolean(info && info.privacyOptionsRequirementStatus === 'REQUIRED');
+    } catch (e) {
+      this.privacyRequired = false;
+    }
+  },
+
+  needsPrivacyButton() {
+    return Boolean(this.privacyRequired);
+  },
+
+  // Oyuncunun izin tercihini yeniden açar (Google'ın zorunlu tuttuğu giriş noktası)
+  async showPrivacyOptions() {
+    const ad = this.plugin();
+    if (!ad || typeof ad.showPrivacyOptionsForm !== 'function') return;
+    const prev = this.pauseAudioForAd();
+    try {
+      await ad.showPrivacyOptionsForm();
+    } catch (e) {
+      console.warn('[Ads] privacy options', e);
+    }
+    this.restoreAudioAfterAd(prev);
+    await this.refreshPrivacyStatus(ad);
   },
 
   // Kapanış / gösterilemedi / ödül olaylarını her tür için bir kez bağla
