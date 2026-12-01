@@ -2,10 +2,13 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.054`
+- **Güncel Sürüm:** `v0.055`
 - **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ) sıfırlanacak.
 - **Aktif Düşman Sayısı:** Toplam **93** aktif düşman (**42 normal düşman**, **51 benzersiz Boss**).
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## v0.055 — Temel Reis Öfkesi
+- En fazla bonus 1. seviyede %25, her seviye +%5 (10. seviye %70); hasar ve atış hızına ayrı ayrı uygulanır (eksik cana oranlı).
 
 ## v0.054 — Duraklatma Paneli Yeni Görsel
 - Duraklatma yetenek paneli kullanıcının yaptığı sarı kurdeleli panel görseliyle (`pause_panel_v2`, `ui_cards_rarity_atlas.png` içinde); üst/alt bant oranı korunur, orta uzar (`PAUSE_SKILLS.CARD_KEY/TOP/BOT/RIBBON_Y/PAD_X`).

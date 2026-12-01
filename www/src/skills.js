@@ -301,7 +301,7 @@ window.SkillSystem = {
     explosive_shots:    { rarity: 'rare' },
     split_shrapnel:     { rarity: 'rare' },
     boss_hunter:        { rarity: 'rare',     max: 10, base: 0.15, step: 0.05 },  // boss/elit hasar bonusu
-    berserker_rage:     { rarity: 'rare',     max: 10, base: 0.16, step: 0.04 },  // eksik cana göre en fazla bonus
+    berserker_rage:     { rarity: 'rare',     max: 10, base: 0.25, step: 0.05 },  // eksik cana göre en fazla bonus
     wingman_add:        { rarity: 'rare',     max: 6 },                           // her alışta +1 yardımcı uçak
     vampiric_leech:     { rarity: 'rare',     max: 10, base: 1,    step: 0.25 },  // öldürme başına can
     dodge_cloak:        { rarity: 'rare',     max: 10, base: 0.10, step: 0.02 },  // sıyrılma şansı
