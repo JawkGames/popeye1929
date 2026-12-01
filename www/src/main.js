@@ -196,7 +196,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
         fireRate: 2.0, fireTimer: 1.0, bulletSpeed: 300,
         bulletFrame: 'bullet_enemy_dart', attackStyle: 'single',
         hitFlash: 0, rotation: 0, isBoss: false,
-        burnTimer: 0, burnDps: 0, chillTimer: 0, acidTimer: 0, acidDps: 0, zapTimer: 0, critTextCd: 0
+        burnTimer: 0, burnDps: 0, chillTimer: 0, acidTimer: 0, acidDps: 0, zapTimer: 0, elemTick: 0, elemFlash: 0, critTextCd: 0
       }),
       null,
       36
@@ -906,28 +906,37 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     this.vfxPool.acquire(x, y, 'explosion', 'exp_1', size * window.GAME_CONFIG.ENTITY_SCALE, 0.42);
   }
 
-  // Element etkisindeki düşmanın çevresinde renkli ışık/çerçeve parlaması (hasar sayısı yazılmaz)
-  drawElementGlow(ctx, e) {
+  // Element etkisindeki düşmanın aktif renk kodu (öncelik sırası ELEMENT_GLOW), yoksa null
+  getElementRgb(e) {
     const EL = window.GAME_CONFIG.ELEMENT_GLOW;
-    let col = null;
     for (let i = 0; i < EL.length; i++) {
-      if (e[EL[i].timer] > 0) { col = EL[i].rgb; break; }
+      if (e[EL[i].timer] > 0) return EL[i].rgb;
     }
-    if (!col) return;
-    const t = (performance.now() / 1000) + (e.x * 0.01);
-    const pulse = 0.55 + Math.sin(t * 9) * 0.25;
-    const r = Math.max(e.w, e.h) * 0.62;
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    const g = ctx.createRadialGradient(e.x, e.y, r * 0.45, e.x, e.y, r);
-    g.addColorStop(0, `rgba(${col}, 0)`);
-    g.addColorStop(0.72, `rgba(${col}, ${(0.55 * pulse).toFixed(3)})`);
-    g.addColorStop(1, `rgba(${col}, 0)`);
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(e.x, e.y, r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    return null;
+  }
+
+  // Element tik zamanlayıcısı: her TICK'te kısa renk parlaması başlatır, arada hızla söner
+  updateElementFx(e, dt) {
+    const FX = window.GAME_CONFIG.ELEMENT_FX;
+    if (e.elemFlash > 0) e.elemFlash = Math.max(0, e.elemFlash - dt * FX.FLASH_DECAY);
+    const rgb = this.getElementRgb(e);
+    if (!rgb) { e.elemTick = 0; return; }
+    e.elemTick = (e.elemTick || 0) - dt;
+    if (e.elemTick <= 0) {
+      e.elemTick = FX.TICK;
+      e.elemFlash = 1;
+    }
+  }
+
+  // Düşman çizimi için element seçenekleri (sprite'ın kendisi boyanır + kenar parlaması; yuvarlak hale yok)
+  getElementDrawOpts(e, opts) {
+    const rgb = this.getElementRgb(e);
+    if (!rgb) return opts;
+    const FX = window.GAME_CONFIG.ELEMENT_FX;
+    const fl = e.elemFlash || 0;
+    opts.tint = { rgb, a: fl * FX.TINT_MAX };
+    opts.outline = { rgb, a: FX.OUTLINE_BASE + fl * FX.OUTLINE_PULSE, px: FX.OUTLINE_PX };
+    return opts;
   }
 
   // Boss faz geçişi bildirimi (FAZ 2 / ÖFKE) — UI boss barının altında kısa süre gösterir
@@ -1404,6 +1413,7 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
       if (e.chillTimer > 0) e.chillTimer -= dt;
       if (e.acidTimer > 0) e.acidTimer -= dt;
       if (e.zapTimer > 0) e.zapTimer -= dt;
+      this.updateElementFx(e, dt);
       if (e.critTextCd > 0) e.critTextCd -= dt;
 
       if (!e.isBoss) {
@@ -1625,11 +1635,10 @@ window.PopeyeShmupGame = class PopeyeShmupGame {
     const enemies = this.enemyPool.activeList;
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
-      this.drawElementGlow(ctx, e);
-      window.Atlas.draw(ctx, e.type, e.x, e.y, e.w, e.h, {
+      window.Atlas.draw(ctx, e.type, e.x, e.y, e.w, e.h, this.getElementDrawOpts(e, {
         rotation: e.rotation,
         filter: e.colorFilter || ''
-      });
+      }));
     }
 
     // 9) Oyuncu Uçağı, Lazerler, Yörüngeler ve Wingman'ler

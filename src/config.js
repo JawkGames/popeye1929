@@ -1,6 +1,6 @@
 // Popeye 1929: Vertical Arcade SHMUP — Yapılandırma ve Sürüm Bilgisi
 window.GAME_CONFIG = {
-  VERSION: 'v0.052',
+  VERSION: 'v0.053',
   TITLE: 'POPEYE 1929: IRON ARMADA',
 
   // 9:16 Dikey Mobil Referans Çözünürlük (Tüm ekranlara responsive ölçeklenir)
@@ -39,6 +39,23 @@ window.GAME_CONFIG = {
     { timer: 'acidTimer',  rgb: '110,255,70' },  // Zehir/Asit: yeşil
     { timer: 'zapTimer',   rgb: '200,150,255' }  // Yıldırım: mor-beyaz
   ],
+  // Duraklatma ekranı: sahip olunan yetenek kutucukları (kart çerçevesi içinde, kaydırma yok)
+  PAUSE_SKILLS: {
+    TILE_MAX: 59,       // kutucuk en büyük boyutu (px) — yetenek arttıkça küçülür
+    TILE_MIN: 22,
+    GAP: 6,
+    CARD_TOP_SRC: 136,  // ui_card_v2 üst bandı (kurdele dahil) kaynak yüksekliği
+    CARD_BOT_SRC: 34    // alt kenar bandı kaynak yüksekliği
+  },
+  // Element görsel etkisi: her "tik"te düşman sprite'ı element rengine kısa yanıp sönerek boyanır + kenar parlaması nabız atar
+  ELEMENT_FX: {
+    TICK: 0.5,          // tik aralığı (sn) — hasar sürekli işler, görsel vuruş bu aralıkla atar
+    FLASH_DECAY: 7.5,   // tik parlamasının sönme hızı (1/sn → ~0.13 sn'de normale döner)
+    TINT_MAX: 0.72,     // tik anında sprite'ın renge boyanma oranı
+    OUTLINE_BASE: 0.18, // etki sürerken kenar çizgisinin sönük hali
+    OUTLINE_PULSE: 0.75,// tik anında kenar çizgisine eklenen parlaklık
+    OUTLINE_PX: 2.5     // kenar çizgisi kalınlığı (px)
+  },
 
   // Düşük can uyarısı (kırmızı kenar nabzı) eşiği
   LOW_HP_WARN: 0.25,
@@ -70,6 +87,8 @@ window.GAME_CONFIG = {
     WIDTH: 48,
     HEIGHT: 54,
     HITBOX_RADIUS: 11,
+    DRAW_SCALE: 1.5,        // uçak görsel boyutu çarpanı (v0.053: +%50)
+    STAGE_GROWTH: 0.01,     // her bölümde başlangıç boyunun %1'i kadar büyür (prestijde sıfırlanmaz, üst sınır yok)
     MAX_HP: 100,
     DRAG_SENSITIVITY: 1.08,
     KEYBOARD_SPEED: 440,

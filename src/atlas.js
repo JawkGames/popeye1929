@@ -32,6 +32,7 @@ window.Atlas = {
     playerThrusters: 'assets/player_thrusters_atlas.png',
     playerPrestige16: 'assets/player_prestige16_atlas.png',
     uiV2: 'assets/ui_v2_atlas.png',
+    uiCardsRarity: 'assets/ui_cards_rarity_atlas.png',
     wingmenPrestige16: 'assets/wingmen_prestige16_atlas.png'
   },
 
@@ -474,6 +475,11 @@ window.Atlas = {
     btn9_gold_4:          { sheet: 'uiV2', x: 0, y: 224, w: 249, h: 90 },
     btn9_gold_5:          { sheet: 'uiV2', x: 253, y: 224, w: 320, h: 90 },
     ui_card_v2:           { sheet: 'uiV2', x: 577, y: 224, w: 255, h: 440 },
+    // Nadirliğe göre kurdele renkli yetenek kartları (yaygın gri, az yaygın turkuaz, nadir kırmızı, epik mor)
+    card_rarity_common:   { sheet: 'uiCardsRarity', x: 0,   y: 0, w: 255, h: 438 },
+    card_rarity_uncommon: { sheet: 'uiCardsRarity', x: 259, y: 0, w: 255, h: 438 },
+    card_rarity_rare:     { sheet: 'uiCardsRarity', x: 518, y: 0, w: 255, h: 438 },
+    card_rarity_epic:     { sheet: 'uiCardsRarity', x: 777, y: 0, w: 255, h: 438 },
     ui_panel_v2:          { sheet: 'uiV2', x: 0, y: 668, w: 464, h: 347 },
     icon_reroll_v2:       { sheet: 'uiV2', x: 468, y: 668, w: 256, h: 262 },
     icon_quickad_v2:      { sheet: 'uiV2', x: 728, y: 668, w: 256, h: 262 },
@@ -562,6 +568,23 @@ window.Atlas = {
     return true;
   },
 
+  // Dikey 3-bant çizim: üst (kurdele dahil) ve alt bant oranı bozulmadan genişliğe ölçeklenir, orta bant uzar
+  drawVSlice(ctx, frameKey, cx, topY, dw, dh, topSrc, botSrc) {
+    const f = this.FRAMES[frameKey];
+    if (!f) return false;
+    const img = this.sheets[f.sheet];
+    if (!img || !img.complete || !img.naturalWidth) return false;
+    const s = dw / f.w;
+    const tH = topSrc * s;
+    const bH = botSrc * s;
+    const mH = Math.max(0, dh - tH - bH);
+    const x0 = cx - dw * 0.5;
+    ctx.drawImage(img, f.x, f.y, f.w, topSrc, x0, topY, dw, tH + 0.5);
+    if (mH > 0) ctx.drawImage(img, f.x, f.y + topSrc, f.w, f.h - topSrc - botSrc, x0, topY + tH, dw, mH + 0.5);
+    ctx.drawImage(img, f.x, f.y + f.h - botSrc, f.w, botSrc, x0, topY + tH + mH, dw, bH);
+    return true;
+  },
+
   // Renk + istenen boyuta en yakın oranlı 9-parça butonu seçip çizer (color: navy | green | gold)
   drawButton9(ctx, color, cx, cy, dw, dh) {
     const ratio = dw / Math.max(1, dh);
@@ -578,6 +601,21 @@ window.Atlas = {
     return this.draw9(ctx, key, cx, cy, dw, dh, f.h * 0.36);
   },
 
+  // Sprite'ın tek renkli silüetini flashCanvas'a çizer (vuruş beyazı, element rengi, kenar parlaması ortak kullanır)
+  _silhouette(img, f, dw, dh, color) {
+    const fw = Math.min(256, Math.max(32, Math.ceil(dw)));
+    const fh = Math.min(256, Math.max(32, Math.ceil(dh)));
+    const fctx = this.flashCtx;
+    fctx.globalCompositeOperation = 'source-over';
+    fctx.clearRect(0, 0, fw, fh);
+    fctx.drawImage(img, f.x, f.y, f.w, f.h, 0, 0, fw, fh);
+    fctx.globalCompositeOperation = 'source-in';
+    fctx.fillStyle = color;
+    fctx.fillRect(0, 0, fw, fh);
+    fctx.globalCompositeOperation = 'source-over';
+    return { w: fw, h: fh };
+  },
+
   draw(ctx, frameKey, cx, cy, dw, dh, opts = null) {
     const f = this.FRAMES[frameKey];
     if (!f) return false;
@@ -590,6 +628,8 @@ window.Atlas = {
     const scaleY = (opts && opts.scaleY !== undefined) ? opts.scaleY : 1;
     const flash = (opts && opts.hitFlash) || 0;
     const filter = (opts && opts.filter) || '';
+    const tint = (opts && opts.tint) || null;       // { rgb: 'r,g,b', a: 0..1 } — sprite'ın kendisini renge boyar
+    const outline = (opts && opts.outline) || null; // { rgb: 'r,g,b', a: 0..1, px } — sprite kenarını izleyen parlak çizgi
 
     ctx.save();
     ctx.translate(cx, cy);
@@ -598,21 +638,33 @@ window.Atlas = {
     if (alpha !== 1) ctx.globalAlpha = alpha;
     if (filter && 'filter' in ctx) ctx.filter = filter;
 
+    // Kenar parlaması: renkli siluet 8 yöne kaydırılıp sprite'ın arkasına çizilir
+    if (outline && outline.a > 0.02 && this.flashCtx) {
+      const sz = this._silhouette(img, f, dw, dh, `rgb(${outline.rgb})`);
+      const px = outline.px || 2.5;
+      const prevA = ctx.globalAlpha;
+      ctx.globalAlpha = Math.min(1, outline.a) * alpha;
+      for (let k = 0; k < 8; k++) {
+        const ang = k * Math.PI / 4;
+        ctx.drawImage(this.flashCanvas, 0, 0, sz.w, sz.h,
+          -dw * 0.5 + Math.cos(ang) * px, -dh * 0.5 + Math.sin(ang) * px, dw, dh);
+      }
+      ctx.globalAlpha = prevA;
+    }
+
     ctx.drawImage(img, f.x, f.y, f.w, f.h, -dw * 0.5, -dh * 0.5, dw, dh);
 
-    if (flash > 0.02 && this.flashCtx) {
-      const fw = Math.min(256, Math.max(32, Math.ceil(dw)));
-      const fh = Math.min(256, Math.max(32, Math.ceil(dh)));
-      const fctx = this.flashCtx;
-      fctx.clearRect(0, 0, fw, fh);
-      fctx.globalCompositeOperation = 'source-over';
-      fctx.drawImage(img, f.x, f.y, f.w, f.h, 0, 0, fw, fh);
-      fctx.globalCompositeOperation = 'source-in';
-      fctx.fillStyle = '#ffffff';
-      fctx.fillRect(0, 0, fw, fh);
+    if (tint && tint.a > 0.02 && this.flashCtx) {
+      const sz = this._silhouette(img, f, dw, dh, `rgb(${tint.rgb})`);
+      ctx.globalAlpha = Math.min(0.85, tint.a) * alpha;
+      ctx.drawImage(this.flashCanvas, 0, 0, sz.w, sz.h, -dw * 0.5, -dh * 0.5, dw, dh);
+      ctx.globalAlpha = alpha;
+    }
 
+    if (flash > 0.02 && this.flashCtx) {
+      const sz = this._silhouette(img, f, dw, dh, '#ffffff');
       ctx.globalAlpha = Math.min(0.88, flash) * alpha;
-      ctx.drawImage(this.flashCanvas, 0, 0, fw, fh, -dw * 0.5, -dh * 0.5, dw, dh);
+      ctx.drawImage(this.flashCanvas, 0, 0, sz.w, sz.h, -dw * 0.5, -dh * 0.5, dw, dh);
     }
 
     ctx.restore();

@@ -17,6 +17,9 @@ window.UIManager = class UIManager {
     // Modal butonları
     this.btnPrimary   = { x: 270, y: 540, w: 296, h: 72 };
     this.btnSecondary = { x: 270, y: 632, w: 296, h: 68 };
+    // Duraklatma ekranı butonları (yukarıda, kompakt; altta yetenek paneli)
+    this.btnPauseResume  = { x: 270, y: 0, w: 296, h: 60 };
+    this.btnPauseRestart = { x: 270, y: 0, w: 296, h: 54 };
 
     // Seviye atlama ekranı altı reklam butonları & sağ kenar teklif ikonu
     this.btnReroll     = { x: 270, y: 706, w: 300, h: 56 };
@@ -39,6 +42,10 @@ window.UIManager = class UIManager {
     this.btnSecondary.y = 632 + this.midOff;
     this.btnReroll.y = 706 + this.midOff;
     this.btnTakeAll3.y = 774 + this.midOff;
+    // Duraklatma: amblem + başlık + butonlar üstte toplanır, altında yetenek paneline yer kalır
+    this.pauseTop = 96 + Math.round(this.midOff * 0.4);
+    this.btnPauseResume.y = this.pauseTop + 166;
+    this.btnPauseRestart.y = this.pauseTop + 232;
     // Sağ kenar teklif ikonu: ekranı 4'e bölünce alttan 3/4 yüksekliğinde (üstten ~%27)
     this.btnRightOffer.y = Math.max(168, Math.round(window.GAME_CONFIG.HEIGHT * 0.27));
     for (let i = 0; i < this.skillCards.length; i++) {
@@ -218,11 +225,11 @@ window.UIManager = class UIManager {
         return true;
       }
     } else if (this.game.state === 'PAUSED') {
-      if (this.hitRect(px, py, this.btnPrimary)) {
+      if (this.hitRect(px, py, this.btnPauseResume)) {
         this.game.togglePause();
         return true;
       }
-      if (this.hitRect(px, py, this.btnSecondary)) {
+      if (this.hitRect(px, py, this.btnPauseRestart)) {
         this.game.requestNewRun(false);
         return true;
       }
@@ -392,7 +399,8 @@ window.UIManager = class UIManager {
   }
 
   // Ölüm / Duraklatma ekranı için ikonlu buton çizimi
-  drawIconActionButton(ctx, rect, btnFrame, iconFrame, label, textColor = '#ffffff', fontSize = 18) {
+  // rightIcon verilirse: ikonlar iki uçta, yazı ortada (örn. sol şimşek+oynat = kısa reklam, sağ yenile)
+  drawIconActionButton(ctx, rect, btnFrame, iconFrame, label, textColor = '#ffffff', fontSize = 18, rightIcon = null) {
     // Eski buton/ikon adları yeni lacivert stil 9-parça butonlara ve ikonlara eşlenir
     const BTN_COLOR = { btn_green: 'green', btn_blue: 'navy', btn_gold: 'gold' };
     const ICON_V2 = { icon_video_ad: 'icon_videoad_v2', offer_reroll: 'icon_reroll_v2', icon_quick_ad: 'icon_quickad_v2' };
@@ -401,10 +409,19 @@ window.UIManager = class UIManager {
     if (!drawn) {
       window.Atlas.draw(ctx, 'ui_button', rect.x, rect.y, rect.w, rect.h);
     }
-    if (iconFrame) {
+    const iconKeyOf = (k) => ((ICON_V2[k] && window.Atlas.FRAMES[ICON_V2[k]]) ? ICON_V2[k] : k);
+    if (iconFrame && rightIcon) {
+      const iconS = Math.min(46, rect.h * 0.78);
+      const edge = rect.w * 0.5 - iconS * 0.5 - rect.h * 0.14;
+      window.Atlas.draw(ctx, iconKeyOf(iconFrame), rect.x - edge, rect.y, iconS, iconS);
+      window.Atlas.draw(ctx, iconKeyOf(rightIcon), rect.x + edge, rect.y, iconS, iconS);
+      if (label) {
+        this.drawTextFitted(ctx, label, rect.x, rect.y, fontSize, rect.w - iconS * 2 - rect.h * 0.7, textColor, 4.5);
+      }
+    } else if (iconFrame) {
       const iconX = rect.x - rect.w * 0.33;
       const iconS = Math.min(46, rect.h * 0.78);
-      const iconKey = (ICON_V2[iconFrame] && window.Atlas.FRAMES[ICON_V2[iconFrame]]) ? ICON_V2[iconFrame] : iconFrame;
+      const iconKey = iconKeyOf(iconFrame);
       window.Atlas.draw(ctx, iconKey, iconX, rect.y, iconS, iconS);
       if (label) {
         this.drawTextFitted(ctx, label, rect.x + 18, rect.y, fontSize, rect.w * 0.58, textColor, 4.5);
@@ -1021,14 +1038,16 @@ window.UIManager = class UIManager {
       const curLvl = (this.game.player.skills && this.game.player.skills[sk.id]) || 0;
       const maxLvl = sk.max || 1;
 
-      // Yeni kart çerçevesi: üstte başlık bandı (etiket), altında yeşil kurdele (seviye)
+      // Kart çerçevesi: üstte başlık bandı (etiket), altında nadirlik renkli kurdele (seviye)
       const top = card.y - card.h * 0.5;
-      if (!window.Atlas.draw(ctx, 'ui_card_v2', card.x, card.y, card.w, card.h)) {
+      const rarityCard = window.SkillSystem.RARITY_CARD[sk.rarity] || 'ui_card_v2';
+      if (!window.Atlas.draw(ctx, rarityCard, card.x, card.y, card.w, card.h) &&
+          !window.Atlas.draw(ctx, 'ui_card_v2', card.x, card.y, card.w, card.h)) {
         window.Atlas.draw(ctx, 'ui_skill_card', card.x, card.y, card.w, card.h);
       }
       this.drawTextFitted(ctx, info.tag, card.x, top + card.h * 0.11, 10, card.w - 26, sk.color || '#ffe047', 3);
 
-      // Yeşil kurdele: seviyeli yeteneklerde "N. SEVİYE", tek seferliklerde "ÖZEL GÜÇ"
+      // Kurdele yazısı: seviyeli yeteneklerde "N. SEVİYE", tek seferliklerde "ÖZEL GÜÇ"
       const lvlLabel = maxLvl > 1
         ? (isTr ? `${curLvl + 1}. SEVİYE` : `LEVEL ${curLvl + 1}`)
         : (isTr ? 'ÖZEL GÜÇ' : 'UNIQUE PERK');
@@ -1063,7 +1082,7 @@ window.UIManager = class UIManager {
     );
 
     if (!this.game.levelUpRerolled) {
-      this.drawIconActionButton(ctx, this.btnReroll, 'btn_blue', 'offer_reroll', window.I18N.t('REROLL_AD_BTN'), '#ffe066', 15);
+      this.drawIconActionButton(ctx, this.btnReroll, 'btn_blue', 'icon_quick_ad', window.I18N.t('REROLL_AD_BTN'), '#ffe066', 15, 'offer_reroll');
     }
     if (this.game.isFiveLevelBonus) {
       this.drawIconActionButton(ctx, this.btnTakeAll3, 'btn_green', 'offer_takeall3', window.I18N.t('TAKE_ALL_3_BTN'), '#ffffff', 15);
@@ -1115,21 +1134,92 @@ window.UIManager = class UIManager {
   drawPauseOverlay(ctx) {
     const W = window.GAME_CONFIG.WIDTH;
     const H = window.GAME_CONFIG.HEIGHT;
+    const y0 = this.pauseTop;
     ctx.save();
-    ctx.fillStyle = 'rgba(4, 12, 24, 0.78)';
+    ctx.fillStyle = 'rgba(4, 12, 24, 0.82)';
     ctx.fillRect(0, 0, W, H);
-    ctx.save();
-    ctx.translate(0, this.midOff);
 
-    window.Atlas.draw(ctx, 'emblem_pause_v2', W * 0.5, 320, 118, 118);
-    this.drawTextFitted(ctx, window.I18N.t('PAUSED'), W * 0.5, 430, 30, 460, '#ffe047', 6);
-    ctx.restore();
+    window.Atlas.draw(ctx, 'emblem_pause_v2', W * 0.5, y0 + 46, 92, 92);
+    this.drawTextFitted(ctx, window.I18N.t('PAUSED'), W * 0.5, y0 + 112, 26, 460, '#ffe047', 6);
 
-    this.drawSpriteButton(ctx, this.btnPrimary, window.I18N.t('RESUME_BTN'), '#6dff5c', 20);
-    this.drawSpriteButton(ctx, this.btnSecondary, window.I18N.t('RESTART_BTN'), '#ffffff', 18);
+    this.drawSpriteButton(ctx, this.btnPauseResume, window.I18N.t('RESUME_BTN'), '#6dff5c', 19);
+    this.drawSpriteButton(ctx, this.btnPauseRestart, window.I18N.t('RESTART_BTN'), '#ffffff', 17);
+
+    const panelTop = this.btnPauseRestart.y + this.btnPauseRestart.h * 0.5 + 14;
+    this.drawPauseSkillsPanel(ctx, panelTop, H - 40);
 
     this.drawTextOutlined(ctx, window.GAME_CONFIG.VERSION, W - 14, H - 16, 12, '#8fb8de', 'right', 3);
     ctx.restore();
+  }
+
+  // Sahip olunan yetenekler: Devam butonu genişliğinde kurdeleli kart çerçevesi; içinde kare kutucuklar.
+  // Kutucuklar TILE_MAX'tan başlar, sığmayınca küçülür; panel yüksekliği içeriğe göre uzar (kaydırma yok).
+  drawPauseSkillsPanel(ctx, top, maxBottom) {
+    const W = window.GAME_CONFIG.WIDTH;
+    const C = window.GAME_CONFIG.PAUSE_SKILLS;
+    const isTr = window.I18N.lang === 'TR';
+    const pl = this.game.player;
+    const owned = [];
+    const list = window.SkillSystem.SKILLS;
+    for (let i = 0; i < list.length; i++) {
+      const lvl = (pl.skills && pl.skills[list[i].id]) || 0;
+      if (lvl > 0) owned.push({ sk: list[i], lvl });
+    }
+
+    const f = window.Atlas.FRAMES.ui_card_v2;
+    const pw = this.btnPauseResume.w;
+    const sc = f ? pw / f.w : 1;
+    const topBand = C.CARD_TOP_SRC * sc;
+    const botBand = C.CARD_BOT_SRC * sc;
+    const padX = 16 * sc;
+    const innerW = pw - padX * 2;
+    const gap = C.GAP;
+    const n = owned.length;
+
+    // En büyük kutucuk boyutunu bul: tüm yetenekler kaydırmasız sığsın
+    const maxInnerH = Math.max(0, maxBottom - top - topBand - botBand);
+    let tile = C.TILE_MAX;
+    let cols = 1;
+    let rows = 1;
+    for (; tile >= C.TILE_MIN; tile--) {
+      cols = Math.max(1, Math.floor((innerW + gap) / (tile + gap)));
+      rows = Math.max(1, Math.ceil(n / cols));
+      if (rows * (tile + gap) - gap <= maxInnerH) break;
+    }
+    tile = Math.max(C.TILE_MIN, tile);
+    const contentH = n > 0 ? rows * (tile + gap) - gap : 24;
+    const ph = topBand + contentH + botBand;
+
+    if (!window.Atlas.drawVSlice(ctx, 'ui_card_v2', W * 0.5, top, pw, ph, C.CARD_TOP_SRC, C.CARD_BOT_SRC)) {
+      ctx.fillStyle = 'rgba(14, 34, 62, 0.96)';
+      ctx.fillRect(W * 0.5 - pw * 0.5, top, pw, ph);
+    }
+    // Kurdele yazısı (kurdele kaynakta ~98. piksel hizasında)
+    this.drawTextFitted(ctx, isTr ? `YETENEKLER (${n})` : `SKILLS (${n})`, W * 0.5, top + 98 * sc, 14, pw - 70, '#ffffff', 3.5);
+
+    const gridTop = top + topBand;
+    if (n === 0) {
+      this.drawTextFitted(ctx, isTr ? 'Henüz yetenek yok' : 'No skills yet', W * 0.5, gridTop + 10, 13, innerW, '#bfe3ff', 3, true);
+      return;
+    }
+    // Her satır ortalanır
+    for (let i = 0; i < n; i++) {
+      const r = Math.floor(i / cols);
+      const c = i % cols;
+      const inRow = Math.min(cols, n - r * cols);
+      const rowW = inRow * (tile + gap) - gap;
+      const x = W * 0.5 - rowW * 0.5 + c * (tile + gap) + tile * 0.5;
+      const y = gridTop + r * (tile + gap) + tile * 0.5;
+      const { sk, lvl } = owned[i];
+      if (!window.Atlas.drawButton9(ctx, 'navy', x, y, tile, tile)) {
+        ctx.fillStyle = 'rgba(30, 60, 100, 0.9)';
+        ctx.fillRect(x - tile * 0.5, y - tile * 0.5, tile, tile);
+      }
+      window.Atlas.draw(ctx, sk.can || 'can_heal', x, y - tile * 0.02, tile * 0.8, tile * 0.8);
+      if ((sk.max || 1) > 1) {
+        this.drawTextOutlined(ctx, String(lvl), x + tile * 0.42, y + tile * 0.30, Math.max(9, Math.round(tile * 0.27)), '#ffe047', 'right', 3);
+      }
+    }
   }
 
   // Ölüm (Game Over) Ekranı: Çerçevesiz Klasik Koyu Arka Plan + Kırılmış Uçak/Şapka/Çapa Rozeti + Yeni Reklam İkonlu Butonlar

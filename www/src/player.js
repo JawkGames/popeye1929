@@ -220,13 +220,21 @@ window.PlayerController = class PlayerController {
   }
 
   clampY(y) {
-    return Math.max(110, Math.min(window.GAME_CONFIG.HEIGHT - 55, y));
+    const bottomPad = Math.max(55, (this.cfg.HEIGHT + 4) * this.getShipScale() * 0.5 + 12);
+    return Math.max(110, Math.min(window.GAME_CONFIG.HEIGHT - bottomPad, y));
   }
 
   // Yardımcı uçak yuvalarının x konumları: kanat devamı gibi açılır; duvara yaklaşınca oyuncuya ve birbirine
   // sıkışır, yer kalmayınca duvara değmeden üst üste yığılır, asla oyuncunun öbür tarafına geçmez.
+  // Uçağın görsel ölçeği: sabit DRAW_SCALE × bölüm büyümesi (bölüm sayacı prestijde sıfırlanmadığı için büyüme korunur)
+  getShipScale() {
+    const stage = (this.game && this.game.waveDirector && this.game.waveDirector.stage) || 1;
+    return (this.cfg.DRAW_SCALE || 1) * (1 + Math.max(0, stage - 1) * (this.cfg.STAGE_GROWTH || 0));
+  }
+
   getWingmanSlotXs() {
     const wCfg = window.GAME_CONFIG.WINGMAN;
+    const SS = this.getShipScale();
     const W = window.GAME_CONFIG.WIDTH;
     const half = wCfg.DRAW_H * 0.5;
     const wallL = half + 6;
@@ -241,12 +249,12 @@ window.PlayerController = class PlayerController {
       slots.sort((a, b) => Math.abs(wCfg.OFFSETS[a].x) - Math.abs(wCfg.OFFSETS[b].x));
       const wall = dir < 0 ? wallL : wallR;
       const span = Math.abs(this.x - wall);
-      const maxOff = Math.abs(wCfg.OFFSETS[slots[slots.length - 1]].x);
+      const maxOff = Math.abs(wCfg.OFFSETS[slots[slots.length - 1]].x) * SS;
       // Sıkıştırma katsayısı: en dıştaki duvara değmeyecek kadar
       const k = maxOff > 0 ? Math.min(1, span / maxOff) : 1;
       let prev = this.x;
       for (let j = 0; j < slots.length; j++) {
-        const off = Math.abs(wCfg.OFFSETS[slots[j]].x);
+        const off = Math.abs(wCfg.OFFSETS[slots[j]].x) * SS;
         let x = this.x + dir * Math.max(off * k, minGap * (j + 1));
         // duvarı geçmesin (geçecekse duvar kenarında üst üste yığılır)
         x = dir < 0 ? Math.max(wall, x) : Math.min(wall, x);
@@ -466,8 +474,8 @@ window.PlayerController = class PlayerController {
         for (let i = 0; i < this.tempWingmen.length; i++) {
           const tw = this.tempWingmen[i];
           tw.bobPhase += dt * 4.5;
-          const tx = Math.max(26, Math.min(window.GAME_CONFIG.WIDTH - 26, this.x + tw.ox));
-          const ty = Math.min(window.GAME_CONFIG.HEIGHT - 30, this.y + tw.oy + Math.sin(tw.bobPhase) * 6);
+          const tx = Math.max(26, Math.min(window.GAME_CONFIG.WIDTH - 26, this.x + tw.ox * this.getShipScale()));
+          const ty = Math.min(window.GAME_CONFIG.HEIGHT - 30, this.y + tw.oy * this.getShipScale() + Math.sin(tw.bobPhase) * 6);
           tw.vx = (tx - tw.x) * 8;
           tw.x += (tx - tw.x) * lerpF;
           tw.y += (ty - tw.y) * lerpF;
@@ -497,7 +505,7 @@ window.PlayerController = class PlayerController {
         const offset = wCfg.OFFSETS[wm.slotIdx];
         wm.bobPhase += dt * 4.2;
         const targetX = slotX[wm.slotIdx] + Math.sin(wm.bobPhase) * 5 * wm.bobAmp;
-        const targetY = this.y + offset.y + Math.cos(wm.bobPhase * 0.8) * 4;
+        const targetY = this.y + offset.y * this.getShipScale() + Math.cos(wm.bobPhase * 0.8) * 4;
         const oldX = wm.x;
         wm.x += (targetX - wm.x) * lerpFactor;
         wm.y += (targetY - wm.y) * lerpFactor;
@@ -530,7 +538,7 @@ window.PlayerController = class PlayerController {
   fireMainWeapon() {
     const cfg = window.GAME_CONFIG;
     const lanes = cfg.WEAPON_LADDER[this.weaponLevel] || 'T';
-    const PS = cfg.ENTITY_SCALE; // namlu konumları küçülen uçağın kanatlarına oturur
+    const PS = cfg.ENTITY_SCALE * this.getShipScale(); // namlu konumları küçülen uçağın kanatlarına oturur
     const baseY = this.y - 36 * PS;
     const n = lanes.length;
     const half = (n - 1) * 0.5;
@@ -623,8 +631,9 @@ window.PlayerController = class PlayerController {
           beams.push({ x: this.x, halfW: (18 + centerLaser * 4) * beamScale * window.GAME_CONFIG.ENTITY_SCALE });
         }
         if (twinLaser > 0) {
-          const LS = window.GAME_CONFIG.ENTITY_SCALE;
-          const hw = (13 + twinLaser * 3) * beamScale * LS;
+          const ES = window.GAME_CONFIG.ENTITY_SCALE;
+          const LS = ES * this.getShipScale(); // konum uçakla büyür, ışın kalınlığı sabit
+          const hw = (13 + twinLaser * 3) * beamScale * ES;
           beams.push({ x: this.x - 32 * LS, halfW: hw });
           beams.push({ x: this.x + 32 * LS, halfW: hw });
         }
@@ -887,10 +896,11 @@ window.PlayerController = class PlayerController {
         window.Atlas.draw(ctx, 'proj_laser', bx, beamCy, bw, beamH, { alpha: 0.94 });
       };
       // Merkez lazer gövde/burun altından, yan lazerler tam kanat altından çıkar (uçak üstte çizilir)
-      const LS = window.GAME_CONFIG.ENTITY_SCALE;
-      if (centerLaser > 0) drawBeam(this.x, (30 + centerLaser * 5) * bScale * LS, this.y - 16 * LS);
+      const ES = window.GAME_CONFIG.ENTITY_SCALE;
+      const LS = ES * this.getShipScale(); // konum uçakla büyür, ışın kalınlığı sabit
+      if (centerLaser > 0) drawBeam(this.x, (30 + centerLaser * 5) * bScale * ES, this.y - 16 * LS);
       if (twinLaser > 0) {
-        const tw = (20 + twinLaser * 4) * bScale * LS;
+        const tw = (20 + twinLaser * 4) * bScale * ES;
         drawBeam(this.x - 24 * LS, tw, this.y + 4 * LS);
         drawBeam(this.x + 24 * LS, tw, this.y + 4 * LS);
       }
@@ -1060,7 +1070,7 @@ window.PlayerController = class PlayerController {
 
     // 3D yatışta görselin dar en/boy oranını koruyarak bozulmadan çiz
     const fInfo = window.Atlas.FRAMES[frameKey];
-    const shipH = this.cfg.HEIGHT + 4;
+    const shipH = Math.round((this.cfg.HEIGHT + 4) * this.getShipScale());
     const shipW = fInfo ? Math.round(shipH * (fInfo.w / Math.max(1, fInfo.h))) : (this.cfg.WIDTH + 4);
 
     window.Atlas.draw(ctx, frameKey, this.x, this.y, shipW, shipH, {

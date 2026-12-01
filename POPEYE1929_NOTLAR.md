@@ -2,10 +2,19 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.052`
+- **Güncel Sürüm:** `v0.053`
 - **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ) sıfırlanacak.
 - **Aktif Düşman Sayısı:** Toplam **93** aktif düşman (**42 normal düşman**, **51 benzersiz Boss**).
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## v0.053 — Uçak Büyümesi, Element Efekti, Duraklatma Yetenek Paneli, Nadirlik Kurdeleleri
+- Normal düşman bölüm başı büyüme %0.8 → %0.5 (1.85x tavan aynı). Boss bölüm başı büyüme 4.5 px → 2 px.
+- Oyuncu uçağı: `PLAYER.DRAW_SCALE 1.5` (+%50) × `(1 + (bölüm-1) × PLAYER.STAGE_GROWTH 0.01)`; bölüm sayacı prestijde sıfırlanmadığı için büyüme korunur, üst sınır yok. `Player.getShipScale()` ortak: namlu/lazer çıkış noktaları, yardımcı uçak yuva aralıkları ve alt sınır buna göre. Hitbox, mermi ve yardımcı uçak boyları değişmedi; lazer kalınlığı sabit.
+- Element görseli: yuvarlak hale kaldırıldı. `ELEMENT_FX` tik aralığında (0.5 sn) düşman sprite'ı element rengine kısa boyanır (~0.13 sn'de söner) + sprite kenarını izleyen nabızlı parlak çizgi. `Atlas.draw` yeni `tint`/`outline` seçenekleri, ortak `_silhouette()`.
+- Atlas taşmaları temizlendi: komşu sprite'ın kareye taşan parçaları (env_pack4 kuleleri/ispanak kutusu, final boss çevre, boss_24-26, e2_14, ebul_12/15) PNG'lerden silindi.
+- Seviye kartları nadirliğe göre kurdele rengi: yaygın gri, az yaygın turkuaz, nadir kırmızı, epik mor (`ui_cards_rarity_atlas.png`, `SkillSystem.RARITY_CARD`).
+- "Kısa Reklam · Yenile": solda şimşek+oynat, sağda yenile ikonu, yazı ortada (`drawIconActionButton` rightIcon), ⚡ karakteri kaldırıldı.
+- Duraklatma ekranı: amblem/başlık/Devam/Yeniden Başla yukarıda kompakt; altında Devam genişliğinde kurdeleli kart çerçevesi (`Atlas.drawVSlice`) içinde sahip olunan yetenekler kare kutucuklarda (seviye sayısı köşede). Kutucuk en fazla 59 px, sığmayınca küçülür, panel içeriğe göre uzar (`PAUSE_SKILLS`).
 
 ## v0.052 — Düşman ve Boss %50 Büyük
 - `ENEMY_SCALE: 1.5` (ENTITY_SCALE üstüne): normal düşman ve Boss gövdeleri ile çarpışma yarıçapları %50 büyüdü; boss namlu/patlama/dron ofsetleri boss boyuna göre. Düşman mermileri değişmedi.

@@ -257,6 +257,8 @@ window.SkillSystem = {
   // Seviyeli yetenekler: değer = base + (seviye-1) * step (max seviyeye kadar)
   // Nadirlik: seviye atlama kartlarında çıkma ağırlığı (RARITY_WEIGHT)
   RARITY_WEIGHT: { common: 10, uncommon: 6, rare: 3, epic: 1.5 },
+  // Nadirliğe göre kart çerçevesi (kurdele rengi nadirliği gösterir)
+  RARITY_CARD: { common: 'card_rarity_common', uncommon: 'card_rarity_uncommon', rare: 'card_rarity_rare', epic: 'card_rarity_epic' },
   TUNING: {
     // Sık (common)
     piercing_shot:      { rarity: 'common',   max: 10, base: 2,    step: 1 },     // içinden geçtiği düşman sayısı

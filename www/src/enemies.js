@@ -363,7 +363,7 @@ window.WaveDirector = class WaveDirector {
     if (!base) return null;
     const mult = this.getDifficultyMult();
     // Düşman boyutları 1'den 50+'ya kadar çok hafif oranlı büyür
-    const sizeMult = Math.min(1.85, 1 + (this.stage - 1) * 0.008) * window.GAME_CONFIG.ENTITY_SCALE * window.GAME_CONFIG.ENEMY_SCALE;
+    const sizeMult = Math.min(1.85, 1 + (this.stage - 1) * 0.005) * window.GAME_CONFIG.ENTITY_SCALE * window.GAME_CONFIG.ENEMY_SCALE;
 
     const e = this.game.enemyPool.acquire();
     e.type = type;
@@ -395,6 +395,8 @@ window.WaveDirector = class WaveDirector {
     e.acidDps = 0;
     e.acidTimer = 0;
     e.zapTimer = 0;
+    e.elemTick = 0;
+    e.elemFlash = 0;
     e.critTextCd = 0;
 
     e.pattern = opts.pattern || 'v_formation';
@@ -514,7 +516,7 @@ window.WaveDirector = class WaveDirector {
     // Boss boyutu ve canı tamamen bölüme göre monoton artar (15'te 1'e dönerken asla küçülmez/zayıflamaz)
     const maxBossW = window.GAME_CONFIG.WIDTH;
     const S = window.GAME_CONFIG.ENTITY_SCALE * window.GAME_CONFIG.ENEMY_SCALE;
-    boss.w = Math.min(maxBossW * S, Math.round((206 + (this.stage - 1) * 4.5) * S));
+    boss.w = Math.min(maxBossW * S, Math.round((206 + (this.stage - 1) * 2) * S));
     const aspectH = (base.h || 182) / Math.max(1, base.w || 206);
     const aspectR = (base.radius || 82) / Math.max(1, base.w || 206);
     boss.h = Math.round(boss.w * aspectH);
@@ -538,6 +540,8 @@ window.WaveDirector = class WaveDirector {
     boss.acidDps = 0;
     boss.acidTimer = 0;
     boss.zapTimer = 0;
+    boss.elemTick = 0;
+    boss.elemFlash = 0;
     boss.critTextCd = 0;
 
     boss.age = 0;
