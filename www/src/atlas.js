@@ -480,6 +480,8 @@ window.Atlas = {
     card_rarity_uncommon: { sheet: 'uiCardsRarity', x: 259, y: 0, w: 255, h: 438 },
     card_rarity_rare:     { sheet: 'uiCardsRarity', x: 518, y: 0, w: 255, h: 438 },
     card_rarity_epic:     { sheet: 'uiCardsRarity', x: 777, y: 0, w: 255, h: 438 },
+    // Duraklatma ekranı yetenek paneli (üstte sarı kurdele)
+    pause_panel_v2:       { sheet: 'uiCardsRarity', x: 1040, y: 0, w: 534, h: 729 },
     ui_panel_v2:          { sheet: 'uiV2', x: 0, y: 668, w: 464, h: 347 },
     icon_reroll_v2:       { sheet: 'uiV2', x: 468, y: 668, w: 256, h: 262 },
     icon_quickad_v2:      { sheet: 'uiV2', x: 728, y: 668, w: 256, h: 262 },

@@ -1152,7 +1152,7 @@ window.UIManager = class UIManager {
     ctx.restore();
   }
 
-  // Sahip olunan yetenekler: Devam butonu genişliğinde kurdeleli kart çerçevesi; içinde kare kutucuklar.
+  // Sahip olunan yetenekler: Devam butonu genişliğinde sarı kurdeleli panel; içinde kare kutucuklar.
   // Kutucuklar TILE_MAX'tan başlar, sığmayınca küçülür; panel yüksekliği içeriğe göre uzar (kaydırma yok).
   drawPauseSkillsPanel(ctx, top, maxBottom) {
     const W = window.GAME_CONFIG.WIDTH;
@@ -1166,12 +1166,12 @@ window.UIManager = class UIManager {
       if (lvl > 0) owned.push({ sk: list[i], lvl });
     }
 
-    const f = window.Atlas.FRAMES.ui_card_v2;
+    const f = window.Atlas.FRAMES[C.CARD_KEY];
     const pw = this.btnPauseResume.w;
     const sc = f ? pw / f.w : 1;
     const topBand = C.CARD_TOP_SRC * sc;
     const botBand = C.CARD_BOT_SRC * sc;
-    const padX = 16 * sc;
+    const padX = C.PAD_X_SRC * sc;
     const innerW = pw - padX * 2;
     const gap = C.GAP;
     const n = owned.length;
@@ -1190,12 +1190,12 @@ window.UIManager = class UIManager {
     const contentH = n > 0 ? rows * (tile + gap) - gap : 24;
     const ph = topBand + contentH + botBand;
 
-    if (!window.Atlas.drawVSlice(ctx, 'ui_card_v2', W * 0.5, top, pw, ph, C.CARD_TOP_SRC, C.CARD_BOT_SRC)) {
+    if (!window.Atlas.drawVSlice(ctx, C.CARD_KEY, W * 0.5, top, pw, ph, C.CARD_TOP_SRC, C.CARD_BOT_SRC)) {
       ctx.fillStyle = 'rgba(14, 34, 62, 0.96)';
       ctx.fillRect(W * 0.5 - pw * 0.5, top, pw, ph);
     }
-    // Kurdele yazısı (kurdele kaynakta ~98. piksel hizasında)
-    this.drawTextFitted(ctx, isTr ? `YETENEKLER (${n})` : `SKILLS (${n})`, W * 0.5, top + 98 * sc, 14, pw - 70, '#ffffff', 3.5);
+    // Kurdele yazısı
+    this.drawTextFitted(ctx, isTr ? `YETENEKLER (${n})` : `SKILLS (${n})`, W * 0.5, top + C.RIBBON_Y_SRC * sc, 15, pw - 90, '#ffffff', 3.5);
 
     const gridTop = top + topBand;
     if (n === 0) {

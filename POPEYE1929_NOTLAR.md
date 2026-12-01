@@ -2,10 +2,13 @@
 
 Bu dosya `README.md` ile senkron tutulmaktadır. Tüm güncel can, hasar, konserve, formasyon ve sürüm bilgileri için `README.md` dosyasına bakınız.
 
-- **Güncel Sürüm:** `v0.053`
+- **Güncel Sürüm:** `v0.054`
 - **Görsel Üretim Kotası Durumu (Claude İçin Not):** `HTTP 429 (RESOURCE_EXHAUSTED)` — Görsel üretim kotası **02.12.2026 saat 17:41**'de (TSİ) sıfırlanacak.
 - **Aktif Düşman Sayısı:** Toplam **93** aktif düşman (**42 normal düşman**, **51 benzersiz Boss**).
 - **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## v0.054 — Duraklatma Paneli Yeni Görsel
+- Duraklatma yetenek paneli kullanıcının yaptığı sarı kurdeleli panel görseliyle (`pause_panel_v2`, `ui_cards_rarity_atlas.png` içinde); üst/alt bant oranı korunur, orta uzar (`PAUSE_SKILLS.CARD_KEY/TOP/BOT/RIBBON_Y/PAD_X`).
 
 ## v0.053 — Uçak Büyümesi, Element Efekti, Duraklatma Yetenek Paneli, Nadirlik Kurdeleleri
 - Normal düşman bölüm başı büyüme %0.8 → %0.5 (1.85x tavan aynı). Boss bölüm başı büyüme 4.5 px → 2 px.

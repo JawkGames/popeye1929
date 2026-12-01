@@ -1,6 +1,6 @@
 // Popeye 1929: Vertical Arcade SHMUP — Yapılandırma ve Sürüm Bilgisi
 window.GAME_CONFIG = {
-  VERSION: 'v0.053',
+  VERSION: 'v0.054',
   TITLE: 'POPEYE 1929: IRON ARMADA',
 
   // 9:16 Dikey Mobil Referans Çözünürlük (Tüm ekranlara responsive ölçeklenir)
@@ -44,8 +44,11 @@ window.GAME_CONFIG = {
     TILE_MAX: 59,       // kutucuk en büyük boyutu (px) — yetenek arttıkça küçülür
     TILE_MIN: 22,
     GAP: 6,
-    CARD_TOP_SRC: 136,  // ui_card_v2 üst bandı (kurdele dahil) kaynak yüksekliği
-    CARD_BOT_SRC: 34    // alt kenar bandı kaynak yüksekliği
+    CARD_KEY: 'pause_panel_v2',
+    CARD_TOP_SRC: 150,  // üst bant (kurdele dahil) kaynak yüksekliği — oranı korunur
+    CARD_BOT_SRC: 80,   // alt kenar bandı kaynak yüksekliği — oranı korunur
+    RIBBON_Y_SRC: 66,   // kurdele yazısının kaynaktaki dikey merkezi
+    PAD_X_SRC: 40       // iç kenar boşluğu (kaynak px)
   },
   // Element görsel etkisi: her "tik"te düşman sprite'ı element rengine kısa yanıp sönerek boyanır + kenar parlaması nabız atar
   ELEMENT_FX: {
